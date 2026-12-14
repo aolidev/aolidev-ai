@@ -1,0 +1,43 @@
+{
+  "hooks": {
+    "SessionStart": [
+      { "matcher": "startup|resume|clear|compact|fork", "hooks": [
+        { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/ensure_tools.py\"", "timeout": 60 },
+        { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/inject.py\" core" },
+        { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/status.py\"", "timeout": 10 }
+      ]}
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [ { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/inject.py\" card" } ] }
+    ],
+    "SubagentStart": [
+      { "hooks": [ { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/inject.py\" subagent" } ] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Bash", "hooks": [
+        { "type": "command", "command": "rtk hook claude" },
+        { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/git_guard.py\"" },
+        { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/test_guard.py\"" },
+        { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/push_gate.py\"" }
+      ]},
+      { "matcher": "Edit|Write|MultiEdit", "hooks": [
+        { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/docs_first.py\"" },
+        { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/fix_guard.py\"" }
+      ]},
+      { "matcher": "WebFetch|WebSearch", "hooks": [
+        { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/web_guard.py\"" }
+      ]},
+      { "matcher": "mcp__Composio__COMPOSIO_MULTI_EXECUTE_TOOL", "hooks": [
+        { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/outward_ask.py\"" }
+      ]}
+    ],
+    "PostToolUse": [
+      { "matcher": "Edit|Write|MultiEdit", "hooks": [
+        { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/format_on_save.py\"", "timeout": 30 }
+      ]}
+    ],
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/verify_reminder.py\"" } ] }
+    ]
+  }
+}

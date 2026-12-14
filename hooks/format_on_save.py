@@ -1,0 +1,32 @@
+"""PostToolUse Edit/Write: run the project format, then lint, on the saved file. Lint errors go back with exit 2."""
+import shlex
+import subprocess
+import sys
+from pathlib import Path
+
+from common import project_config, project_root, run
+
+
+def sh(command, file, root):
+    line = command.replace("{file}", shlex.quote(file))
+    return subprocess.run(line, shell=True, cwd=root, capture_output=True, text=True, timeout=25)
+
+
+def main(data):
+    file = (data.get("tool_input") or {}).get("file_path")
+    root = project_root(data)
+    config = project_config(root)
+    if not file or not Path(root, file).is_file():
+        return
+    if config.get("format"):
+        sh(config["format"], file, root)
+    if config.get("lint"):
+        done = sh(config["lint"], file, root)
+        if done.returncode:
+            tail = "\n".join((done.stdout + done.stderr).strip().splitlines()[-30:])
+            print(f"format_on_save: lint failed on {file}:\n{tail}", file=sys.stderr)
+            sys.exit(2)
+
+
+if __name__ == "__main__":
+    run(main)

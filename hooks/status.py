@@ -6,6 +6,7 @@ adds `additionalContext` for Claude. Fields: https://code.claude.com/docs/en/hoo
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -58,9 +59,10 @@ def repo(project):
 
 
 def tracker(project):
-    m = re.search(r"^## Tracker\s*\n+(.+)", read(Path(project) / "AGENTS.md"), re.M)
-    if m:
-        return m.group(1).strip()
+    for name in ("CLAUDE.md", "AGENTS.md"):
+        m = re.search(r"^## Tracker\s*\n+(.+)", read(Path(project) / name), re.M)
+        if m:
+            return m.group(1).strip()
     # Team rule: the Linear project has the same name as the repository.
     name = repo(project)
     return f"project {name.split('/')[-1]} (repository name)" if name else "missing (no ## Tracker, no GitHub origin)"
@@ -72,21 +74,35 @@ def github(project):
     return f"{name} on {branch or 'detached'}" if name else "missing (no GitHub origin)"
 
 
-def modes():
+def version(plugin):
+    try:
+        return json.loads(read(Path(plugin) / ".claude-plugin" / "plugin.json")).get("version", "unknown")
+    except ValueError:
+        return "unknown"
+
+
+def rtk_path():
+    data = os.environ.get("CLAUDE_PLUGIN_DATA")
+    local = Path(data, "bin", "rtk") if data else None
+    return shutil.which("rtk") or (str(local) if local and local.is_file() else None)
+
+
+def modes(plugin):
     caveman = read(CLAUDE / ".caveman-active").strip() or "off"
     ponytail = os.environ.get("PONYTAIL_DEFAULT_MODE", "unset")
     on = lambda key: "on" if f'"{key}": true' in settings() else "off"
-    rtk = run("rtk", "--version").removeprefix("rtk ") or "missing"
-    hook = "hook on" if "rtk hook claude" in settings() else "hook off"
-    return f"caveman {caveman} (plugin {on('caveman@caveman')}), ponytail {ponytail} (plugin {on('ponytail@ponytail')}), rtk {rtk} ({hook})"
+    path = rtk_path()
+    rtk = f"{run(path, '--version').removeprefix('rtk ')} at {path}" if path else "missing"
+    hooked = "rtk hook claude" in settings() + read(Path(plugin) / "hooks" / "hooks.json")
+    return f"caveman {caveman} (plugin {on('caveman@caveman')}), ponytail {ponytail} (plugin {on('ponytail@ponytail')}), rtk {rtk} (hook {'on' if hooked else 'off'})"
 
 
 def block(plugin, project):
     lines = [
-        f"Rules: team AGENTS.md {found(Path(plugin) / 'AGENTS.md')}, MODELS.md {found(Path(plugin) / 'MODELS.md')}, project AGENTS.md {found(Path(project) / 'AGENTS.md')}",
+        f"Rules: oa-agents {version(plugin)}, team CLAUDE.md {found(Path(plugin) / 'CLAUDE.md')}, project CLAUDE.md {found(Path(project) / 'CLAUDE.md')}, AGENTS.md {found(Path(project) / 'AGENTS.md')}",
         f"Agents and skills: team {count(plugin, 'agents/*.md')} agents, {count(plugin, 'skills/*/SKILL.md')} skills; project {count(Path(project) / '.claude', 'agents/*.md')} agents, {count(Path(project) / '.claude', 'skills/*/SKILL.md')} skills",
         f"MCP: config {mcp_servers(project)}; Composio check (ToolSearch COMPOSIO_SEARCH_TOOLS)",
-        f"Modes: {modes()}",
+        f"Modes: {modes(plugin)}",
         f"Linear: {tracker(project)}",
         f"GitHub: {github(project)}",
     ]

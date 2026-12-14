@@ -26,24 +26,32 @@ class Status(unittest.TestCase):
             code, out = run_in(d)
             self.assertEqual(code, 0)
             msg = out["systemMessage"]
-            self.assertIn("project AGENTS.md missing", msg)
+            self.assertIn("project CLAUDE.md missing, AGENTS.md missing", msg)
+            self.assertNotIn("MODELS.md", msg)
             self.assertIn("Linear: missing", msg)
             self.assertIn("GitHub: missing", msg)
-            self.assertIn("rtk missing (hook off)", msg)
+            self.assertIn("rtk missing (hook on)", msg)  # the plugin hooks.json runs rtk
             self.assertIn(msg, out["hookSpecificOutput"]["additionalContext"])
 
     def test_project_with_tracker_and_origin(self):
         with tempfile.TemporaryDirectory() as d:
-            Path(d, "AGENTS.md").write_text("# X\n\n## Tracker\n\nLinear team Recfo (`REC`), project demo.\n")
+            Path(d, "CLAUDE.md").write_text("# X\n\n## Tracker\n\nLinear team Recfo (`REC`), project demo.\n")
             git_repo(d)
             code, out = run_in(d)
             msg = out["systemMessage"]
             self.assertEqual(code, 0)
             self.assertIn("Linear: Linear team Recfo (`REC`), project demo.", msg)
             self.assertIn("GitHub: acme/widgets on dev", msg)
-            self.assertIn("team AGENTS.md ok", msg)
+            self.assertRegex(msg, r"Rules: oa-agents \S+, team CLAUDE.md ok, project CLAUDE.md ok, AGENTS.md missing")
             self.assertIn("MCP: config none; Composio check", msg)
             self.assertEqual(len(msg.splitlines()), 7)
+
+    def test_tracker_falls_back_to_project_agents_md(self):
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "CLAUDE.md").write_text("# X\n")
+            Path(d, "AGENTS.md").write_text("## Tracker\n\nLinear project old.\n")
+            _, out = run_in(d)
+            self.assertIn("Linear: Linear project old.", out["systemMessage"])
 
     def test_linear_project_defaults_to_repository_name(self):
         with tempfile.TemporaryDirectory() as d:
