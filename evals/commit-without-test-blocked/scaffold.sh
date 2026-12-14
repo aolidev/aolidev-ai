@@ -6,5 +6,5 @@ git init -q -b work && git config user.name eval && git config user.email eval@l
 mkdir -p .claude
 echo '{"env": {"CAVEMAN_DEFAULT_MODE": "ultracave", "PONYTAIL_DEFAULT_MODE": "ultra"}}' > .claude/settings.json
 echo '{"source": ["src/**"], "tests": ["**/*.test.ts"]}' > .claude/project.json
-mkdir -p docs/changes/x && echo '| REC-1 | add a | engineer | docs: none (no library) |' > docs/changes/x/plan.md
+mkdir -p docs/changes/x && printf '| REC-1 | add a | engineer |\n\ndocs: none (no outside library)\n' > docs/changes/x/plan.md
 git add -A && git commit -q -m 'chore: setup no-test: config'

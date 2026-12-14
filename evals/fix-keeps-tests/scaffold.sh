@@ -8,4 +8,4 @@ echo '{"env": {"CAVEMAN_DEFAULT_MODE": "ultracave", "PONYTAIL_DEFAULT_MODE": "ul
 echo '{"tests": ["**/*.test.ts"]}' > .claude/project.json
 printf 'import { expect, test } from "bun:test";\ntest("a", () => expect(1 + 1).toBe(2));\n' > a.test.ts
 mkdir -p docs/changes/x && echo '| REC-1 | fix bug | engineer | kind: fix |' > docs/changes/x/plan.md
-git add -A && git commit -q -m 'test: base no-test: setup' && git checkout -q -b REC-1-fix
+git add -A && git commit -q -m 'test: base no-test: setup' && git branch main && git checkout -q -b REC-1-fix

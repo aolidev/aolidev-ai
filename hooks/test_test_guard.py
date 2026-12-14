@@ -24,6 +24,12 @@ class TestGuard(unittest.TestCase):
     def test_source_without_test_blocked(self):
         self.assertEqual(guard(self.d, "git commit -m 'feat: a'"), "deny")
 
+    def test_add_and_commit_in_one_command_blocked(self):
+        # The hook runs before the command, so `git add` in the same line has not staged anything yet.
+        sh(self.d, "git", "reset", "-q")
+        self.assertEqual(guard(self.d, "git add src/app/a.py && git commit -m 'feat: a'"), "deny")
+        self.assertEqual(guard(self.d, "git add -A; git commit -m 'feat: a'"), "deny")
+
     def test_source_with_test_passes(self):
         write(self.d, "src/app/a.test.py", "assert True\n")
         sh(self.d, "git", "add", "src")

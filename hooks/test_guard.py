@@ -13,6 +13,10 @@ def main(data):
     if "source" not in config or "tests" not in config:
         return
     staged = git(root, "diff", "--cached", "--name-only").splitlines()
+    if re.search(r"\bgit\s+add\b", command) or re.search(r"\bcommit\b.*\s-(?:a|-all)\b", command):
+        # The hook runs before `git add` in the same command, so count the changed and new files too.
+        # shortcut: counts every changed file, not only the ones added; the no-test bypass covers a wrong block.
+        staged += git(root, "ls-files", "-m", "-o", "--exclude-standard").splitlines()
     source = [f for f in staged if matches(f, config["source"])]
     if source and not any(matches(f, config["tests"]) for f in staged):
         decide(f"test_guard: source staged with no test ({', '.join(source[:3])}). Stage the test that covers it, "

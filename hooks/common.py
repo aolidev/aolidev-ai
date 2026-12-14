@@ -77,7 +77,8 @@ def verdict_sha(text):
 
 
 def base_ref(root):
-    return next((ref for ref in ("origin/dev", "origin/main") if git(root, "rev-parse", "--verify", "-q", ref)), None)
+    refs = ("origin/dev", "origin/main", "dev", "main")  # local branches when the repo has no remote
+    return next((ref for ref in refs if git(root, "rev-parse", "--verify", "-q", ref)), None)
 
 
 def emit(obj):

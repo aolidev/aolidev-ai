@@ -27,6 +27,12 @@ class FixGuard(unittest.TestCase):
     def test_existing_test_in_fix_blocked(self):
         self.assertEqual(guard(self.d, "tests/old_test.py"), "deny")
 
+    def test_local_base_without_remote(self):
+        # No origin: the local dev or main branch is the base.
+        sh(self.d, "git", "update-ref", "-d", "refs/remotes/origin/dev")
+        sh(self.d, "git", "branch", "main", "HEAD")
+        self.assertEqual(guard(self.d, "tests/old_test.py"), "deny")
+
     def test_new_test_and_source_pass(self):
         self.assertIsNone(guard(self.d, "tests/new_test.py"))
         self.assertIsNone(guard(self.d, "src/a.py"))
