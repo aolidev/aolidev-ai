@@ -57,7 +57,7 @@ The main session runs Skill `sdlc` (replaces `orchestrator`). It reads the chang
 | Intent | `/intent` | main session with the operator | `intent.md` | Operator accepts |
 | Spec | `/spec` | `architect` (+ `docs-scout` per library) | `spec.md`, ADRs | Operator accepts (milestone only) |
 | Plan | `/plan` | `architect` in plan mode | `plan.md`, Linear tickets | Operator accepts |
-| Build | `/build` | one engineer per ticket, in a worktree, failing test first | diff and tests | fast checks green (engineer) |
+| Build | `/build` | one engineer per ticket, in a worktree, code with its tests | diff and tests | fast checks green (engineer) |
 | Verify | `/verify` | in one message: `verifier`, `reviewer-bugs`, `reviewer-security` (when the diff touches auth, input, secrets, infra), `reviewer-plan`; `tester` for touched suites | `verdicts/<ticket>.md` | `hooks/gate.py`: every block PASS for HEAD. Else one fix round, then escalate. |
 | Integrate | `/integrate` | main session; `integrator` on conflict; then `/verify` on the merged branch | merged change branch | gate green on the change branch |
 | Ship | `/ship` | main session | PR into `dev` | Operator merges. Release `dev` to `main`: operator. |
@@ -115,7 +115,7 @@ Knowledge skills (`user-invocable: false`, preloaded through the agent `skills:`
 
 | Skill | Preloaded by |
 | --- | --- |
-| tdd (failing test first, feedback loop) | all engineers |
+| testing (test with every change; test-first for bug fixes only) | all engineers |
 | firecrawl-docs | docs-scout, architect, all engineers |
 | git-workflow (branch, worktree, commit, no `--no-verify`) | engineers, integrator |
 | linear-ticket | main session, architect |

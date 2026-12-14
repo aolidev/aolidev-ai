@@ -1,12 +1,14 @@
 # Plan: agentic SDLC (from intent.md 2026-12-14)
 
+Detailed drafts: [drafts/](drafts/00-overview.md).
+
 Milestone: M-agentic-sdlc. Branch: `claude/great-curie-uckepy` in both repos. Linear: project `oa-agents` (T1 to T7), project `finops-how` (T8 to T10). Ticket ids replace T1..T10 after the operator accepts.
 
 ## Tickets
 
 | Id | Repo | Title | Owner | Wave |
 | --- | --- | --- | --- | --- |
-| T1 | oa-agents | Remove Gemini; `AGENTS.md` to `CLAUDE.md`; drop `MODELS.md` | main session | 1 |
+| T1 | oa-agents | Remove Gemini; `AGENTS.md` to `CLAUDE.md`; drop `MODELS.md`; plugin install path (drafts/01) | main session | 1 |
 | T2 | oa-agents | Hooks: rule card, session matchers, guards, gate, Stop check, with tests | engineer | 1 |
 | T3 | oa-agents | Agents: new roster, every field filled, `ticket-writer` removed, verifier and three reviewers added | main session | 2 |
 | T4 | oa-agents | Knowledge skills (section 5 of spec) | main session | 2 |
