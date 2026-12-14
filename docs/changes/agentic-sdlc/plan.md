@@ -2,22 +2,22 @@
 
 Detailed drafts: [drafts/](drafts/00-overview.md).
 
-Milestone: M-agentic-sdlc. Branch: `claude/great-curie-uckepy` in both repos. Linear: project `oa-agents` (T1 to T7), project `finops-how` (T8 to T10). Ticket ids replace T1..T10 after the operator accepts.
+Milestone: M-agentic-sdlc. Branch: `claude/great-curie-uckepy` in both repos. Linear: project `oa-agents` (T1 to T7), project `finops-how` (T8 to T10). Linear milestone `M-agentic-sdlc` in both projects. Accepted 2026-12-14.
 
 ## Tickets
 
 | Id | Repo | Title | Owner | Wave |
 | --- | --- | --- | --- | --- |
-| T1 | oa-agents | Remove Gemini; `AGENTS.md` to `CLAUDE.md`; drop `MODELS.md`; plugin install path (drafts/01) | main session | 1 |
-| T2 | oa-agents | Hooks: rule card, session matchers, guards, gate, Stop check, with tests | engineer | 1 |
-| T3 | oa-agents | Agents: new roster, every field filled, `ticket-writer` removed, verifier and three reviewers added | main session | 2 |
-| T4 | oa-agents | Knowledge skills (section 5 of spec) | main session | 2 |
-| T5 | oa-agents | Stage skills `sdlc`, `intent`, `spec`, `plan`, `build`, `verify`, `integrate`, `ship` | main session | 2 |
-| T6 | oa-agents | `evals/`: 10 cases (drafts/05 section 4), run by `claude plugin eval` | engineer | 3 |
-| T7 | oa-agents | README, version 3.0.0, `install.sh` removed | scribe | 3 |
-| T8 | finops-how | `CLAUDE.md` under one page, `.claude/rules/`, `REVIEW.md`, plugin names fixed | main session | 3 |
-| T9 | finops-how | Project skills (sveltekit, bun-turbo, firestore-emulator, terraform-gcp, playwright-journeys, recfo-mcp); `model-author` to `.claude/agents/` | main session | 3 |
-| T10 | finops-how | `git mv .agents/plans .agents/briefs` to `docs/changes/` and `.claude/briefs/`; remove `.agents/models.json`, `agents:sync` | main session | 3 |
+| REC-2125 | oa-agents | Remove Gemini; `AGENTS.md` to `CLAUDE.md`; drop `MODELS.md`; plugin install path (drafts/01) | main session | 1 |
+| REC-2127 | oa-agents | Hooks: rule card, session matchers, guards, gate, Stop check, with tests | engineer | 1 |
+| REC-2124 | oa-agents | Agents: new roster, every field filled, `ticket-writer` removed, verifier and three reviewers added | main session | 2 |
+| REC-2126 | oa-agents | Knowledge skills (section 5 of spec) | main session | 2 |
+| REC-2128 | oa-agents | Stage skills `sdlc`, `intent`, `spec`, `plan`, `build`, `verify`, `integrate`, `ship` | main session | 2 |
+| REC-2130 | oa-agents | `evals/`: 10 cases (drafts/05 section 4), run by `claude plugin eval` | engineer | 3 |
+| REC-2129 | oa-agents | README, version 3.0.0, `install.sh` removed | scribe | 3 |
+| REC-2131 | finops-how | `CLAUDE.md` under one page, `.claude/rules/`, `REVIEW.md`, plugin names fixed | main session | 3 |
+| REC-2132 | finops-how | Project skills (sveltekit, bun-turbo, firestore-emulator, terraform-gcp, playwright-journeys, recfo-mcp); `model-author` to `.claude/agents/` | main session | 3 |
+| REC-2133 | finops-how | `git mv .agents/plans .agents/briefs` to `docs/changes/` and `.claude/briefs/`; remove `.agents/models.json`, `agents:sync` | main session | 3 |
 
 ## Files that change
 

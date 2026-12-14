@@ -1,40 +1,66 @@
 # oa-agents
 
-Shared rules, agents and skills for every project. One repository is both a Claude Code plugin (`oa-agents@oa-agents`) and a Gemini CLI extension (`oa-agents`).
+A Claude Code plugin for the agentic SDLC. It gives every project the same stages, agents, skills and hooks. The hooks make the rules hold. The skills and agent files explain them.
 
-| Path | What | Claude | Gemini |
-| --- | --- | --- | --- |
-| `AGENTS.md` | the rules and the boot checklist | loaded at session and subagent start (hook in `plugin.json`) | context file |
-| `MODELS.md` | model per agent: Claude, Claude fallback, Gemini | loaded at session start; passed per dispatch | written to `agents.overrides` by `install.sh` |
-| `agents/` | 19 agents, one per job (see `skills/orchestrator/SKILL.md`) | `oa-agents:<name>` | loaded |
-| `skills/` | orchestrator, new-project, my-voice, svg-figures | `oa-agents:<name>` | auto-discovered |
-
-`install.sh` also installs the caveman and ponytail plugins for Claude Code (Gemini needs them separately). It does not install the Composio MCP server. Connect Linear, GitHub and Firecrawl in Composio. Project facts (Linear board, stack, commands) live in each project's `AGENTS.md`. Skill `new-project` writes that file.
+| Path | What |
+| --- | --- |
+| `CLAUDE.md` | The team core: 12 rules. A hook injects it at every session start, compaction and subagent start. |
+| `agents/` | 22 agents, one job each. Model, effort, tools and preloaded skills are in each file. |
+| `skills/` | Stage skills (`/sdlc`, `/intent`, `/spec`, `/plan`, `/build`, `/verify`, `/integrate`, `/ship`) and knowledge skills that agents preload. |
+| `hooks/` | `hooks.json` and one Python script per rule, each with a test. |
+| `evals/` | Plugin evals. Run with `claude plugin eval`. |
+| `docs/changes/` | The intent, spec and plan of each change to this plugin. |
 
 ## Install
 
-Local machine or cloud environment setup script:
+Add these lines to the project `.claude/settings.json`. Claude Code installs the plugin and its dependencies (caveman, ponytail) on a local machine and in a cloud container the same way.
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/oliverassad/oa-agents/main/install.sh | sh
+```json
+{
+  "extraKnownMarketplaces": {
+    "oa-agents": { "source": { "source": "github", "repo": "aolidev/oa-agents" } },
+    "caveman": { "source": { "source": "github", "repo": "JuliusBrussee/caveman" } },
+    "ponytail": { "source": { "source": "github", "repo": "DietrichGebert/ponytail" } }
+  },
+  "enabledPlugins": { "oa-agents@oa-agents": true },
+  "env": { "CAVEMAN_DEFAULT_MODE": "ultracave", "PONYTAIL_DEFAULT_MODE": "ultra" }
+}
 ```
 
-It installs rtk, then the oa-agents plugin for Claude Code and the extension for Gemini CLI, whichever is present. For Gemini CLI it also adds `AGENTS.md` to `context.fileName`, so Gemini loads the project `AGENTS.md`. Run it again to update.
+At session start the plugin installs rtk if it is missing. Composio is a claude.ai connector: connect Linear, GitHub and Firecrawl there.
 
-> **Antigravity / Gemini cloud only:** [`cloud-setup.sh`](cloud-setup.sh) and [`.agents/environment.json`](.agents/environment.json) are exclusively for Antigravity / Gemini cloud VMs (which do not run Claude Code plugins or hooks). Do not run them automatically for Claude Code or other agents.
+Then run `/oa-agents:new-project` once. It writes the project `CLAUDE.md`, `REVIEW.md` and `.claude/project.json` (the source and test globs and the format, lint and check commands that the hooks use).
 
-To install only the plugin from inside Claude Code:
+## How work runs
 
-```
-/plugin install oa-agents --marketplace oliverassad/oa-agents
-```
+The main session runs `/sdlc`. It reads `docs/changes/<slug>/` and picks the next stage.
 
-## Boot status
+| Stage | Output | Gate |
+| --- | --- | --- |
+| Intent | `intent.md` | Operator accepts |
+| Spec (milestone only) | `spec.md`, ADRs | Operator accepts |
+| Plan | `plan.md`, Linear tickets | Operator accepts |
+| Build | code and tests, one engineer per ticket | Fast checks green |
+| Verify | `verdicts/<ticket>.md` from verifier, reviewers, tester | Push gate: PASS for HEAD |
+| Integrate | merged change branch | Verify again |
+| Ship | pull request into `dev` | Operator merges |
 
-At the start of each session, `hooks/status.py` shows a six-line status: rules, agents and skills, MCP (servers in the config files, and the Composio check), modes (caveman, ponytail, rtk), the Linear project (`## Tracker` in the project `AGENTS.md`, else the repository name) and the GitHub repository. The hook runs while the other plugins still start. The agent fixes each `off` or `missing` line, checks Composio, runs `python3 hooks/status.py --text` again and opens its first reply with that block, every line green. Test: `python3 hooks/test_status.py`.
+## Hooks
 
-## Change
+| Hook | Enforces |
+| --- | --- |
+| `inject.py` | Team core and mode lines at session start (also after compact, resume, clear, fork), at every prompt, in every subagent |
+| `ensure_tools.py` | rtk is installed |
+| `rtk hook claude`, `git_guard.py` | rtk rewrite; no absolute tool paths, `--no-verify`, force-push, commit on `main` or `dev` |
+| `test_guard.py`, `fix_guard.py` | A source commit has a test; a fix does not edit existing tests |
+| `docs_first.py`, `web_guard.py` | Library code comes from a Firecrawl brief; no WebSearch or WebFetch |
+| `format_on_save.py` | Format and lint after each edit |
+| `push_gate.py`, `outward_ask.py` | Push needs a PASS verdict; outward writes ask the operator |
+| `verify_reminder.py` | The session does not end with unverified code |
+| `status.py` | Boot status |
 
-Agent files carry no `model` (Gemini refuses Claude names); `MODELS.md` holds the map.
+Test the hooks: `python3 -m pytest hooks/`. Run the evals: `claude plugin eval . --allow-tools Bash Write Edit Agent`.
 
-Edit the files on a branch and bump `version` in `.claude-plugin/plugin.json` and `gemini-extension.json`. Open a pull request and squash-merge it: the `Protect main` ruleset blocks direct pushes, force-pushes and other merge methods, and every review thread must be resolved. Then publish a GitHub release `v<version>` (`gh release create v<version>`). Gemini installs and updates from the latest release, not from `main`. The `Protect release tags` ruleset blocks a move or delete of a `v*` tag, so a bad release gets a new version.
+## Change this plugin
+
+Work on a branch through `/sdlc`. Bump `version` in `.claude-plugin/plugin.json`. Open a pull request and squash-merge it. The `Protect main` ruleset blocks direct pushes, force-pushes and other merge methods. Then publish a GitHub release `v<version>`.
