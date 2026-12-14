@@ -59,7 +59,18 @@ The main session runs `/sdlc`. It reads `docs/changes/<slug>/` and picks the nex
 | `verify_reminder.py` | The session does not end with unverified code |
 | `status.py` | Boot status |
 
-Test the hooks: `python3 -m pytest hooks/`. Run the evals: `claude plugin eval . --allow-tools Bash Write Edit Agent`.
+Test the hooks: `python3 -m pytest hooks/`.
+
+Run the evals. They need `bwrap` and `socat` for the sandbox, and caveman and ponytail installed.
+
+1. Copy the plugins into each case: `evals/deps.sh`. Run it again after each change to the plugin.
+2. Run the suite with a temp folder outside `/tmp`, because the eval sandbox blocks writes to `/tmp`:
+
+```bash
+mkdir -p ~/.evaltmp && TMPDIR=~/.evaltmp claude plugin eval . --scaffold --allow-tools Bash Write Edit Read Skill Agent -j 4 --no-publish
+```
+
+`--scaffold` runs each case's `scaffold.sh`, which sets up the workspace and `.claude/`.
 
 ## Change this plugin
 

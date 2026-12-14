@@ -14,12 +14,12 @@ skip=(--exclude engine --exclude proxy --exclude packages --exclude docs --exclu
 for dep in caveman ponytail; do
   src=$(ls -d "$cache/$dep/$dep"/*/ 2>/dev/null | sort -V | tail -1)
   [ -n "$src" ] || { echo "missing: $dep (claude plugin install $dep@$dep)" >&2; exit 1; }
-  for case in */prompt.md; do
+  for case in */graders; do
     dst="$(dirname "$case")/deps/$dep"
     mkdir -p "$dst" && rsync -a --delete "${skip[@]}" "$src" "$dst/"
   done
 done
-for case in */prompt.md; do
+for case in */graders; do
   rsync -a --delete --exclude evals --exclude docs --exclude .git ../ "$(dirname "$case")/deps/oa-agents/"
 done
 echo "deps copied: $(ls -d */deps | wc -l) cases"

@@ -55,7 +55,7 @@ The operator approves: the intent, the spec (milestone), the plan, the merge to 
 
 ## 4. Pick the agents
 
-- Engineer: from `## Paths` in the project `CLAUDE.md` (`engineer-ui`, `-api`, `-db`, `-mcp`, `-infra`), else `engineer`.
+- Engineer: from `## Paths` in the project `CLAUDE.md` (`engineer-ui`, `-api`, `-db`, `-mcp`, `-infra`). No `## Paths`: the specialist of the area the change names (an API response is `engineer-api`). `engineer` only when no specialist fits.
 - Always: `reviewer-bugs` and `reviewer-plan`.
 - `reviewer-security`: only when the diff touches a trust boundary (auth, input, secrets, personal data, infrastructure).
 - `verifier`: only when the change has behaviour a person can see or call.

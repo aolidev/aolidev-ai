@@ -16,7 +16,7 @@ metadata:
 
 1. Read `docs/changes/<slug>/plan.md`. List the tickets of the next wave (or the ids you were given). Check `git worktree list` for existing lanes.
 2. A missing worktree: `git worktree add .worktrees/<ticket> -b <branch> <base>`. Never `isolation: worktree`: it breaks `rtk git`.
-3. Pick each engineer from the ticket's owner agent. None: from `## Paths` in the project `CLAUDE.md`, else `engineer`.
+3. Pick each engineer from the ticket's owner agent. None: from `## Paths` in the project `CLAUDE.md`, else the specialist of the area the ticket names. `engineer` only when no specialist fits.
 4. Dispatch every ticket of the wave in one message, one engineer each. Do not pass `model` or `effort`.
 
 Prompt for each:

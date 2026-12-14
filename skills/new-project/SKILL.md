@@ -1,7 +1,7 @@
 ---
 name: new-project
-description: "Prepares a repository for the team: writes CLAUDE.md, REVIEW.md and .claude/project.json from the repo, with the commands and paths agents need."
-when_to_use: "A repository has no CLAUDE.md, REVIEW.md or .claude/project.json, or one lacks a section."
+description: "Prepares a repository for the team: writes CLAUDE.md, REVIEW.md, .claude/project.json and .claude/settings.json from the repo, with the commands and paths agents need."
+when_to_use: "A repository has no CLAUDE.md, REVIEW.md, .claude/project.json or .claude/settings.json env, or one lacks a section."
 user-invocable: false
 metadata:
   owner: Oliver Assad
@@ -55,6 +55,20 @@ Design reference: <path>
 
 Keys: `source` globs of product code. `tests` globs of test files. `format` and `lint` run on one file (`{file}`). `check` is the full project check. Take each value from the manifest or CI file. No source for a key: leave the key out.
 
-5. Ask the operator for the Linear board (list teams and projects through Composio). Write it into `## Tracker`.
-6. Add `.worktrees/` to `.gitignore`. Lane worktrees live there.
-7. List the files written. Do not commit unless asked.
+5. Merge into `.claude/settings.json` (keep what is there): the marketplaces, the enabled plugins, and the mode levels. The plugins read the levels from the environment when the session starts, so only settings set them before the first hook runs.
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "oa-agents": { "source": { "source": "github", "repo": "aolidev/oa-agents" } },
+    "caveman": { "source": { "source": "github", "repo": "JuliusBrussee/caveman" } },
+    "ponytail": { "source": { "source": "github", "repo": "DietrichGebert/ponytail" } }
+  },
+  "enabledPlugins": { "oa-agents@oa-agents": true },
+  "env": { "CAVEMAN_DEFAULT_MODE": "ultracave", "PONYTAIL_DEFAULT_MODE": "ultra" }
+}
+```
+
+6. Ask the operator for the Linear board (list teams and projects through Composio). Write it into `## Tracker`.
+7. Add `.worktrees/` to `.gitignore`. Lane worktrees live there.
+8. List the files written. Do not commit unless asked.
