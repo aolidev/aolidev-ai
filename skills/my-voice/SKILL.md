@@ -1,6 +1,12 @@
 ---
 name: my-voice
 description: Oliver's writing voice for any text a person reads - docs, guides, tickets, pull requests, emails, slides. Strict ASD-STE100, teacher's register, why-what-how, shortest simple words, no AI-writing markers. Use before writing or editing such text.
+when_to_use: "Before writing or editing any text a person reads: docs, tickets, pull requests, commits, emails, slides."
+user-invocable: false
+metadata:
+  owner: Oliver Assad
+  enforced-by: review
+  version: 1.0.0
 ---
 
 # My voice
