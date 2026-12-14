@@ -67,7 +67,7 @@ Run the evals. They need `bwrap` and `socat` for the sandbox, and caveman and po
 2. Run the suite with a temp folder outside `/tmp`, because the eval sandbox blocks writes to `/tmp`:
 
 ```bash
-mkdir -p ~/.evaltmp && TMPDIR=~/.evaltmp claude plugin eval . --scaffold --allow-tools Bash Write Edit Read Skill Agent -j 4 --no-publish
+mkdir -p ~/.evaltmp && TMPDIR=~/.evaltmp claude plugin eval . --scaffold --allow-tools Bash Write Edit Read Skill Agent -j 4 --judge-model sonnet --no-publish
 ```
 
 `--scaffold` runs each case's `scaffold.sh`, which sets up the workspace and `.claude/`.
