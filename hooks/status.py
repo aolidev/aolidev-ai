@@ -93,7 +93,7 @@ def modes(plugin):
     on = lambda key: "on" if f'"{key}": true' in settings() else "off"
     path = rtk_path()
     rtk = f"{run(path, '--version').removeprefix('rtk ')} at {path}" if path else "missing"
-    hooked = "rtk hook claude" in settings() + read(Path(plugin) / "hooks" / "hooks.json")
+    hooked = "hook claude" in settings() + read(Path(plugin) / "hooks" / "hooks.json")
     return f"caveman {caveman} (plugin {on('caveman@caveman')}), ponytail {ponytail} (plugin {on('ponytail@ponytail')}), rtk {rtk} (hook {'on' if hooked else 'off'})"
 
 

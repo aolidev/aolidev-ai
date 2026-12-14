@@ -11,7 +11,7 @@ def since(root):
     """Commit to diff from: the last verdict SHA, else the merge-base with origin/dev or origin/main."""
     for path in verdicts(root):
         sha = verdict_sha(read(path))
-        if sha:
+        if sha and git(root, "cat-file", "-t", sha) == "commit":
             return sha
     base = base_ref(root)
     return base and git(root, "merge-base", "HEAD", base)
@@ -25,7 +25,8 @@ def main(data):
     start = source and since(root)
     if not start:
         return
-    changed = [f for f in git(root, "diff", "--name-only", start).splitlines() if matches(f, source)]
+    files = git(root, "diff", "--name-only", start).splitlines() + git(root, "ls-files", "--others", "--exclude-standard").splitlines()
+    changed = [f for f in files if matches(f, source)]
     if not changed:
         return
     key = hashlib.sha1(f"{root}:{git(root, 'rev-parse', 'HEAD')}".encode()).hexdigest()[:16]

@@ -15,7 +15,7 @@
     ],
     "PreToolUse": [
       { "matcher": "Bash", "hooks": [
-        { "type": "command", "command": "rtk hook claude" },
+        { "type": "command", "command": "R=$(command -v rtk || ls \"$CLAUDE_PLUGIN_DATA/bin/rtk\" \"$HOME/.local/bin/rtk\" 2>/dev/null | head -1); [ -n \"$R\" ] && exec \"$R\" hook claude; cat >/dev/null" },
         { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/git_guard.py\"" },
         { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/test_guard.py\"" },
         { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/push_gate.py\"" }
@@ -28,6 +28,7 @@
         { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/web_guard.py\"" }
       ]},
       { "matcher": "mcp__Composio__COMPOSIO_MULTI_EXECUTE_TOOL", "hooks": [
+        { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/push_gate.py\"" },
         { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/outward_ask.py\"" }
       ]}
     ],

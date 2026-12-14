@@ -40,6 +40,28 @@ class PushGate(unittest.TestCase):
         for command in ["git push origin --delete old", "git push --tags", "git push origin refs/tags/v1", "git status", "gh pr list"]:
             self.assertIsNone(gate(self.d, command), command)
 
+    def test_text_is_data_and_options_count(self):
+        self.assertIsNone(gate(self.d, 'grep -rn "git push" hooks/'))
+        self.assertIsNone(gate(self.d, "git commit -F - <<'EOF'\ngate git push on verdict\nEOF"))
+        self.assertEqual(decision(gate(self.d, "git -C . push origin feat")), "deny")
+        self.assertEqual(decision(gate(self.d, "rtk git push")), "deny")
+
+    def test_verdict_commit_keeps_gate(self):
+        write(self.d, "docs/changes/x/verdicts/v.md", f"SHA: {self.head}\nGATE: PASS\n")
+        sh(self.d, "git", "add", "-A")
+        sh(self.d, "git", "commit", "-qm", "docs: verdict")
+        self.assertIsNone(gate(self.d, "git push origin feat"))
+        write(self.d, "src/a.py", "x = 1\n")
+        sh(self.d, "git", "add", "-A")
+        sh(self.d, "git", "commit", "-qm", "feat: more code")
+        self.assertEqual(decision(gate(self.d, "git push origin feat")), "deny")
+
+    def test_composio_pr_create_gated(self):
+        payload = {"tool_name": "mcp__Composio__COMPOSIO_MULTI_EXECUTE_TOOL",
+                   "tool_input": {"tools": [{"tool_slug": "GITHUB_CREATE_A_PULL_REQUEST"}]}}
+        _, out, _ = run_hook("push_gate.py", payload, env={"CLAUDE_PROJECT_DIR": self.d})
+        self.assertEqual(decision(out), "deny")
+
     def test_fails_closed_without_head(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(decision(gate(d, "git push")), "deny")

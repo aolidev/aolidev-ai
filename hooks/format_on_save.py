@@ -1,15 +1,20 @@
 """PostToolUse Edit/Write: run the project format, then lint, on the saved file. Lint errors go back with exit 2."""
 import shlex
 import subprocess
+import time
 import sys
 from pathlib import Path
 
 from common import project_config, project_root, run
 
 
+DEADLINE = time.monotonic() + 27  # format and lint share the 30 s hook timeout
+
+
 def sh(command, file, root):
     line = command.replace("{file}", shlex.quote(file))
-    return subprocess.run(line, shell=True, cwd=root, capture_output=True, text=True, timeout=25)
+    return subprocess.run(line, shell=True, cwd=root, capture_output=True, text=True,
+                          timeout=max(1, DEADLINE - time.monotonic()))
 
 
 def main(data):

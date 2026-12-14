@@ -1,39 +1,47 @@
 """PreToolUse Bash: refuse git calls that skip checks or hit protected branches. Fails closed.
 
 Ports finops-how scripts/hooks/rtk-path-guard.ts (absolute tool paths bypass the rtk rewrite).
+Only real commands count: text in quotes, commit messages and heredocs is data (common.commands).
 """
-import re
+import os
 
-from common import branch, decide, project_root, run
+from common import SYSTEM_BIN, branch, commands, decide, git_calls, project_root, run
 
 # shortcut: checked-in subset of `rtk --help` tools; add a name when `rtk discover` shows an absolute-path miss.
-TOOLS = "git|gh|ls|tree|cat|find|grep|rg|wc|diff|curl|wget|psql|bun|bunx|npm|npx|tsc|prettier|docker|kubectl|python3|pytest"
-ABSOLUTE = re.compile(rf"(?:^|[\s;&|(])/\S*/({TOOLS})(?=\s|$)")
-PUSH = re.compile(r"\bgit\s+push\b([^;&|\n]*)")
-COMMIT = re.compile(r"\bgit\s+(?:-C\s+\S+\s+)?commit\b")
+TOOLS = {"git", "gh", "ls", "tree", "cat", "find", "grep", "rg", "wc", "diff", "curl", "wget", "psql", "bun",
+         "bunx", "npm", "npx", "tsc", "prettier", "docker", "kubectl"}
 PROTECTED = ("main", "dev")
 
 
+def targets(args):
+    return [a.split(":")[-1].removeprefix("refs/heads/") for a in args if not a.startswith("-")][1:]
+
+
 def reason(command, data):
-    tool = ABSOLUTE.search(command)
-    if tool:
-        return f"use `{tool.group(1)}` or `rtk {tool.group(1)}`; absolute paths bypass the rtk rewrite."
-    if re.search(r"--no-verify\b|\bLEFTHOOK=0\b", command):
-        return "never skip the git hooks (--no-verify, LEFTHOOK=0). Fix what the hook reports."
-    pushes = [args.split() for args in PUSH.findall(command)]
-    if any(a in ("-f", "--force") or a.startswith("--force-") or a.startswith("+") for args in pushes for a in args):
-        return "never force-push."
+    for env, words in commands(command):
+        tool = os.path.basename(words[0])
+        if words[0].startswith("/") and os.path.dirname(words[0]) in SYSTEM_BIN and tool in TOOLS:
+            return f"use `{tool}` or `rtk {tool}`; absolute paths bypass the rtk rewrite."
+    calls = git_calls(command)
+    for sub, args, env in calls:
+        if sub in ("commit", "push") and ("--no-verify" in args or sub == "commit" and "-n" in args
+                                          or "LEFTHOOK=0" in env):
+            return "never skip the git hooks (--no-verify, LEFTHOOK=0). Fix what the hook reports."
+        if sub == "push" and any(a in ("-f", "--force") or a.startswith("--force-") or a.startswith("+") for a in args):
+            return "never force-push."
+    needs_branch = [c for c in calls if c[0] == "commit" or c[0] == "push" and (not targets(c[1]) or "HEAD" in targets(c[1]))]
     current = None
-    if pushes or COMMIT.search(command):
+    if needs_branch:
         current = branch(project_root(data))
         if not current:
             raise RuntimeError("no current branch")
-    for args in pushes:
-        targets = [a.split(":")[-1].removeprefix("refs/heads/") for a in args if not a.startswith("-")][1:]
-        if "main" in targets or (not targets and current == "main"):
-            return "never push to main. Push the ticket branch and open a pull request."
-    if COMMIT.search(command) and current in PROTECTED:
-        return f"never commit on {current}. Create the ticket branch first."
+    for sub, args, _ in calls:
+        if sub == "push":
+            names = [current if t == "HEAD" else t for t in targets(args)] or [current]
+            if "main" in names:
+                return "never push to main. Push the ticket branch and open a pull request."
+        if sub == "commit" and current in PROTECTED:
+            return f"never commit on {current}. Create the ticket branch first."
     return None
 
 

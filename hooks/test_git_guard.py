@@ -30,6 +30,9 @@ class GitGuard(unittest.TestCase):
             "git push origin +feat",
             "git push origin main",
             "git push origin HEAD:refs/heads/main",
+            "git -C . push origin main",
+            "rtk git push --force",
+            "git commit -n -m x",
         ]:
             self.assertEqual(guard(self.d, command), "deny", command)
 
@@ -45,13 +48,24 @@ class GitGuard(unittest.TestCase):
             self.assertEqual(guard(d, "git push"), "deny")
 
     def test_passes(self):
-        for command in ["git status", "git commit -m 'fix: x'", "git push -u origin feat/REC-1-x", "ls /usr/bin", "rtk git log"]:
+        for command in ["git status", "git commit -m 'fix: x'", "git push -u origin feat/REC-1-x", "ls /usr/bin", "rtk git log",
+                        'git commit -m "docs: git push -f is refused"', 'grep -rn "git push" hooks/',
+                        "/home/u/proj/.venv/bin/python3 -m pytest", "ls /usr/share/doc/git", "git push -n origin feat",
+                        "git commit -F - <<'EOF'\nfix: never --no-verify, git push --force\nEOF"]:
             self.assertIsNone(guard(self.d, command), command)
+
+    def test_main_text_is_data(self):
+        with tempfile.TemporaryDirectory() as d:
+            git_repo(d, branch="main")
+            self.assertIsNone(guard(d, 'git log --grep "git commit"'))
+            self.assertEqual(guard(d, "git -c user.name=x commit -m x"), "deny")
+            self.assertEqual(guard(d, "git push origin HEAD"), "deny")
 
     def test_fails_closed_outside_git(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(guard(d, "git commit -m x"), "deny")
             self.assertIsNone(guard(d, "ls"))
+            self.assertIsNone(guard(d, 'grep -rn "git push" hooks/'))
 
 
 if __name__ == "__main__":

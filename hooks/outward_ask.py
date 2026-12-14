@@ -1,18 +1,20 @@
-"""PreToolUse Composio execute: ask the operator before a write to GitHub, Linear or a deploy tool."""
+"""PreToolUse Composio execute: ask the operator before any outward write (GitHub, Linear, Slack, Gmail, deploy)."""
 import json
-import re
 
 from common import decide, run
 
-WRITE = re.compile(r"^GITHUB_.*(MERGE|CREATE_A_PULL|PUSH|CREATE_OR_UPDATE_FILE|COMMENT|CREATE_AN_ISSUE)"
-                   r"|^LINEAR_.*(CREATE|UPDATE|DELETE)|DEPLOY")
+READ = {"LIST", "GET", "SEARCH", "FETCH", "FIND", "RETRIEVE", "SCRAPE", "CRAWL", "CHECK", "COUNT"}
+WRITE = {"CREATE", "UPDATE", "MERGE", "DELETE", "REMOVE", "ADD", "SEND", "POST", "PUSH", "REPLY", "FORWARD",
+         "ARCHIVE", "TRASH", "PUBLISH", "DEPLOY", "UPLOAD", "SET", "MOVE", "ASSIGN", "INVITE", "CLOSE", "REOPEN"}
 
 
 def outward(tool):
+    """A write verb in the slug, unless the action (word after the toolkit) is a read. Example: GITHUB_CREATE_A_PULL_REQUEST."""
     slug = (tool.get("tool_slug") or "").upper()
-    if slug == "LINEAR_RUN_QUERY_OR_MUTATION":
+    if slug.endswith("RUN_QUERY_OR_MUTATION"):
         return "mutation" in json.dumps(tool.get("arguments", "")).lower()
-    return bool(WRITE.search(slug))
+    words = slug.split("_")[1:]
+    return bool(words) and words[0] not in READ and bool(WRITE & set(words))
 
 
 def main(data):

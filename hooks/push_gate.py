@@ -4,30 +4,40 @@ A verdict is docs/changes/<slug>/verdicts/*.md with the lines `SHA: <HEAD sha>` 
 """
 import re
 
-from common import decide, git, project_root, read, run, verdict_sha, verdicts
+from common import commands, decide, git, git_calls, project_root, read, run, verdict_sha, verdicts
 
-PUSH = re.compile(r"\bgit\s+push\b([^;&|\n]*)")
-PR = re.compile(r"\bgh\s+pr\s+create\b")
+PR_SLUGS = ("GITHUB_CREATE_A_PULL_REQUEST",)
 
 
-def gated(command):
-    pushes = PUSH.findall(command)
+def gated(tool_input):
+    """A branch push, `gh pr create`, or a Composio pull request create. Quoted text is data."""
+    if any((t.get("tool_slug") or "").upper() in PR_SLUGS for t in tool_input.get("tools") or []):
+        return True
+    command = tool_input.get("command") or ""
     # Deleting a branch or pushing tags ships no new code.
-    branch_push = any(not re.search(r"--delete\b|--tags\b|\brefs/tags/", args) for args in pushes)
-    return branch_push or bool(PR.search(command))
+    pushes = [args for sub, args, _ in git_calls(command) if sub == "push"]
+    branch_push = any(not any(a in ("--delete", "-d", "--tags") or a.startswith("refs/tags/") for a in args) for args in pushes)
+    pr = any(words[0].endswith("gh") and words[1:3] == ["pr", "create"] for _, words in commands(command))
+    return branch_push or pr
+
+
+def only_verdicts_since(root, sha):
+    """Committing the verdict moves HEAD: a verdict still holds when the code tree equals the verified one."""
+    files = git(root, "diff", "--name-only", sha, "HEAD").splitlines()
+    return bool(files) and all(re.match(r"docs/changes/[^/]+/verdicts/", f) for f in files)
 
 
 def passed(root, head):
     for path in verdicts(root):
         text = read(path)
         sha = verdict_sha(text)
-        if sha and head.startswith(sha) and re.search(r"^GATE:\s*PASS\b", text, re.M):
+        if sha and re.search(r"^GATE:\s*PASS\b", text, re.M) and (head.startswith(sha) or only_verdicts_since(root, sha)):
             return True
     return False
 
 
 def main(data):
-    if not gated((data.get("tool_input") or {}).get("command") or ""):
+    if not gated(data.get("tool_input") or {}):
         return
     root = project_root(data)
     head = git(root, "rev-parse", "HEAD")

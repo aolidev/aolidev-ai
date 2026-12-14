@@ -5,6 +5,7 @@ Contract: https://code.claude.com/docs/en/hooks. Every hook reads one JSON objec
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 from fnmatch import fnmatch
@@ -100,3 +101,48 @@ def run(main, closed=False):
             decide(f"{name}: cannot decide ({err}), so the call is refused. Fix the hook or run the command by hand.")
         else:
             print(f"{name}: skipped ({err})", file=sys.stderr)
+
+
+HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1[^\n]*\n.*?\n\s*\2\b", re.S)
+SYSTEM_BIN = ("/usr/bin", "/bin", "/usr/local/bin", "/opt/homebrew/bin", "/usr/sbin", "/sbin")
+
+
+def commands(line):
+    """Shell segments as token lists: quoted text and heredoc bodies stay data, never commands.
+
+    Each item is (env, words): leading VAR=value assignments, then the words. A leading `rtk` is dropped.
+    shortcut: shlex parse, no subshell or `$(...)` expansion; good enough for agent commands.
+    """
+    lexer = shlex.shlex(HEREDOC.sub("<<HEREDOC", line), posix=True, punctuation_chars=";&|()")
+    lexer.whitespace_split = True
+    segments, words = [], []
+    for token in lexer:
+        if token and set(token) <= set(";&|()"):
+            segments.append(words)
+            words = []
+        else:
+            words.append(token)
+    segments.append(words)
+    out = []
+    for words in segments:
+        env = [w for w in words[:next((i for i, w in enumerate(words) if not re.match(r"^\w+=", w)), len(words))]]
+        words = words[len(env):]
+        if words[:1] == ["rtk"]:
+            words = words[1:]
+        if words:
+            out.append((env, words))
+    return out
+
+
+def git_calls(line):
+    """(subcommand, args, env) for each git call, after global options such as -C dir and -c k=v."""
+    calls = []
+    for env, words in commands(line):
+        if os.path.basename(words[0]) != "git":
+            continue
+        rest = words[1:]
+        while rest and rest[0].startswith("-"):
+            rest = rest[2:] if rest[0] in ("-C", "-c") else rest[1:]
+        if rest:
+            calls.append((rest[0], rest[1:], env))
+    return calls
