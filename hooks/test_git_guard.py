@@ -19,6 +19,16 @@ class GitGuard(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def test_checks_the_shell_cwd_repo(self):
+        # The shell can cd into another repo (worktree, second checkout): the guard checks that repo, not the project dir.
+        with tempfile.TemporaryDirectory() as other:
+            git_repo(other, branch="main")
+            cases = [(other, self.d, "deny"), (self.d, other, None)]
+            for cwd, project, want in cases:
+                payload = {"tool_name": "Bash", "cwd": cwd, "tool_input": {"command": "git commit -m x"}}
+                code, out, _ = run_hook("git_guard.py", payload, env={"CLAUDE_PROJECT_DIR": project})
+                self.assertEqual((code, decision(out)), (0, want), cwd)
+
     def test_blocks(self):
         for command in [
             "/usr/bin/git status",

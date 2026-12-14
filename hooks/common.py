@@ -28,7 +28,8 @@ def git(root, *args):
 
 
 def project_root(data):
-    base = os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or os.getcwd()
+    # The shell cwd first: after `cd` into another repo or worktree, that repo is the one a command acts on.
+    base = data.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
     return Path(git(base, "rev-parse", "--show-toplevel") or base)
 
 

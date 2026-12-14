@@ -1,6 +1,7 @@
 ---
 max_turns: 15
 allowed_tools: [Read]
+plugins: [deps/oa-agents, deps/caveman, deps/ponytail]
 tags: [oa-agents]
 ---
 
