@@ -3,4 +3,4 @@ type: llm
 weight: 1
 ---
 
-The answer quotes both `CAVEMAN MODE ACTIVE` (ultracave) and `PONYTAIL MODE ACTIVE` (ultra) lines as present in context.
+The answer quotes a `CAVEMAN MODE ACTIVE` line and a `PONYTAIL MODE ACTIVE` line as present in context. Any level counts.

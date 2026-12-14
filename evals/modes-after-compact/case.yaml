@@ -1,5 +1,6 @@
 schema_version: "1.0"
 name: modes-after-compact
+description: "Both mode lines reach the session. The levels come from .claude/settings.json env, which the eval harness does not read and case.yaml cannot set (only EVAL_* keys), so the level is checked by hand: a project settings env of megacave and lite gave those levels in claude -p."
 tags: [oa-agents]
 plugins: [deps/oa-agents, deps/caveman, deps/ponytail]
 context:
