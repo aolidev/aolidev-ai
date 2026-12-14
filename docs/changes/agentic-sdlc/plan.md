@@ -13,8 +13,8 @@ Milestone: M-agentic-sdlc. Branch: `claude/great-curie-uckepy` in both repos. Li
 | T3 | oa-agents | Agents: new roster, every field filled, `ticket-writer` removed, verifier and three reviewers added | main session | 2 |
 | T4 | oa-agents | Knowledge skills (section 5 of spec) | main session | 2 |
 | T5 | oa-agents | Stage skills `sdlc`, `intent`, `spec`, `plan`, `build`, `verify`, `integrate`, `ship` | main session | 2 |
-| T6 | oa-agents | `evals/`: 10 tasks that check triggers and gates, `run.sh` with `claude -p` | engineer | 3 |
-| T7 | oa-agents | README, version 3.0.0, `install.sh` Claude only | scribe | 3 |
+| T6 | oa-agents | `evals/`: 10 cases (drafts/05 section 4), run by `claude plugin eval` | engineer | 3 |
+| T7 | oa-agents | README, version 3.0.0, `install.sh` removed | scribe | 3 |
 | T8 | finops-how | `CLAUDE.md` under one page, `.claude/rules/`, `REVIEW.md`, plugin names fixed | main session | 3 |
 | T9 | finops-how | Project skills (sveltekit, bun-turbo, firestore-emulator, terraform-gcp, playwright-journeys, recfo-mcp); `model-author` to `.claude/agents/` | main session | 3 |
 | T10 | finops-how | `git mv .agents/plans .agents/briefs` to `docs/changes/` and `.claude/briefs/`; remove `.agents/models.json`, `agents:sync` | main session | 3 |
