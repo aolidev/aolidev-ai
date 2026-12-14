@@ -25,7 +25,7 @@ def reason(command, data):
     calls = git_calls(command)
     for sub, args, env in calls:
         if sub in ("commit", "push") and ("--no-verify" in args or sub == "commit" and "-n" in args
-                                          or "LEFTHOOK=0" in env):
+                                          or "LEFTHOOK=0" in env or "core.hooksPath" in env):
             return "never skip the git hooks (--no-verify, LEFTHOOK=0). Fix what the hook reports."
         if sub == "push" and any(a in ("-f", "--force") or a.startswith("--force-") or a.startswith("+") for a in args):
             return "never force-push."

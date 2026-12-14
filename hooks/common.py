@@ -103,21 +103,33 @@ def run(main, closed=False):
             print(f"{name}: skipped ({err})", file=sys.stderr)
 
 
-HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1[^\n]*\n.*?\n\s*\2\b", re.S)
+HEREDOC = re.compile(r"<<-?\s*(['\"]?)([\w.-]+)\1[^\n]*\n.*?\n\s*\2(?![\w.-])", re.S)
+SEPARATORS = ";&|()\n"
+PREFIXES = {"rtk", "then", "do", "else", "elif", "time", "!", "{", "exec", "command", "nohup"}
 SYSTEM_BIN = ("/usr/bin", "/bin", "/usr/local/bin", "/opt/homebrew/bin", "/usr/sbin", "/sbin")
 
 
 def commands(line):
     """Shell segments as token lists: quoted text and heredoc bodies stay data, never commands.
 
-    Each item is (env, words): leading VAR=value assignments, then the words. A leading `rtk` is dropped.
+    Each item is (env, words): leading VAR=value assignments, then the words. Prefixes such as `rtk`,
+    `time` and shell keywords are dropped. Text shlex cannot parse: no commands when it names no git or gh,
+    else ValueError (a fail-closed hook then denies).
     shortcut: shlex parse, no subshell or `$(...)` expansion; good enough for agent commands.
     """
-    lexer = shlex.shlex(HEREDOC.sub("<<HEREDOC", line), posix=True, punctuation_chars=";&|()")
+    text = HEREDOC.sub("<<HEREDOC", line).replace("\\\n", " ")
+    lexer = shlex.shlex(text, posix=True, punctuation_chars=SEPARATORS)
+    lexer.whitespace = " \t\r"
     lexer.whitespace_split = True
+    try:
+        tokens = list(lexer)
+    except ValueError:
+        if re.search(r"\b(git|gh)\b", text):
+            raise
+        return []
     segments, words = [], []
-    for token in lexer:
-        if token and set(token) <= set(";&|()"):
+    for token in tokens:
+        if token and set(token) <= set(SEPARATORS):
             segments.append(words)
             words = []
         else:
@@ -127,7 +139,7 @@ def commands(line):
     for words in segments:
         env = [w for w in words[:next((i for i, w in enumerate(words) if not re.match(r"^\w+=", w)), len(words))]]
         words = words[len(env):]
-        if words[:1] == ["rtk"]:
+        while words and words[0] in PREFIXES:
             words = words[1:]
         if words:
             out.append((env, words))
@@ -142,6 +154,8 @@ def git_calls(line):
             continue
         rest = words[1:]
         while rest and rest[0].startswith("-"):
+            if rest[0] == "-c" and rest[1:2] and rest[1].startswith("core.hooksPath="):
+                env = env + ["core.hooksPath"]
             rest = rest[2:] if rest[0] in ("-C", "-c") else rest[1:]
         if rest:
             calls.append((rest[0], rest[1:], env))

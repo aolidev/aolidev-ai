@@ -17,13 +17,14 @@ def gated(tool_input):
     # Deleting a branch or pushing tags ships no new code.
     pushes = [args for sub, args, _ in git_calls(command) if sub == "push"]
     branch_push = any(not any(a in ("--delete", "-d", "--tags") or a.startswith("refs/tags/") for a in args) for args in pushes)
-    pr = any(words[0].endswith("gh") and words[1:3] == ["pr", "create"] for _, words in commands(command))
+    pr = any(words[0].endswith("gh") and [w for i, w in enumerate(words[1:]) if not (w.startswith("-") or i and words[i] in ("-R", "--repo"))][:2] == ["pr", "create"]
+             for _, words in commands(command))
     return branch_push or pr
 
 
 def only_verdicts_since(root, sha):
     """Committing the verdict moves HEAD: a verdict still holds when the code tree equals the verified one."""
-    files = git(root, "diff", "--name-only", sha, "HEAD").splitlines()
+    files = git(root, "diff", "--name-only", "--no-renames", sha, "HEAD").splitlines()
     return bool(files) and all(re.match(r"docs/changes/[^/]+/verdicts/", f) for f in files)
 
 

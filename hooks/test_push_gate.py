@@ -45,6 +45,8 @@ class PushGate(unittest.TestCase):
         self.assertIsNone(gate(self.d, "git commit -F - <<'EOF'\ngate git push on verdict\nEOF"))
         self.assertEqual(decision(gate(self.d, "git -C . push origin feat")), "deny")
         self.assertEqual(decision(gate(self.d, "rtk git push")), "deny")
+        self.assertEqual(decision(gate(self.d, "git add -A\ngit push origin feat")), "deny")
+        self.assertEqual(decision(gate(self.d, "gh -R o/r pr create --fill")), "deny")
 
     def test_verdict_commit_keeps_gate(self):
         write(self.d, "docs/changes/x/verdicts/v.md", f"SHA: {self.head}\nGATE: PASS\n")

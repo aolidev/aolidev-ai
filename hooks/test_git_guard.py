@@ -33,6 +33,10 @@ class GitGuard(unittest.TestCase):
             "git -C . push origin main",
             "rtk git push --force",
             "git commit -n -m x",
+            "git -c core.hooksPath=/dev/null commit -m x",
+            "git add .\ngit push origin main",
+            "if true; then git push origin main; fi",
+            "time git push --force",
         ]:
             self.assertEqual(guard(self.d, command), "deny", command)
 
@@ -60,12 +64,15 @@ class GitGuard(unittest.TestCase):
             self.assertIsNone(guard(d, 'git log --grep "git commit"'))
             self.assertEqual(guard(d, "git -c user.name=x commit -m x"), "deny")
             self.assertEqual(guard(d, "git push origin HEAD"), "deny")
+            self.assertEqual(guard(d, "git log --oneline\ngit commit -m x"), "deny")
 
     def test_fails_closed_outside_git(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(guard(d, "git commit -m x"), "deny")
             self.assertIsNone(guard(d, "ls"))
             self.assertIsNone(guard(d, 'grep -rn "git push" hooks/'))
+            self.assertIsNone(guard(d, "echo $'it\\'s'"))
+            self.assertIsNone(guard(d, "cat <<'END-MSG'\nit's\nEND-MSG"))
 
 
 if __name__ == "__main__":
