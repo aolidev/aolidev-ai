@@ -39,7 +39,7 @@ RAN:
 `GATE: PASS` at the top only when every block is PASS for this SHA. Else `GATE: FAIL`.
 
 5. FAIL: one fix round. Send each Important finding to the ticket owner in one message, in the same worktree. Then verify again: new HEAD, new file. Red again: `debugger`, then the operator.
-6. A new commit makes the old verdict stale. The push gate reads `SHA:` and compares it with HEAD.
+6. A new code commit makes the old verdict stale. A commit that only adds verdict files keeps it: the push gate compares the code tree with the verified SHA.
 7. Never write PASS for a check you did not run. Never edit a verdict by hand to pass.
 
 Checklist:
