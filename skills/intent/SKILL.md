@@ -5,7 +5,7 @@ when_to_use: "The start of a change, when no intent.md exists for it."
 argument-hint: "[idea in your words]"
 allowed-tools: "Read, Write, Skill"
 effort: medium
-user-invocable: true
+user-invocable: false
 disable-model-invocation: false
 metadata:
   owner: Oliver Assad
@@ -41,7 +41,7 @@ Write `docs/changes/<slug>/intent.md` with the operator. Text follows Skill `my-
 ```
 
 5. Show it to the operator. Stop for acceptance. The operator corrects it. The accepted file is the record.
-6. Do not start the spec or the plan before the operator accepts.
+6. Do not start the plan before the operator accepts.
 
 Checklist:
 - [ ] Problem names a user or a system.

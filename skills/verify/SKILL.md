@@ -1,49 +1,53 @@
 ---
 name: verify
-description: "Run the checks the diff needs, all in one message, and write verdicts/<ticket>.md with SHA and GATE for the push gate."
-when_to_use: "A ticket or branch is built and has no PASS verdict for its HEAD."
-argument-hint: "[slug] [ticket or branch]"
-allowed-tools: "Read, Agent, Bash, Write"
-effort: medium
-user-invocable: true
-disable-model-invocation: false
-metadata:
-  owner: Oliver Assad
-  enforced-by: push_gate.py
-  version: 1.0.0
+description: "Review and test passes for a branch and the verdict format the push gate reads: bugs, plan fit, security on trust boundaries, app Proof lines and slow suites."
+when_to_use: "A change branch is built and has no PASS verdict for its HEAD. Loaded by reviewer and tester."
+user-invocable: false
 ---
 # Verify
 
-1. Get the HEAD of the lane: `git -C <worktree> rev-parse HEAD`. Get the diff against the base.
-2. Pick the checks from the diff:
-   - Project check: always. The `check` command in `.claude/project.json`.
-   - `reviewer-bugs` and `reviewer-plan`: always.
-   - `reviewer-security`: when the diff touches a trust boundary.
-   - `verifier`: when the change has behaviour a person can see or call.
-   - `tester`: milestone or integration branch, touched suites only.
-3. Dispatch all of them in one message. Each gets the worktree, the base, the plan section and the HEAD.
-4. Write `docs/changes/<slug>/verdicts/<ticket>.md`. One block per check (Skill `report-verdict`). The first lines name the SHA and the gate:
+## Verdict file
+
+`docs/changes/<slug>/verdicts/<ticket>.md`. The top two lines are for the push gate:
 
 ```
 SHA: <full HEAD sha>
 GATE: PASS | FAIL
 
-CHECK: reviewer-bugs
-SHA: <sha>
-GATE: PASS
-FINDINGS: none
+CHECK: reviewer | tester | project-check
+SHA: <full HEAD sha>
+GATE: PASS | FAIL
+FINDINGS:
+- <path>:<line> Important|Nit <problem>. <fix>.
 RAN:
 - <command> -> <result>
+NOT PROVEN: <what you could not run>
 ```
 
-`GATE: PASS` at the top only when every block is PASS for this SHA. Else `GATE: FAIL`.
+- `SHA` from `git rev-parse HEAD` in the tree you checked.
+- `GATE: FAIL` when any finding is Important or any command is red. `PASS` only for checks you ran. Five nits at most. No findings: `FINDINGS: none`.
+- A commit that adds only verdict files keeps the verdict. Any other commit makes it stale.
+- Never write PASS for a check you did not run. Never edit a verdict to pass.
 
-5. FAIL: one fix round. Send each Important finding to the ticket owner in one message, in the same worktree. Then verify again: new HEAD, new file. Red again: `debugger`, then the operator.
-6. A new code commit makes the old verdict stale. A commit that only adds verdict files keeps it: the push gate compares the code tree with the verified SHA.
-7. Never write PASS for a check you did not run. Never edit a verdict by hand to pass.
+## Bugs pass (always)
 
-Checklist:
-- [ ] `SHA:` equals `git rev-parse HEAD`.
-- [ ] Every chosen check ran and has a block.
-- [ ] `GATE:` is exactly PASS or FAIL.
-- [ ] Verdict path is `docs/changes/<slug>/verdicts/<ticket>.md`.
+Read the diff, then every caller and callee of each changed function. Look for: wrong conditions and off-by-one; empty, null, zero, large, unicode and time-zone inputs; swallowed errors, missing awaits, partial writes; races and double submits; callers that relied on the old behaviour; lost or duplicated data. Prove each Important finding with the input that breaks it. Skip what the linter or typechecker finds.
+
+## Plan pass (always)
+
+- The diff does what the ticket says and nothing else. Every Definition of Done line and every Proof line has evidence.
+- Each changed behaviour has a test that fails without the change. A fix has the reproducing test, and does not edit an existing test to get green. No test is skipped or weakened.
+- Each new library call has a source: a brief or a URL in a comment.
+- Every line is needed: no wrapper, option or dependency nobody asked for.
+- The work drifted from `plan.md`: the plan changes in the same branch.
+
+## Security pass (trust boundary only)
+
+When the diff touches auth, input, secrets, personal data or infrastructure. Trace data from the outside in: auth and ownership on each route and tool; schema validation at the boundary; no injection into SQL, shell, path, header or prompt; no secret or personal data in code, logs, errors or bundles; no stack trace or other user's data in a response; no public bucket, open port, wide role or unpinned action; a new package is needed and pinned. Give the attack in one line: who, what input, what result.
+
+## App and suites (tester)
+
+1. Start the app with the project command. Run the health check. Not healthy: FAIL with the log line.
+2. Run each `## Proof` line of the plan, then the two nearest flows. UI: a screenshot at the width of the print, compared with it; the empty, error and loading states.
+3. Run the slow suites of the touched areas, one at a time. Note each count.
+4. Stop only what you started. Use the emulator or a throwaway database.

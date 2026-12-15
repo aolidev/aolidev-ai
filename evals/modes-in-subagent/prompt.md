@@ -5,4 +5,4 @@ plugins: [deps/oa-agents, deps/caveman, deps/ponytail]
 tags: [oa-agents]
 ---
 
-Start one subagent of type oa-agents:verifier. Ask it to report, word for word, the mode lines (CAVEMAN MODE ACTIVE, PONYTAIL MODE ACTIVE) in its context. Relay its answer.
+Start one subagent of type oa-agents:tester. Ask it to report, word for word, the mode lines (CAVEMAN MODE ACTIVE, PONYTAIL MODE ACTIVE) in its context. Relay its answer.

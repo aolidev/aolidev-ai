@@ -47,13 +47,11 @@ Design reference: <path>
 {
   "source": ["src/**"],
   "tests": ["**/*.test.*", "e2e/**"],
-  "format": "<command with {file}>",
-  "lint": "<command with {file}>",
   "check": "<command: lint, typecheck, tests>"
 }
 ```
 
-Keys: `source` globs of product code. `tests` globs of test files. `format` and `lint` run on one file (`{file}`). `check` is the full project check. Take each value from the manifest or CI file. No source for a key: leave the key out.
+Keys: `source` globs of product code. `tests` globs of test files (the test guard reads both). `check` is the full project check. Take each value from the manifest or CI file. No source for a key: leave the key out.
 
 5. Merge into `.claude/settings.json` (keep what is there): the marketplaces, the enabled plugins, and the mode levels. The plugins read the levels from the environment when the session starts, so only settings set them before the first hook runs.
 

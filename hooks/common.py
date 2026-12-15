@@ -38,11 +38,6 @@ def project_root(data, at=None):
     return Path(git(base, "rev-parse", "--show-toplevel") or base)
 
 
-def file_root(data, file):
-    """(root, root-relative path or None) for a tool file_path: the root of the repo that holds the file."""
-    path = Path(data.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd(), file)
-    root = project_root(data, path)
-    return root, relative(root, path)
 
 
 def project_config(root):
@@ -57,24 +52,12 @@ def matches(rel, globs):
     return any(fnmatch(rel, g) or (g.startswith("**/") and fnmatch(rel, g[3:])) for g in globs or [])
 
 
-def relative(root, path):
-    """Root-relative path of a tool file_path, or None when it is outside the project."""
-    rel = os.path.relpath(os.path.realpath(Path(root) / path), os.path.realpath(root))
-    return None if rel.startswith("..") else rel
 
 
 def branch(root):
     return git(root, "branch", "--show-current")
 
 
-def active_change(root):
-    """docs/changes/<slug>/ whose plan.md names the branch, else the newest plan.md. None if no plan."""
-    plans = list((Path(root) / "docs" / "changes").glob("*/plan.md"))
-    name = branch(root)
-    for plan in plans:
-        if name and name in read(plan):
-            return plan.parent
-    return max(plans, key=lambda p: p.stat().st_mtime).parent if plans else None
 
 
 def verdicts(root):
@@ -88,9 +71,6 @@ def verdict_sha(text):
     return m.group(1) if m else None
 
 
-def base_ref(root):
-    refs = ("origin/dev", "origin/main", "dev", "main")  # local branches when the repo has no remote
-    return next((ref for ref in refs if git(root, "rev-parse", "--verify", "-q", ref)), None)
 
 
 def emit(obj):

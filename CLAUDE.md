@@ -3,7 +3,7 @@
 1. Modes: caveman ultracave in chat, ponytail ultra in code. Text a person reads later follows Skill `oa-agents:my-voice`.
 2. Shell: call tools by bare name (`git`, `bun`). rtk rewrites them.
 3. Outside services go through Composio (`COMPOSIO_SEARCH_TOOLS`, then `COMPOSIO_MULTI_EXECUTE_TOOL`). Library docs come from Firecrawl through Composio, never WebSearch or WebFetch.
-4. Work follows Skill `oa-agents:sdlc`: intent, spec, plan, build, verify, integrate, ship. Artifacts live in `docs/changes/<slug>/`.
+4. Code follows `/develop` (intent, plan, build, verify, ship; artifacts in `docs/changes/<slug>/`). Published content follows `/author` (brief, text, visuals, model, check, save as a draft).
 5. A code change has a Linear ticket and its own branch. Never commit to `main` or `dev`.
 6. Every change in behaviour ships with a test. A bug fix starts with a test that reproduces the bug.
 7. Ask before anything outward: push, pull request, merge, Linear or GitHub write, publish, delete.

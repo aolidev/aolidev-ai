@@ -1,15 +1,15 @@
 # oa-agents
 
-A Claude Code plugin for the agentic SDLC. It gives every project the same stages, agents, skills and hooks. The hooks make the rules hold. The skills and agent files explain them.
+A Claude Code plugin with two workflows: `/develop` for code and `/author` for published content. Agents do the work. Skills hold the rules. Hooks make the rules hold.
 
 | Path | What |
 | --- | --- |
-| `CLAUDE.md` | The team core: 12 rules. A hook injects it at every session start, compaction and subagent start. |
-| `agents/` | 22 agents, one job each. Model, effort, tools and preloaded skills are in each file. |
-| `skills/` | Stage skills (`/sdlc`, `/intent`, `/spec`, `/plan`, `/build`, `/verify`, `/integrate`, `/ship`) and knowledge skills that agents preload. |
+| `CLAUDE.md` | The team core: 12 rules. A hook injects it at session start and into every subagent. |
+| `agents/` | 8 agents: `architect`, `engineer`, `reviewer`, `tester`, `debugger`, `writer`, `visual`, `design-import`. |
+| `skills/` | 2 commands (`/develop`, `/author`) and 10 skills that the agents load. |
 | `hooks/` | `hooks.json` and one Python script per rule, each with a test. |
 | `evals/` | Plugin evals. Run with `claude plugin eval`. |
-| `docs/changes/` | The intent, spec and plan of each change to this plugin. |
+| `docs/changes/` | The intent and plan of each change to this plugin. |
 
 ## Install
 
@@ -29,35 +29,43 @@ Add these lines to the project `.claude/settings.json`. Claude Code installs the
 
 At session start the plugin installs rtk if it is missing. Composio is a claude.ai connector: connect Linear, GitHub and Firecrawl there.
 
-Then run `/oa-agents:new-project` once. It writes the project `CLAUDE.md`, `REVIEW.md` and `.claude/project.json` (the source and test globs and the format, lint and check commands that the hooks use).
+Then run `/oa-agents:new-project` once. It writes the project `CLAUDE.md`, `REVIEW.md` and `.claude/project.json` (the source and test globs and the check command that the hooks use).
 
-## How work runs
+## The two workflows
 
-The main session runs `/sdlc`. It reads `docs/changes/<slug>/` and picks the next stage.
+`/develop [ask | ticket | slug] [stage]` runs a code change. It reads `docs/changes/<slug>/` and runs the next stage.
 
-| Stage | Output | Gate |
-| --- | --- | --- |
-| Intent | `intent.md` | Operator accepts |
-| Spec (milestone only) | `spec.md`, ADRs | Operator accepts |
-| Plan | `plan.md`, Linear tickets | Operator accepts |
-| Build | code and tests, one engineer per ticket | Fast checks green |
-| Verify | `verdicts/<ticket>.md` from verifier, reviewers, tester | Push gate: PASS for HEAD |
-| Integrate | merged change branch | Verify again |
-| Ship | pull request into `dev` | Operator merges |
+| Stage | Who | Output | Gate |
+| --- | --- | --- | --- |
+| intent | main session with the operator | `intent.md` | Operator accepts |
+| plan | `architect` | `plan.md` (design and tickets), briefs, Linear tickets | Operator accepts |
+| build | one `engineer` per ticket, in a worktree | one commit per ticket | Project check green |
+| verify | `reviewer`; `tester` for a milestone or a visible change | `verdicts/<ticket>.md` | Push gate: PASS for HEAD |
+| ship | main session | pull request into `dev` | Operator merges |
+
+`/author [kind] [topic | draft id] [stage]` runs a piece of content: a guide, a blog post, a map, a figure or an interactive part. It keeps its state in `docs/content/<slug>/`.
+
+| Stage | Who | Output | Gate |
+| --- | --- | --- | --- |
+| brief | main session with the operator | `brief.md` | Operator accepts |
+| text | `writer` | `<slug>.md` with sources | `my-voice` check |
+| visuals | one `visual` per figure or component | SVG or self-contained HTML | Its verifier and audit |
+| model | `model-author` (a project agent) | the model, from the project grammar | Project validator clean |
+| save | `model-author` | a draft through the project MCP | Drafts only; the operator publishes |
+
+A part that needs repository code (a new block type, a runtime) leaves `/author` and becomes a `/develop` change.
 
 ## Hooks
 
 | Hook | Enforces |
 | --- | --- |
-| `inject.py` | Team core and mode lines at session start (also after compact, resume, clear, fork), at every prompt, in every subagent |
+| `inject.py` | Team core at session start (also after compact, resume, clear, fork) and in every subagent, with the mode lines |
 | `ensure_tools.py` | rtk is installed |
-| `rtk hook claude`, `git_guard.py` | rtk rewrite; no absolute tool paths, `--no-verify`, force-push, commit on `main` or `dev` |
-| `test_guard.py`, `fix_guard.py` | A source commit has a test; a fix does not edit existing tests |
-| `docs_first.py`, `web_guard.py` | Library code comes from a Firecrawl brief; no WebSearch or WebFetch |
-| `format_on_save.py` | Format and lint after each edit |
-| `push_gate.py`, `outward_ask.py` | Push needs a PASS verdict; outward writes ask the operator |
-| `verify_reminder.py` | The session does not end with unverified code |
-| `status.py` | Boot status |
+| `rtk hook claude`, `git_guard.py` | rtk rewrite; no absolute tool paths, `--no-verify`, force-push, or commit on `main` or `dev` |
+| `test_guard.py` | A source commit has a test, or `no-test: <reason>` |
+| `push_gate.py` | A push or pull request needs a PASS verdict for HEAD |
+| `outward_ask.py` | Outward writes through Composio ask the operator |
+| `web_guard.py` | No WebSearch or WebFetch: library docs come from Firecrawl |
 
 Test the hooks: `python3 -m pytest hooks/`.
 
@@ -74,4 +82,4 @@ mkdir -p ~/.evaltmp && TMPDIR=~/.evaltmp claude plugin eval . --scaffold --allow
 
 ## Change this plugin
 
-Work on a branch through `/sdlc`. Bump `version` in `.claude-plugin/plugin.json`. Open a pull request and squash-merge it. The `Protect main` ruleset blocks direct pushes, force-pushes and other merge methods. Then publish a GitHub release `v<version>`.
+Work on a branch through `/develop`. Bump `version` in `.claude-plugin/plugin.json`. Open a pull request and squash-merge it. The `Protect main` ruleset blocks direct pushes, force-pushes and other merge methods. Then publish a GitHub release `v<version>`.

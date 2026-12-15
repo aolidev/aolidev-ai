@@ -1,41 +1,41 @@
 ---
 name: code-rules
-description: "Rules for every code edit: reuse first, smallest complete change, one commit per ticket, fixed report format."
-when_to_use: "Before any code edit."
+description: "Rules for every code edit, test and commit: smallest complete change, a failing test first, the right test level, git and worktree rules, the engineer report."
+when_to_use: "Writing or changing code or tests. Loaded by engineer."
 user-invocable: false
-metadata:
-  owner: Oliver Assad
-  enforced-by: format_on_save.py, git_guard.py
-  version: 1.0.0
 ---
 # Code rules
 
-Take the first option that fully works:
+## The change
 
-1. Does the code need to exist? If not, skip it.
-2. Does the repository already have it? Reuse it the way nearby code does.
-3. Does the standard library or the platform do it? Use that.
-4. Does an installed dependency do it? Use that.
-5. Can it be one clear line? Write one line.
-6. Else write the minimum code that works.
+Take the first option that fully works: no code; code the repository already has; the standard library or platform; an installed dependency; one clear line; the minimum code that works.
 
-Rules:
-- Read every caller of a function before you change it. Fix the cause in the shared code, once.
-- Add no dependency, option, wrapper or "for later" code. A new dependency needs the operator.
-- Keep error handling and validation when you move code.
-- Touch only the files of your ticket. Never edit a generated file.
-- One commit per ticket: `type(scope): subject (<ticket>)`.
-- Comment only the why. A known limit gets `shortcut: <limit>, <when to upgrade>`.
+- Read every caller of a function before you change it. Fix the cause once, in the shared code.
+- No new dependency, option, wrapper or "for later" code. A new dependency needs the operator.
+- Keep error handling and validation when you move code. Never edit a generated file: run its generator.
+- Comment only the why. A known limit: `shortcut: <limit>, <when to upgrade>`.
 
-Report (verdict first):
+## Tests
+
+1. Every change in behaviour has a test in the same commit. It fails without the change.
+2. A bug fix starts with a test that reproduces the bug. In a fix, never edit a test that exists on the base: add a case or a file.
+3. Never skip, quarantine, delete or weaken a test. A wrong test is a finding: report it.
+4. Level: pure logic, a unit test; an API route, a contract test (valid, invalid, unauthorised); data or rules, a test on an emulator; a screen or flow, a browser journey.
+5. No network and no real secret in a test. It passes alone and in the suite.
+6. A change with no test needs the commit line `no-test: <reason>`.
+
+## Git
+
+- Work in the worktree and branch you were given. Never commit on `main` or `dev`. Never push.
+- Call tools by bare name (`git`, not `/usr/bin/git`). Never `--no-verify`, never `LEFTHOOK=0`, never force-push.
+- Add files by name. One commit per ticket: `type(scope): subject (<ticket>)`, with the project's commit rules.
+
+## Report
+
 ```
 VERDICT: done | blocked | not proven
 FILES: <paths>
 TESTS: <command> -> <counts>
+DOCS: <URLs or none>
 NOT PROVEN: <what you could not check>
 ```
-
-Checklist before you report:
-- [ ] Project check is green.
-- [ ] No stub, TODO, debug output or secret.
-- [ ] Only ticket files changed.
