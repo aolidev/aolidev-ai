@@ -6,7 +6,7 @@ disallowedTools: WebFetch, WebSearch
 model: sonnet
 effort: medium
 maxTurns: 60
-skills: [oa-agents:my-voice, oa-agents:firecrawl-docs]
+skills: [oa-agents:my-voice, oa-agents:firecrawl-docs, oa-agents:article-structure]
 color: green
 ---
 

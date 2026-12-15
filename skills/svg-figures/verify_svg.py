@@ -39,7 +39,7 @@ def check_root(tree, errors, warnings):
     elif (int(parts[2]), int(parts[3])) not in STANDARD_VIEWBOXES:
         warnings.append(f"Non-standard viewBox '{viewbox}'. Recommended heights are 900 units: 1600x900, 2100x900, 1200x900, or 900x900.")
     if not any(local(el) == "title" for el in tree):
-        warnings.append("Missing <title> child element in root <svg> (Rule 6).")
+        warnings.append("Missing <title> child element in root <svg> (SF-6).")
     return viewbox
 
 
@@ -47,44 +47,46 @@ def check_forbidden(tree, errors):
     for el in tree.iter():
         t = local(el)
         if t in FORBIDDEN_TAGS:
-            errors.append(f"Forbidden element <{t}> detected (Rule 12).")
+            errors.append(f"Forbidden element <{t}> detected (SF-12).")
         for attr, val in el.attrib.items():
             if attr.lower().startswith("on"):
-                errors.append(f"Forbidden event handler '{attr}' on <{t}> (Rule 12).")
+                errors.append(f"Forbidden event handler '{attr}' on <{t}> (SF-12).")
             if "javascript:" in val.lower():
-                errors.append(f"Forbidden javascript URI in {attr}='{val}' (Rule 12).")
+                errors.append(f"Forbidden javascript URI in {attr}='{val}' (SF-12).")
 
 
 def check_urls_css(raw, errors, warnings):
     urls = re.findall(r'https?://[^\s"\'<>)]+', raw)
     ext = [u for u in urls if not any(ns in u for ns in ["w3.org/2000/svg", "w3.org/1999/xlink"])]
     if ext:
-        errors.append(f"Forbidden external resources detected: {ext[:3]} (Rule 13).")
+        errors.append(f"Forbidden external resources detected: {ext[:3]} (SF-13).")
     if re.search(r":root\s*\{", raw):
-        errors.append("Do NOT declare ':root' block in SVG. Tokens come from page ground (Rule 3).")
+        errors.append("Do NOT declare ':root' block in SVG. Tokens come from page ground (SF-3).")
     if re.search(r"(@font-face|\bposition\s*:\s*fixed|\bz-index\b)", raw):
-        errors.append("Forbidden CSS detected (@font-face, position: fixed, or z-index) (Rules 8, 16).")
+        errors.append("Forbidden CSS detected (@font-face, position: fixed, or z-index) (SF-8, SF-16).")
     naked = re.findall(r"var\(\s*(--[a-zA-Z0-9_-]+)\s*\)", raw)
     if naked:
-        warnings.append(f"Variables missing fallback: {list(set(naked))[:4]}. Use var(--token, fallback) (Rule 2).")
+        warnings.append(f"Variables missing fallback: {list(set(naked))[:4]}. Use var(--token, fallback) (SF-2).")
 
 
 def check_paint(raw, errors):
     for i, line in enumerate(raw.splitlines(), 1):
         hexes = re.findall(r"#[0-9a-fA-F]{3,8}\b", re.sub(r"var\([^)]+\)", "", line))
         if hexes and ":root" not in line:
-            errors.append(f"Line {i}: Raw hex color '{hexes[0]}' used without var(--token, fallback) (Rule 1).")
+            errors.append(f"Line {i}: Raw hex color '{hexes[0]}' used without var(--token, fallback) (SF-1).")
             return
     if re.search(r'<rect[^>]+width=["\']100%["\'][^>]+height=["\']100%["\']', raw):
-        errors.append("Opaque background <rect width='100%' height='100%'> forbidden. Canvas must be transparent (Rule 18).")
-    if ("@keyframes" in raw or "<animate" in raw) and "prefers-reduced-motion" not in raw:
-        errors.append("Animation present but missing '@media (prefers-reduced-motion: reduce)' guard (Rule 10).")
+        errors.append("Opaque background <rect width='100%' height='100%'> forbidden. Canvas must be transparent (SF-18).")
+    if re.search(r"<(animate\w*|set)\b", raw):
+        errors.append("SMIL animation (<animate*> or <set>) forbidden: reduced motion cannot stop it (SF-44).")
+    if "@keyframes" in raw and not re.search(r"prefers-reduced-motion\s*:\s*no-preference", raw):
+        errors.append("Animation present but not inside '@media (prefers-reduced-motion: no-preference)' (SF-43).")
 
 
 def parse_size(value, errors):
     m = SIZE_RE.fullmatch(value)
     if not m:
-        errors.append(f"Unparseable font-size '{value.strip()}': use a plain number or px (Rule 28).")
+        errors.append(f"Unparseable font-size '{value.strip()}': use a plain number or px (SF-28).")
         return None
     return float(m.group(1))
 
@@ -98,14 +100,14 @@ def font_sizes(text_elements, raw, errors):
 def check_text(tree, raw, errors, warnings):
     texts = [el for el in tree.iter() if local(el) == "text"]
     if len(texts) > 8:
-        warnings.append(f"Text count is {len(texts)} (Rule 27 recommends at most 8 text items per slide figure).")
+        warnings.append(f"Text count is {len(texts)} (SF-27: at most 8 text items in a concept figure; an annotated chart follows SF-47).")
     for el in texts:
         content = "".join(el.itertext()).strip()
         if len(content.split()) > 4:
-            warnings.append(f"Text '{content[:20]}...' has {len(content.split())} words (Rule 27 recommends max 4 words per label).")
+            warnings.append(f"Text '{content[:20]}...' has {len(content.split())} words (SF-27: at most 4 words a label).")
     sizes = font_sizes(texts, raw, errors)
     if sizes and min(sizes) < FLOOR:
-        errors.append(f"Smallest font size is {min(sizes)} units (Rule 28: minimum {FLOOR} units floor for slide presentation).")
+        errors.append(f"Smallest font size is {min(sizes)} units (SF-28: minimum {FLOOR} units floor for slide presentation).")
     return len(texts), sizes
 
 

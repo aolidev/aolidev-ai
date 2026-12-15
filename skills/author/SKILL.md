@@ -28,7 +28,7 @@ State lives in `docs/content/<slug>/`: `brief.md`, `<slug>.md` (the text), `part
 | save | `model-author` | a draft through the project MCP, its id in `brief.md` | Drafts only |
 | publish | the operator, in the admin portal | the public page | The operator |
 
-Which stages a kind needs is in the project grammar. A kind with no figures skips visuals.
+Which stages a kind needs is in the project grammar. A kind with no figures skips visuals. A guide also follows Skill `article-structure`.
 
 ## 3. Where the line is
 
