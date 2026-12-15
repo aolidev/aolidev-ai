@@ -45,6 +45,12 @@ class TestGuard(unittest.TestCase):
         self.assertEqual(guard(self.d, "printf 'x' > src/c.py; git commit -m 'feat: c' -- src/c.py"), "deny")
         self.assertIsNone(guard(self.d, "printf 'x' > tests/c.test.py && git add tests/c.test.py src/app/a.py && git commit -m 'feat: c'"))
 
+    def test_add_path_counts_in_any_spelling(self):
+        # Nothing else is untracked, so only the `git add` path can trip the guard.
+        sh(self.d, "git", "commit", "-qm", "base")
+        for add in ("git add src/n.py", "git add ./src/n.py", f"git -C {self.d} add src/n.py"):
+            self.assertEqual(guard(self.d, f"printf 'x' > src/n.py && {add} && git commit -m 'feat: n'"), "deny", add)
+
     def test_source_with_test_passes(self):
         write(self.d, "src/app/a.test.py", "assert True\n")
         sh(self.d, "git", "add", "src")

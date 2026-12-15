@@ -23,7 +23,7 @@ class PushGate(unittest.TestCase):
     def test_push_without_verdict_blocked(self):
         out = gate(self.d, "git push -u origin feat/REC-1-x")
         self.assertEqual(decision(out), "deny")
-        self.assertIn("/verify", out["hookSpecificOutput"]["permissionDecisionReason"])
+        self.assertIn("/develop", out["hookSpecificOutput"]["permissionDecisionReason"])
         self.assertEqual(decision(gate(self.d, "gh pr create --fill")), "deny")
 
     def test_failing_or_stale_verdict_blocked(self):
@@ -39,6 +39,10 @@ class PushGate(unittest.TestCase):
     def test_delete_tags_and_other_commands_pass(self):
         for command in ["git push origin --delete old", "git push --tags", "git push origin refs/tags/v1", "git status", "gh pr list"]:
             self.assertIsNone(gate(self.d, command), command)
+
+    def test_tags_with_a_branch_blocked(self):
+        for command in ["git push --tags origin feat", "git push origin refs/tags/v1 feat"]:
+            self.assertEqual(decision(gate(self.d, command)), "deny", command)
 
     def test_text_is_data_and_options_count(self):
         self.assertIsNone(gate(self.d, 'grep -rn "git push" hooks/'))

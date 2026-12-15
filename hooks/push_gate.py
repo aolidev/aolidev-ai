@@ -15,9 +15,13 @@ def gated(tool_input):
     if any((t.get("tool_slug") or "").upper() in PR_SLUGS for t in tool_input.get("tools") or []):
         return True
     command = tool_input.get("command") or ""
-    # Deleting a branch or pushing tags ships no new code.
-    pushes = [args for sub, args, _ in git_calls(command) if sub == "push"]
-    branch_push = any(not any(a in ("--delete", "-d", "--tags") or a.startswith("refs/tags/") for a in args) for args in pushes)
+    # Deleting a branch or pushing only tags ships no new code. Any other refspec, or none without --tags, is a branch.
+    def ships_code(args):
+        if any(a in ("--delete", "-d") for a in args):
+            return False
+        refspecs = [a for a in args if not a.startswith("-")][1:]
+        return any(not r.startswith("refs/tags/") for r in refspecs) if refspecs else "--tags" not in args
+    branch_push = any(ships_code(args) for sub, args, _ in git_calls(command) if sub == "push")
     pr = any(words[0].endswith("gh") and [w for i, w in enumerate(words[1:]) if not (w.startswith("-") or i and words[i] in ("-R", "--repo"))][:2] == ["pr", "create"]
              for _, words in commands(command))
     return branch_push or pr
@@ -50,7 +54,7 @@ def main(data):
         raise RuntimeError("no HEAD commit")
     if not passed(root, head):
         decide(f"push_gate: no verdict for HEAD {head[:7]}: need docs/changes/<slug>/verdicts/*.md with "
-               f"`SHA: {head[:7]}` and `GATE: PASS`. Run /verify.")
+               f"`SHA: {head[:7]}` and `GATE: PASS`. Run the verify stage of /develop.")
 
 
 if __name__ == "__main__":

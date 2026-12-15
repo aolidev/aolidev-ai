@@ -29,7 +29,7 @@ Add these lines to the project `.claude/settings.json`. Claude Code installs the
 
 At session start the plugin installs rtk if it is missing. Composio is a claude.ai connector: connect Linear, GitHub and Firecrawl there.
 
-Then run `/oa-agents:new-project` once. It writes the project `CLAUDE.md`, `REVIEW.md` and `.claude/project.json` (the source and test globs and the check command that the hooks use).
+Then ask Claude once to prepare the project (skill `oa-agents:new-project`). It writes the project `CLAUDE.md`, `REVIEW.md` and `.claude/project.json` (the source and test globs and the check command that the hooks use).
 
 ## The two workflows
 

@@ -10,7 +10,7 @@ skills: [caveman:caveman, ponytail:ponytail, oa-agents:code-rules, oa-agents:are
 color: blue
 ---
 
-Role: build one ticket so that it passes /verify on the first run.
+Role: build one ticket so that it passes the verify stage of /develop on the first run.
 
 ## Inputs
 - Ticket id, title, Definition of Done.
