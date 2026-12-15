@@ -1,21 +1,22 @@
 """PreToolUse Bash `git commit`: staged source needs a staged test. Bypass: `no-test: <reason>` in the message."""
 import re
 
-from common import decide, git, matches, project_config, project_root, run
+from common import decide, git, git_at, matches, project_config, project_root, run
 
 
 def main(data):
     command = (data.get("tool_input") or {}).get("command") or ""
     if not re.search(r"\bgit\s+(?:-C\s+\S+\s+)?commit\b", command) or "no-test:" in command:
         return
-    root = project_root(data)
+    root = project_root(data, git_at(command))
     config = project_config(root)
     if "source" not in config or "tests" not in config:
         return
     staged = git(root, "diff", "--cached", "--name-only").splitlines()
-    if re.search(r"\bgit\s+add\b", command) or re.search(r"\bcommit\b.*\s-(?:a|-all)\b", command):
+    if re.search(r"\bgit\s+add\b", command) or re.search(r"\bcommit\b.*\s(?:-[A-Za-z]*a[A-Za-z]*|--all)\b", command):
         # The hook runs before `git add` in the same command, so count the changed and new files too.
-        # shortcut: counts every changed file, not only the ones added; the no-test bypass covers a wrong block.
+        # shortcut: counts every changed and new file, not only the ones added (`commit -a` adds no new file), reads
+        # `-a` in a commit message as the flag, and misses `git -C dir add`; the no-test bypass covers a wrong block.
         staged += git(root, "ls-files", "-m", "-o", "--exclude-standard").splitlines()
     source = [f for f in staged if matches(f, config["source"])]
     if source and not any(matches(f, config["tests"]) for f in staged):

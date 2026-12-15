@@ -5,14 +5,15 @@ or a plan.md line `docs: none (<reason>)`.
 """
 import re
 
-from common import active_change, decide, matches, project_config, project_root, read, relative, run
+from common import active_change, decide, file_root, matches, project_config, read, run
 
 
 def main(data):
     file = (data.get("tool_input") or {}).get("file_path")
-    root = project_root(data)
+    if not file:
+        return
+    root, rel = file_root(data, file)
     source = project_config(root).get("source")
-    rel = file and relative(root, file)
     if not source or not rel or not matches(rel, source):
         return
     change = active_change(root)

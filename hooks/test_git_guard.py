@@ -29,6 +29,13 @@ class GitGuard(unittest.TestCase):
                 code, out, _ = run_hook("git_guard.py", payload, env={"CLAUDE_PROJECT_DIR": project})
                 self.assertEqual((code, decision(out)), (0, want), cwd)
 
+    def test_checks_the_git_dash_c_repo(self):
+        with tempfile.TemporaryDirectory() as other:
+            git_repo(other, branch="main")
+            payload = {"tool_name": "Bash", "cwd": self.d, "tool_input": {"command": f"git -C {other} commit -m x"}}
+            code, out, _ = run_hook("git_guard.py", payload, env={"CLAUDE_PROJECT_DIR": self.d})
+            self.assertEqual((code, decision(out)), (0, "deny"))
+
     def test_blocks(self):
         for command in [
             "/usr/bin/git status",

@@ -27,6 +27,11 @@ class FixGuard(unittest.TestCase):
     def test_existing_test_in_fix_blocked(self):
         self.assertEqual(guard(self.d, "tests/old_test.py"), "deny")
 
+    def test_shell_cwd_elsewhere_still_checks_the_file_repo(self):
+        with tempfile.TemporaryDirectory() as other:
+            code, out, _ = run_hook("fix_guard.py", {"tool_name": "Edit", "cwd": other, "tool_input": {"file_path": f"{self.d}/tests/old_test.py"}})
+            self.assertEqual((code, decision(out)), (0, "deny"))
+
     def test_local_base_without_remote(self):
         # No origin: the local dev or main branch is the base.
         sh(self.d, "git", "update-ref", "-d", "refs/remotes/origin/dev")

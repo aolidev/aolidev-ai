@@ -30,6 +30,14 @@ class TestGuard(unittest.TestCase):
         self.assertEqual(guard(self.d, "git add src/app/a.py && git commit -m 'feat: a'"), "deny")
         self.assertEqual(guard(self.d, "git add -A; git commit -m 'feat: a'"), "deny")
 
+    def test_commit_all_short_flags_blocked(self):
+        sh(self.d, "git", "reset", "-q")
+        sh(self.d, "git", "add", "src")
+        sh(self.d, "git", "commit", "-qm", "base")
+        write(self.d, "src/app/a.py", "x = 2\n")
+        for flags in ("-a -m x", "-am x", "-qam x", "--all -m x"):
+            self.assertEqual(guard(self.d, f"git commit {flags}"), "deny", flags)
+
     def test_source_with_test_passes(self):
         write(self.d, "src/app/a.test.py", "assert True\n")
         sh(self.d, "git", "add", "src")

@@ -5,7 +5,7 @@ import time
 import sys
 from pathlib import Path
 
-from common import project_config, project_root, run
+from common import file_root, project_config, run
 
 
 DEADLINE = time.monotonic() + 27  # format and lint share the 30 s hook timeout
@@ -19,10 +19,13 @@ def sh(command, file, root):
 
 def main(data):
     file = (data.get("tool_input") or {}).get("file_path")
-    root = project_root(data)
-    config = project_config(root)
-    if not file or not Path(root, file).is_file():
+    if not file:
         return
+    root, rel = file_root(data, file)
+    config = project_config(root)
+    if not rel or not Path(root, rel).is_file():
+        return
+    file = str(Path(root, rel))
     if config.get("format"):
         sh(config["format"], file, root)
     if config.get("lint"):

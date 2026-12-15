@@ -24,6 +24,13 @@ class DocsFirst(unittest.TestCase):
         self.assertEqual(guard(self.d, f"{self.d}/src/a.py"), "deny")
         self.assertEqual(guard(self.d, "src/a.py"), "deny")
 
+    def test_shell_cwd_elsewhere_still_checks_the_file_repo(self):
+        # The guard takes the repo that holds the file, not the shell cwd.
+        with tempfile.TemporaryDirectory() as other:
+            for cwd in (other, "/"):
+                code, out, _ = run_hook("docs_first.py", {"tool_name": "Write", "cwd": cwd, "tool_input": {"file_path": f"{self.d}/src/a.py"}})
+                self.assertEqual((code, decision(out)), (0, "deny"), cwd)
+
     def test_brief_passes(self):
         write(self.d, "docs/changes/x/briefs/lib.md", "https://docs.example.com/x\n")
         self.assertIsNone(guard(self.d, "src/a.py"))

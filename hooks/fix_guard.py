@@ -4,7 +4,7 @@ The ticket id comes from the branch (REC-123); its plan.md line must say `kind: 
 """
 import re
 
-from common import active_change, base_ref, branch, decide, git, matches, project_config, project_root, read, relative, run
+from common import active_change, base_ref, branch, decide, file_root, git, matches, project_config, read, run
 
 
 def is_fix(root):
@@ -19,9 +19,10 @@ def is_fix(root):
 
 def main(data):
     file = (data.get("tool_input") or {}).get("file_path")
-    root = project_root(data)
+    if not file:
+        return
+    root, rel = file_root(data, file)
     tests = project_config(root).get("tests")
-    rel = file and relative(root, file)
     if not tests or not rel or not matches(rel, tests) or not is_fix(root):
         return
     base = base_ref(root)

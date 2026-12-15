@@ -27,10 +27,22 @@ def git(root, *args):
     return done.stdout.strip() if done.returncode == 0 else ""
 
 
-def project_root(data):
-    # The shell cwd first: after `cd` into another repo or worktree, that repo is the one a command acts on.
-    base = data.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+def project_root(data, at=None):
+    """Root of the repo a call acts on: `at` (a file path or a `git -C` dir), else the shell cwd, else the project dir.
+
+    The shell cwd before the project dir: after `cd` into another repo or worktree, that repo is the one a command acts on.
+    """
+    base = Path(data.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd(), at or "")
+    while not base.is_dir() and base != base.parent:  # a new file: its nearest existing folder
+        base = base.parent
     return Path(git(base, "rev-parse", "--show-toplevel") or base)
+
+
+def file_root(data, file):
+    """(root, root-relative path or None) for a tool file_path: the root of the repo that holds the file."""
+    path = Path(data.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd(), file)
+    root = project_root(data, path)
+    return root, relative(root, path)
 
 
 def project_config(root):
@@ -47,7 +59,7 @@ def matches(rel, globs):
 
 def relative(root, path):
     """Root-relative path of a tool file_path, or None when it is outside the project."""
-    rel = os.path.relpath(Path(root) / path, root)
+    rel = os.path.relpath(os.path.realpath(Path(root) / path), os.path.realpath(root))
     return None if rel.startswith("..") else rel
 
 
@@ -146,6 +158,19 @@ def commands(line):
         if words:
             out.append((env, words))
     return out
+
+
+def git_at(line):
+    """The `-C` dir of the first git call that has one, else None.
+    shortcut: one dir per command line; a line with git calls in two repos checks the first.
+    """
+    for _, words in commands(line):
+        rest = words[1:] if os.path.basename(words[0]) == "git" else []
+        while rest and rest[0].startswith("-"):
+            if rest[0] == "-C" and rest[1:]:
+                return rest[1]
+            rest = rest[2:] if rest[0] == "-c" else rest[1:]
+    return None
 
 
 def git_calls(line):

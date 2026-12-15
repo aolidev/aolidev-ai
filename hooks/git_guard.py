@@ -5,7 +5,7 @@ Only real commands count: text in quotes, commit messages and heredocs is data (
 """
 import os
 
-from common import SYSTEM_BIN, branch, commands, decide, git_calls, project_root, run
+from common import SYSTEM_BIN, branch, commands, decide, git_at, git_calls, project_root, run
 
 # shortcut: checked-in subset of `rtk --help` tools; add a name when `rtk discover` shows an absolute-path miss.
 TOOLS = {"git", "gh", "ls", "tree", "cat", "find", "grep", "rg", "wc", "diff", "curl", "wget", "psql", "bun",
@@ -32,7 +32,7 @@ def reason(command, data):
     needs_branch = [c for c in calls if c[0] == "commit" or c[0] == "push" and (not targets(c[1]) or "HEAD" in targets(c[1]))]
     current = None
     if needs_branch:
-        current = branch(project_root(data))
+        current = branch(project_root(data, git_at(command)))
         if not current:
             raise RuntimeError("no current branch")
     for sub, args, _ in calls:
