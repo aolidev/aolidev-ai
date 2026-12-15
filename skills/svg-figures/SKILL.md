@@ -1,6 +1,12 @@
 ---
 name: svg-figures
 description: Rules and a verifier for themed SVG figures used in slides, guides and docs - site tokens only, standard viewBoxes, text caps and floors, no forbidden elements. Use before drawing or reviewing any SVG figure.
+when_to_use: "Before drawing or reviewing any SVG figure."
+user-invocable: false
+metadata:
+  owner: Oliver Assad
+  enforced-by: verify_svg.py
+  version: 1.0.0
 ---
 
 # SVG figures

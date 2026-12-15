@@ -1,36 +1,14 @@
 {
   "name": "oa-agents",
-  "version": "2.0.0",
-  "description": "Shared rules, agents and skills for every project.",
-  "author": {
-    "name": "Oliver Assad"
-  },
-  "repository": "https://github.com/oliverassad/oa-agents",
-  "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/AGENTS.md\" \"${CLAUDE_PLUGIN_ROOT}/MODELS.md\""
-          },
-          {
-            "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/status.py\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "SubagentStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 -c 'import json,sys;print(json.dumps({\"hookSpecificOutput\":{\"hookEventName\":\"SubagentStart\",\"additionalContext\":open(sys.argv[1]).read()}}))' \"${CLAUDE_PLUGIN_ROOT}/AGENTS.md\""
-          }
-        ]
-      }
-    ]
-  }
+  "version": "4.0.0",
+  "description": "Two workflows for Claude Code: /develop for code and /author for published content, with agents, rules and hooks that enforce them.",
+  "author": { "name": "Oliver Assad" },
+  "repository": "https://github.com/aolidev/oa-agents",
+  "license": "UNLICENSED",
+  "keywords": ["sdlc", "agents", "hooks", "review", "testing"],
+  "engines": { "claude-code": ">=2.1.323" },
+  "dependencies": ["caveman@caveman", "ponytail@ponytail"],
+  "hooks": "./hooks/hooks.json",
+  "network": { "hosts": ["github.com", "raw.githubusercontent.com"] },
+  "experimental": { "evals": "./evals" }
 }
