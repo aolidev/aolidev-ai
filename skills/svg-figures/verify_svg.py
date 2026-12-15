@@ -77,10 +77,25 @@ def check_paint(raw, errors):
             return
     if re.search(r'<rect[^>]+width=["\']100%["\'][^>]+height=["\']100%["\']', raw):
         errors.append("Opaque background <rect width='100%' height='100%'> forbidden. Canvas must be transparent (SF-18).")
-    if re.search(r"<(animate\w*|set)\b", raw):
+    if re.search(r"<(\w+:)?(animate\w*|set)\b", raw):
         errors.append("SMIL animation (<animate*> or <set>) forbidden: reduced motion cannot stop it (SF-44).")
-    if "@keyframes" in raw and not re.search(r"prefers-reduced-motion\s*:\s*no-preference", raw):
+    if re.search(r"@keyframes|\banimation(-name)?\s*:\s*(?!none\b)", unguarded(raw)):
         errors.append("Animation present but not inside '@media (prefers-reduced-motion: no-preference)' (SF-43).")
+
+
+def unguarded(raw):
+    """raw without the bodies of '@media (prefers-reduced-motion: no-preference)' blocks."""
+    out, i = [], 0
+    for m in re.finditer(r"@media[^{]*prefers-reduced-motion\s*:\s*no-preference[^{]*\{", raw):
+        if m.start() < i:
+            continue
+        out.append(raw[i:m.start()])
+        depth, j = 1, m.end()
+        while j < len(raw) and depth:
+            depth += {"{": 1, "}": -1}.get(raw[j], 0)
+            j += 1
+        i = j
+    return "".join(out) + raw[i:]
 
 
 def parse_size(value, errors):

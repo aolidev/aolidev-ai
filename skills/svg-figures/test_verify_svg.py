@@ -27,6 +27,20 @@ class Verify(unittest.TestCase):
         r = run(css + '<circle class="p" r="5" fill="var(--primary, #d9d047)"/>')
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
+    def test_animation_outside_guard_fails(self):
+        guarded = ("<style>@media (prefers-reduced-motion: no-preference)"
+                   "{.p{animation:p 2s infinite}@keyframes p{to{opacity:.5}}}</style>")
+        for body in ("<style>.p{animation:p 2s}@keyframes p{to{opacity:.5}}</style><circle class='p' r='5'/>",
+                     "<style>@media (prefers-reduced-motion: reduce){.p{animation:none}}@keyframes p{to{opacity:.5}}</style>",
+                     guarded + '<circle style="animation: q 1s infinite" r="5"/>'):
+            r = run(body)
+            self.assertNotEqual(r.returncode, 0, body)
+            self.assertIn("SF-43", r.stdout, body)
+
+    def test_namespaced_smil_fails(self):
+        r = run('<svg:animate xmlns:svg="http://www.w3.org/2000/svg" attributeName="r" to="9"/>')
+        self.assertIn("SF-44", r.stdout + r.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

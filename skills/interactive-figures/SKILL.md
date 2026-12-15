@@ -15,6 +15,9 @@ House style for one HTML page that teaches several concepts on one 16:9 slide. T
 
 ## 1. Ask before the brief
 
+The main session asks these with the brief questions (AS-4). `visual` reads the answers from the brief and never asks the operator.
+
+
 - IF-1. Which live component is the reference? Load it before the first draft.
 - IF-2. Ask for the newest design file link. A file in the repo can be older.
 - IF-3. Where does the text live: tips on the figure (default) or a text column?
@@ -66,7 +69,7 @@ House style for one HTML page that teaches several concepts on one 16:9 slide. T
 ## 6. Layout
 
 - IF-35. Measure the union box of the "before" state, every "after" state and every point label, so a change never runs into the tip.
-- IF-36. Fixed text sizes: labels 13 px mono, tips 14 px sans, each plus or minus 0.6 px. Only the drawing scales, up to 1.2 (1.6 on a phone).
+- IF-36. Fixed text sizes, in CSS px for HTML text outside the SVG: labels 13 px mono, tips 14 px sans, each plus or minus 0.6 px. Only the drawing scales, up to 1.2 (1.6 on a phone). Text inside the SVG keeps SF-28.
 - IF-37. Fit 3 times with a 5 percent text margin.
 - IF-38. The tip sits right of the figure, or below it when the figure is wide and low. It stays inside the viewBox.
 - IF-39. The tip is clear of the drawing, points, title, rail and pause.

@@ -28,10 +28,11 @@ These rules set the shape of a guide and the way to make its drafts. The project
   7. Destination: drafts in the portal (through its tools) or files in the repo?
   8. Names: the name of each draft and each figure.
   9. Tools: the upload and remove tools exist. A missing one blocks the cleanup (AS-42).
+  10. Interactive figures: the questions IF-1 to IF-5 of Skill `interactive-figures`. Write the answers in the brief.
 - AS-5. The three drafts are `<topic>.md`, the runbook and the guide. Make them in this order:
   1. The questions (AS-1). When the ask names the figures, start their briefs now.
-  2. In parallel: `writer` (mode write) on `<topic>.md`, one `visual` per figure (the concept list is enough).
-  3. `writer` (mode edit) on the text.
+  2. `writer` (mode write) on `<topic>.md`.
+  3. In parallel: `writer` (mode edit) on the text, one `visual` per `Figure:` or `Interactive:` line.
   4. `writer` (mode edit) on each built figure and page (its `<text>` items and visible strings).
   5. The preview round (AS-37 to AS-41).
   6. The project's model author makes the runbook first, then the guide, from `<topic>.md`. Verify both, save as drafts.
@@ -50,7 +51,7 @@ These rules set the shape of a guide and the way to make its drafts. The project
 - AS-11. The lead paragraph is the description of the guide and of the runbook, word for word.
 - AS-12. One `###` section holds one idea and becomes one slide.
 - AS-13. A sentence with "?" is only a heading, a decision label or a self-check question. Never a rhetorical question.
-- AS-14. A heading that needs a figure gets `Media: <file>.svg` or `Figure request: <the one message>`, never a description of the looks. No request is left when the drafts are made.
+- AS-14. A heading that needs a figure gets `Figure: <file>.svg - <the one message>`, an interactive part `Interactive: <file>.html - <what the reader does>`, never a description of the looks. Each line becomes a part before the drafts are made.
 
 ## 4. Why (one slide)
 
@@ -88,7 +89,7 @@ These rules set the shape of a guide and the way to make its drafts. The project
 - AS-37. Asked for ideas: 3 options on one sheet (one PNG), unfiltered, the most literal one included, the recommendation last.
 - AS-38. Fix every issue the verifier, the harness or the render finds before you show it. Never ask about a problem you can fix.
 - AS-39. Show every figure and interactive page to the operator before upload: a rendered image, or the page in a viewer.
-- AS-40. One round of feedback a figure. Write each correction as a rule in the project writing guide or the skill that owns it.
+- AS-40. One round of feedback a figure. Propose each correction as a rule for the project writing guide. A change to a plugin skill is a `/develop` change with its own ticket.
 - AS-41. Upload only after the operator's yes. "Go" means: fix the reported points, then upload.
 - AS-42. Before publishing, list the media the drafts name, then the store files with the guide's own prefix (a wider prefix also lists other guides).
 - AS-43. Show each store file that no draft names. Remove it only on the operator's yes, while nobody edits.
