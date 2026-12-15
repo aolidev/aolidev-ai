@@ -1,7 +1,7 @@
 """PreToolUse Bash `git commit`: staged source needs a staged test. Bypass: `no-test: <reason>` in the message."""
 import re
 
-from common import decide, git, git_at, matches, project_config, project_root, run
+from common import decide, git, git_at, git_calls, matches, project_config, project_root, run
 
 
 def main(data):
@@ -18,6 +18,12 @@ def main(data):
         # shortcut: counts every changed and new file, not only the ones added (`commit -a` adds no new file), reads
         # `-a` in a commit message as the flag, and misses `git -C dir add`; the no-test bypass covers a wrong block.
         staged += git(root, "ls-files", "-m", "-o", "--exclude-standard").splitlines()
+    # A file the same command creates does not exist yet: count the paths that `git add` and `commit -- <paths>` name.
+    for sub, args, _ in git_calls(command):
+        if sub == "add":
+            staged += [a for a in args if not a.startswith("-")]
+        elif sub == "commit" and "--" in args:
+            staged += args[args.index("--") + 1:]
     source = [f for f in staged if matches(f, config["source"])]
     if source and not any(matches(f, config["tests"]) for f in staged):
         decide(f"test_guard: source staged with no test ({', '.join(source[:3])}). Stage the test that covers it, "

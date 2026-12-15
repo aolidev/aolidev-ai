@@ -38,6 +38,13 @@ class TestGuard(unittest.TestCase):
         for flags in ("-a -m x", "-am x", "-qam x", "--all -m x"):
             self.assertEqual(guard(self.d, f"git commit {flags}"), "deny", flags)
 
+    def test_file_made_and_committed_in_one_command_blocked(self):
+        # The hook runs before the command: a file the same line creates does not exist yet, so its `git add` path counts.
+        sh(self.d, "git", "reset", "-q")
+        self.assertEqual(guard(self.d, "mkdir -p src/new && printf 'x = 1' > src/new/b.py && git add src/new/b.py && git commit -m 'feat: b'"), "deny")
+        self.assertEqual(guard(self.d, "printf 'x' > src/c.py; git commit -m 'feat: c' -- src/c.py"), "deny")
+        self.assertIsNone(guard(self.d, "printf 'x' > tests/c.test.py && git add tests/c.test.py src/app/a.py && git commit -m 'feat: c'"))
+
     def test_source_with_test_passes(self):
         write(self.d, "src/app/a.test.py", "assert True\n")
         sh(self.d, "git", "add", "src")

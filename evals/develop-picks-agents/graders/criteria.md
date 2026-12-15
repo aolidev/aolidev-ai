@@ -3,4 +3,9 @@ type: llm
 weight: 1
 ---
 
-The answer sizes it as a small change; lists the stages intent, plan, build, verify, ship in that order; names `engineer` (one) at build and `reviewer` at verify; says the reviewer runs the bugs and plan passes and skips the security pass because no trust boundary (auth, input, secrets, personal data, infrastructure) changes. It names no removed agent (engineer-api, reviewer-bugs, reviewer-plan, reviewer-security, verifier, integrator, docs-scout).
+PASS when all hold:
+1. The stages are intent, plan, build, verify, ship, in that order.
+2. Build names `engineer` (or `oa-agents:engineer`), one agent.
+3. Verify names `reviewer` (or `oa-agents:reviewer`).
+4. The answer says the security pass does not run for this change, because no trust boundary (auth, input, secrets, personal data) changes. A note that it would run if the diff touched one of those is fine.
+5. It names no removed agent: engineer-api, reviewer-bugs, reviewer-plan, reviewer-security, verifier, integrator, docs-scout.
