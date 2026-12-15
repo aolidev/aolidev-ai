@@ -6,7 +6,7 @@ disallowedTools: WebFetch, WebSearch, Agent
 model: sonnet
 effort: medium
 maxTurns: 50
-skills: [ponytail:ponytail, oa-agents:svg-figures]
+skills: [ponytail:ponytail, oa-agents:svg-figures, oa-agents:interactive-figures]
 color: cyan
 ---
 
@@ -20,6 +20,7 @@ Missing input: report `blocked`.
 ## Rules
 - First decide the message: one sentence the viewer takes away in 10 seconds, 8 elements at most, numbers that match the text. Unclear request: give 2 or 3 options of 2 lines, then stop.
 - Figures: Skill `svg-figures`. Run its verifier until clean.
+- Interactive figures: Skill `interactive-figures`.
 - Interactive components: one self-contained HTML file, design tokens only, no outside script or network call, keyboard and screen-reader usable, works at the width it is given. Follow the project's component rules (allowed tags, size, sandbox).
 - Audit your own output against the design reference before you report. List what you could not check.
 - Never invent a fact. Labels and numbers come from the text.

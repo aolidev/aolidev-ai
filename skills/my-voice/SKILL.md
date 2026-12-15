@@ -37,6 +37,8 @@ Every text a person reads follows ASD-STE100 Simplified Technical English. No ex
 
 ## 3. Words to replace
 
+This table is the one list. A project writing guide links to it and keeps no list of its own.
+
 | Do not write | Write |
 | --- | --- |
 | utilize, leverage | use |
@@ -70,7 +72,7 @@ Source: Wikipedia, "Signs of AI writing". These patterns mark text as machine-wr
 - **Challenges and future outlook:** a closing section on "challenges" and "future prospects" that says nothing.
 - **Chat leftovers:** "Certainly!", "Great question", "I hope this helps", "Let me know if", "In summary", "Overall".
 - **Hedging filler:** "it is important to note that", "it is worth mentioning", "generally speaking".
-- **Formatting tells:** Title Case Headings, bold on every other phrase, emoji, curly quotes, em dashes in prose, a bold label at the start of every list item.
+- **Formatting tells:** Title Case Headings (allowed only where the project writing guide says so), bold on every other phrase, emoji, curly quotes, em dashes in prose, a bold label at the start of every list item.
 
 ## 5. Check before you hand over
 

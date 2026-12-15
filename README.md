@@ -67,7 +67,7 @@ A part that needs repository code (a new block type, a runtime) leaves `/author`
 | `outward_ask.py` | Outward writes through Composio ask the operator |
 | `web_guard.py` | No WebSearch or WebFetch: library docs come from Firecrawl |
 
-Test the hooks: `python3 -m pytest hooks/`.
+Test the hooks and the skill scripts: `python3 -m pytest hooks/ skills/`.
 
 Run the evals. They need `bwrap` and `socat` for the sandbox, and caveman and ponytail installed.
 
