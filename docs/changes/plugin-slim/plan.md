@@ -58,7 +58,7 @@ Cut with no successor: `docs-scout` (the architect and engineers use `firecrawl-
 | id | title | owner | kind |
 | --- | --- | --- | --- |
 | REC-2150 | Slim the plugin: agents, skills, hooks, `/develop`, `/author`, tests, evals, README | main session | chore |
-| REC-2151 | finops-how: `model-author` reads the grammar from the MCP; thin `authoring` skill | main session | fix |
+| REC-2151 | finops-how: `model-author` reads the grammar from the MCP and preloads the existing `recfo-mcp` skill (no new skill: it would repeat `recfo-mcp`) | main session | fix |
 
 ## Files that change
 

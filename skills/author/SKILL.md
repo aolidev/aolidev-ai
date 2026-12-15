@@ -10,7 +10,7 @@ disable-model-invocation: false
 ---
 # Author
 
-The main session runs this skill. The project gives the grammar: its content kinds, its MCP resources and tools, and a project agent `model-author`. Read the project `CLAUDE.md` and its authoring skill first. No project grammar: write the text and the visuals, and stop before the model.
+The main session runs this skill. The project gives the grammar: its content kinds, its MCP resources and tools, and a project agent `model-author`. Read the project `CLAUDE.md` first: it names the project agent and the skill that holds the MCP rules. No project grammar: write the text and the visuals, and stop before the model.
 
 ## 1. Find the piece
 
