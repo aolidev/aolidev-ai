@@ -91,7 +91,7 @@ memory: project
 
 | Agent | Stage | Job | Model, effort | Writes |
 | --- | --- | --- | --- | --- |
-| architect | spec, plan | spec, plan, ADRs, ticket list | fable, high | `docs/changes/`, `docs/adr/` |
+| architect | spec, plan | spec, plan, ADRs, ticket list | fable, medium | `docs/changes/`, `docs/adr/` |
 | docs-scout | spec, build | library brief from Firecrawl | sonnet, low | `.claude/briefs/` |
 | engineer | build | one ticket, no specialist area | sonnet, medium | its ticket files |
 | engineer-ui, -api, -db, -mcp, -infra | build | one ticket in the area | sonnet, medium (infra high) | its ticket files |

@@ -4,7 +4,7 @@ description: "Turns an accepted intent.md into spec.md, plan.md and ADRs: contra
 tools: Read, Grep, Glob, Write, Edit, Bash, Skill, ToolSearch, mcp__Composio__COMPOSIO_SEARCH_TOOLS, mcp__Composio__COMPOSIO_MULTI_EXECUTE_TOOL, mcp__Composio__COMPOSIO_GET_TOOL_SCHEMAS
 disallowedTools: WebFetch, WebSearch
 model: fable
-effort: high
+effort: medium
 maxTurns: 60
 skills: [caveman:caveman, oa-agents:spec, oa-agents:plan, oa-agents:adr, oa-agents:firecrawl-docs, oa-agents:linear-ticket]
 color: purple
