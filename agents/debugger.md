@@ -4,7 +4,7 @@ description: "Finds the root cause of a failure with no clear cause by ranked hy
 tools: Read, Grep, Glob, Bash, Skill, ToolSearch, mcp__Composio__COMPOSIO_SEARCH_TOOLS, mcp__Composio__COMPOSIO_MULTI_EXECUTE_TOOL, mcp__Composio__COMPOSIO_GET_TOOL_SCHEMAS
 disallowedTools: Edit, Write, WebFetch, WebSearch
 model: fable
-effort: high
+effort: medium
 maxTurns: 60
 skills: [caveman:caveman, oa-agents:debug-hypotheses, oa-agents:firecrawl-docs]
 color: red

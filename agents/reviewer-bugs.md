@@ -4,7 +4,7 @@ description: "Reviews one diff for logic errors, broken edge cases and regressio
 tools: Read, Grep, Glob, Bash, Agent
 disallowedTools: Edit, Write, NotebookEdit, WebFetch, WebSearch
 model: opus
-effort: high
+effort: medium
 maxTurns: 40
 skills: [caveman:caveman, oa-agents:review-bugs, oa-agents:report-verdict]
 color: red

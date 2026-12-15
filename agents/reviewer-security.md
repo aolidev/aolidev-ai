@@ -4,7 +4,7 @@ description: "Reviews one diff that touches auth, input, secrets, data or infras
 tools: Read, Grep, Glob, Bash, Agent
 disallowedTools: Edit, Write, NotebookEdit, WebFetch, WebSearch
 model: opus
-effort: high
+effort: medium
 maxTurns: 40
 skills: [caveman:caveman, oa-agents:review-security, oa-agents:report-verdict]
 color: red

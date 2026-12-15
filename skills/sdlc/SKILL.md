@@ -4,7 +4,7 @@ description: "Router for every task: size the work, find the change folder, pick
 when_to_use: "At the start of every task, and whenever the next step is not clear. Replaces the orchestrator."
 argument-hint: "[ask or change slug]"
 allowed-tools: "Read, Grep, Glob, Bash(git *), Skill, Agent"
-effort: high
+effort: medium
 user-invocable: true
 disable-model-invocation: false
 metadata:

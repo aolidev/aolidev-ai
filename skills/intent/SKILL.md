@@ -4,7 +4,7 @@ description: "Interview the operator and write intent.md: problem, outcome, user
 when_to_use: "The start of a change, when no intent.md exists for it."
 argument-hint: "[idea in your words]"
 allowed-tools: "Read, Write, Skill"
-effort: high
+effort: medium
 user-invocable: true
 disable-model-invocation: false
 metadata:

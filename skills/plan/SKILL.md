@@ -4,7 +4,7 @@ description: "architect writes plan.md with tickets, files, order, risks and pro
 when_to_use: "intent.md (and spec.md for a milestone) is accepted and plan.md is missing or not accepted."
 argument-hint: "[slug]"
 allowed-tools: "Read, Agent, Write, Bash(git *), Skill, mcp__Composio__COMPOSIO_SEARCH_TOOLS, mcp__Composio__COMPOSIO_MULTI_EXECUTE_TOOL"
-effort: high
+effort: medium
 user-invocable: true
 disable-model-invocation: false
 metadata:

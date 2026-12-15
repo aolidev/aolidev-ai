@@ -4,7 +4,7 @@ description: "Milestone only: architect and docs-scout write spec.md with design
 when_to_use: "A milestone has an accepted intent.md and no spec.md. Skip for a small change."
 argument-hint: "[slug]"
 allowed-tools: "Read, Agent, Write"
-effort: high
+effort: medium
 user-invocable: true
 disable-model-invocation: false
 metadata:

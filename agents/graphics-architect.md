@@ -4,7 +4,7 @@ description: "Turns an idea for a figure into a short brief the graphics-builder
 tools: Read, Grep, Glob, Skill
 disallowedTools: Edit, Write, Bash
 model: opus
-effort: high
+effort: medium
 maxTurns: 30
 skills: [oa-agents:svg-figures]
 color: purple

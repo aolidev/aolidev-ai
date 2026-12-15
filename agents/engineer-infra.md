@@ -4,7 +4,7 @@ description: "Builds one infrastructure ticket: Terraform, workflows, deploy and
 tools: Read, Grep, Glob, Edit, Write, Bash, Skill, ToolSearch, mcp__Composio__COMPOSIO_SEARCH_TOOLS, mcp__Composio__COMPOSIO_MULTI_EXECUTE_TOOL, mcp__Composio__COMPOSIO_GET_TOOL_SCHEMAS
 disallowedTools: WebFetch, WebSearch, Agent
 model: sonnet
-effort: high
+effort: medium
 maxTurns: 80
 skills: [caveman:caveman, ponytail:ponytail, oa-agents:code-rules, oa-agents:testing, oa-agents:firecrawl-docs, oa-agents:git-workflow, oa-agents:infra-safety]
 color: orange

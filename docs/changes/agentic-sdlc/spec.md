@@ -81,7 +81,7 @@ description: Reviews one diff for logic errors, broken edge cases and regression
 tools: Read, Grep, Glob, Bash
 disallowedTools: Edit, Write, NotebookEdit
 model: opus
-effort: high
+effort: medium
 skills: [review-bugs, report-verdict]
 color: red
 maxTurns: 40
@@ -94,14 +94,14 @@ memory: project
 | architect | spec, plan | spec, plan, ADRs, ticket list | fable, medium | `docs/changes/`, `docs/adr/` |
 | docs-scout | spec, build | library brief from Firecrawl | sonnet, low | `.claude/briefs/` |
 | engineer | build | one ticket, no specialist area | sonnet, medium | its ticket files |
-| engineer-ui, -api, -db, -mcp, -infra | build | one ticket in the area | sonnet, medium (infra high) | its ticket files |
+| engineer-ui, -api, -db, -mcp, -infra | build | one ticket in the area | sonnet, medium | its ticket files |
 | verifier | verify | runs the app, checks plan Proof, screenshots | sonnet, medium | verdict block |
 | tester | verify | slow suites of touched areas, flaky or real | sonnet, low | verdict block, test-side fixes |
-| reviewer-bugs | verify | logic and regression pass | opus, high | verdict block |
-| reviewer-security | verify | trust boundaries, secrets, infra | opus, high | verdict block |
+| reviewer-bugs | verify | logic and regression pass | opus, medium | verdict block |
+| reviewer-security | verify | trust boundaries, secrets, infra | opus, medium | verdict block |
 | reviewer-plan | verify | diff against spec and plan, test quality | opus, medium | verdict block |
 | integrator | integrate | conflicts, generated files | haiku, low | merge commit |
-| debugger | any | root cause of a red with no clear cause | fable, high | report |
+| debugger | any | root cause of a red with no clear cause | fable, medium | report |
 | scribe | any | README, ADR text, runbooks | sonnet, low | docs |
 | content-writer, editor, graphics-architect, graphics-builder, design-auditor, design-import | content | unchanged jobs | unchanged | unchanged |
 
