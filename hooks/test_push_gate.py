@@ -41,7 +41,7 @@ class PushGate(unittest.TestCase):
             self.assertIsNone(gate(self.d, command), command)
 
     def test_tags_with_a_branch_blocked(self):
-        for command in ["git push --tags origin feat", "git push origin refs/tags/v1 feat"]:
+        for command in ["git push --tags origin feat", "git push origin refs/tags/v1 feat", "git push origin refs/tags/v1:refs/heads/main"]:
             self.assertEqual(decision(gate(self.d, command)), "deny", command)
 
     def test_text_is_data_and_options_count(self):

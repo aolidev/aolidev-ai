@@ -16,11 +16,12 @@ def gated(tool_input):
         return True
     command = tool_input.get("command") or ""
     # Deleting a branch or pushing only tags ships no new code. Any other refspec, or none without --tags, is a branch.
+    # shortcut: the value of `-o x` reads as the remote, which only adds blocks; a `-d` after such a flag is read as delete.
     def ships_code(args):
         if any(a in ("--delete", "-d") for a in args):
             return False
         refspecs = [a for a in args if not a.startswith("-")][1:]
-        return any(not r.startswith("refs/tags/") for r in refspecs) if refspecs else "--tags" not in args
+        return any(not r.split(":")[-1].lstrip("+").startswith("refs/tags/") for r in refspecs) if refspecs else "--tags" not in args
     branch_push = any(ships_code(args) for sub, args, _ in git_calls(command) if sub == "push")
     pr = any(words[0].endswith("gh") and [w for i, w in enumerate(words[1:]) if not (w.startswith("-") or i and words[i] in ("-R", "--repo"))][:2] == ["pr", "create"]
              for _, words in commands(command))
