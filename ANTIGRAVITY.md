@@ -26,7 +26,11 @@ agy plugin install https://github.com/DietrichGebert/ponytail
 npx -y github:JuliusBrussee/caveman -- --only antigravity-cli
 ```
 
-- Both install the default branch of their repository. `agy plugin install` cannot pin a version.
+```bash
+curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/install.sh | RTK_VERSION=v1.4.0 sh && rtk init -g --agent antigravity --auto-patch
+```
+
+- caveman and ponytail install the default branch of their repository. `agy plugin install` cannot pin a version.
 - Run the script again to update. The update is fast-forward only. Local edits in the plugin folder stay, and the script says so. If a local edit blocks the update, the script stops: remove the folder and run it again.
 
 Then connect Composio (Linear, GitHub, Firecrawl) as an MCP server in Antigravity.
@@ -36,9 +40,8 @@ Then connect Composio (Linear, GitHub, Firecrawl) as an MCP server in Antigravit
 | Claude Code (`main`) | Antigravity (`gcp`) |
 | --- | --- |
 | `.claude-plugin/plugin.json` | `.antigravity-plugin/plugin.json` (`name`, `version`, `description`) |
-| `dependencies`: caveman, ponytail | none: you install them, with the commands `agy-setup.sh` prints |
+| rtk, caveman and ponytail install from their own kits | the same: `agy-setup.sh` prints the Antigravity install of each kit |
 | `inject.py` adds the team rules at session and subagent start | `rules/AGENTS.md`, always on. Subagents inherit it |
-| `ensure_tools.py` (rtk) | the same script, on SessionStart |
 | `hooks/hooks.json`, PreToolUse on `Bash` | root `hooks.json`, matcher `run_command\|manage_task` |
 | PreToolUse on `WebFetch\|WebSearch` | matcher `search_web\|browser_.*` |
 | PreToolUse on the Composio execute tool | matcher `call_mcp_tool\|mcp_.*` |
@@ -73,6 +76,6 @@ Every release of `main` goes to `gcp`:
 
 - Cloud VMs (Remote Agents) load no local plugin. They get only the repository `AGENTS.md` and `.agents/skills`. The agents and hooks do not run there until the plugin is in an Antigravity marketplace.
 - Page reads can go through the built-in browser subagent. web_guard refuses `search_web` and `browser_*` calls, but the docs do not say if the browser subagent's own calls reach a plugin hook. `rules/AGENTS.md` also tells the agent to use Firecrawl through `call_mcp_tool`.
-- rtk does not rewrite commands. Antigravity has no rtk hook, and no file to put rtk on the PATH.
+- rtk brings its own Antigravity hook (`rtk init -g --agent antigravity`). It has not run in a real Antigravity app.
 - `rules/AGENTS.md` asks for caveman `ultracave` and ponytail `ultra`. The caveman plugin's own Antigravity rule is fixed text at its default mode, and ponytail has no hooks on Antigravity, so a level does not persist. Which mode the model follows is not proven.
 - `agy plugin validate --strict` did not run: `agy` was not available where this build was made. No part of this build has run in a real Antigravity app.

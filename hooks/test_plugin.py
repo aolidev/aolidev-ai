@@ -50,7 +50,7 @@ class Wiring(unittest.TestCase):
         market = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())
         name = manifest["name"]
         self.assertEqual([name, name], [market["name"], market["plugins"][0]["name"]])
-        allowed = {name} | {d.split("@")[0] for d in manifest.get("dependencies", [])}
+        allowed = {name, "caveman", "ponytail"}  # installed apart, from their own kits
         for f in [*(ROOT / "skills").glob("*/SKILL.md"), *(ROOT / "agents").glob("*.md"), ROOT / "CLAUDE.md", ROOT / "README.md"]:
             text = f.read_text()
             line = re.search(r"^skills: \[(.*)\]\s*$", text, re.M)
@@ -60,6 +60,19 @@ class Wiring(unittest.TestCase):
             refs += [r for r in re.findall(r"`([\w-]+:[\w-]+)`", text) if r.split(":")[1] in names]
             for prefix in {r.split(":")[0] for r in refs}:
                 self.assertIn(prefix, allowed, f"{f.name}: {prefix}:")
+
+    def test_tools_come_from_their_own_kits(self):
+        # rtk, caveman and ponytail install from their own kits, with their own hooks (REC-2211).
+        manifest = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text())
+        self.assertNotIn("dependencies", manifest)
+        self.assertNotIn("network", manifest)
+        self.assertNotIn("rtk", (HOOKS / "hooks.json").read_text())
+
+    def test_agents_keep_the_mode_skills(self):
+        # gcp: agents inherit rules/AGENTS.md, which carries the mode lines (no caveman or ponytail skills on Antigravity).
+        rules = (ROOT / "rules" / "AGENTS.md").read_text()
+        for line in ("CAVEMAN MODE ACTIVE", "PONYTAIL MODE ACTIVE"):
+            self.assertIn(line, rules)
 
     def test_two_commands(self):
         commands = sorted(p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")

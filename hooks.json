@@ -1,9 +1,6 @@
 {
   "aolidev-ai": {
     "enabled": true,
-    "SessionStart": [
-      { "type": "command", "command": "python3 ./hooks/agy.py ensure_tools", "timeout": 60 }
-    ],
     "PreToolUse": [
       { "matcher": "run_command|manage_task", "hooks": [
         { "type": "command", "command": "python3 ./hooks/agy.py git_guard" },

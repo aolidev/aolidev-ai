@@ -45,6 +45,7 @@ class AgySetup(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual((dest / "f").read_text(), "gcp 2\n")
         self.assertIn("agy plugin install https://github.com/DietrichGebert/ponytail", r.stdout)
+        self.assertIn("rtk init -g --agent antigravity", r.stdout)
         self.assertFalse(self.log.exists())  # prints the third-party installs, never runs them
         (dest / "local").write_text("x")
         r = self.run_setup()

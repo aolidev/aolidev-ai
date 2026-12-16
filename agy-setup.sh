@@ -28,6 +28,7 @@ main() {
   echo "agy-setup: install the dependencies, each by its own Antigravity install (INSTALL.md of each repository):"
   echo "  agy plugin install https://github.com/DietrichGebert/ponytail"
   echo "  npx -y github:JuliusBrussee/caveman -- --only antigravity-cli"
+  echo "  curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/install.sh | RTK_VERSION=v1.4.0 sh && rtk init -g --agent antigravity --auto-patch"
 }
 
 main "$@"

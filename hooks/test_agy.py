@@ -152,18 +152,6 @@ class Agy(unittest.TestCase):
     def test_unknown_hook_denies(self):
         self.assertEqual(agy("nope", shell("ls", self.d))[1]["decision"], "deny")
 
-    def test_ensure_tools_puts_installed_rtk_on_path(self):
-        # rtk in ~/.local/bin but not on PATH: the hook writes the PATH line, as in Claude.
-        with tempfile.TemporaryDirectory() as home:
-            rtk = write(home, ".local/bin/rtk", "#!/bin/sh\n")
-            os.chmod(rtk, 0o755)
-            env_file = os.path.join(home, "env")
-            path = os.pathsep.join(p for p in os.environ["PATH"].split(os.pathsep) if not os.path.exists(os.path.join(p, "rtk")))
-            code, out, _ = agy("ensure_tools", {"cwd": self.d, "hookEventName": "SessionStart"},
-                               env={"HOME": home, "PATH": path, "CLAUDE_ENV_FILE": env_file})
-            self.assertEqual((code, out), (0, {}))
-            self.assertIn(f'export PATH="{rtk.parent}:$PATH"', open(env_file).read())
-
     def test_unknown_command_key_fails_closed(self):
         # A renamed argument key must not read as an empty, harmless command.
         payload = call("run_command", {"Command": "git push origin main"}, self.d)
@@ -215,7 +203,7 @@ class Wiring(unittest.TestCase):
         pre = {m["matcher"]: [h["command"].split()[-1] for h in m["hooks"]] for m in groups["aolidev-ai"]["PreToolUse"]}
         self.assertEqual(pre, {"run_command|manage_task": ["git_guard", "test_guard", "push_gate"], "search_web|browser_.*": ["web_guard"],
                                "call_mcp_tool|mcp_.*": ["push_gate", "outward_ask"]})
-        self.assertEqual([h["command"] for h in groups["aolidev-ai"]["SessionStart"]], ["python3 ./hooks/agy.py ensure_tools"])
+        self.assertNotIn("SessionStart", groups["aolidev-ai"])  # rtk installs from its own kit (REC-2211)
 
 
 if __name__ == "__main__":
