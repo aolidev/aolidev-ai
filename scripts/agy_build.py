@@ -2,7 +2,7 @@
 
 gcp is the Antigravity branch: Antigravity must never see a Claude-format agent file, so they are read from git.
 - agents/<name>.md from `git show <ref>:agents/<name>.md` (ref: main): same body, Antigravity frontmatter.
-- rules/AGENTS.md: CLAUDE.md and the mode lines, the text hooks/inject.py gives a subagent, and the browser rule.
+- rules/AGENTS.md: CLAUDE.md, the mode lines and the browser rule.
 - skills/<name>/SKILL.md from `git show <ref>:skills/<name>/SKILL.md`, never in place (a rewrite would stick): `disable-slash-command: true` beside `user-invocable: false`, `when_to_use` folded into
   `description`, `allowed-tools` dropped.
 - Text the model reads: the `aolidev-ai:` prefix and Claude-only tool words rewritten (REWRITES).
@@ -20,7 +20,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "hooks"))
-from inject import MODES  # noqa: E402
+# Antigravity has no caveman or ponytail hook that sets the level, so the rules carry the mode lines.
+MODES = "CAVEMAN MODE ACTIVE — mode: ultracave\nPONYTAIL MODE ACTIVE — level: ultra"
 
 PLUGIN = "aolidev-ai"
 # Claude tool -> Antigravity tool; None: no Antigravity tool, dropped.
