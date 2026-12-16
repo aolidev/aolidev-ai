@@ -76,12 +76,14 @@ class AgySetup(unittest.TestCase):
         self.assertIn("block the update", r.stderr)
 
     def test_truncated_download_runs_nothing(self):
+        # curl | sh can stop at any byte: no cut may clone or print an install.
         text = SCRIPT.read_text()
-        cut = text[: text.index("main \"$@\"")]
         env = {**os.environ, "HOME": str(self.home), "AOLIDEV_AI_REPO": f"file://{self.src}"}
-        r = subprocess.run(["sh"], input=cut, env=env, capture_output=True, text=True)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertFalse((self.home / ".gemini").exists())
+        call = text.index("main \"$@\"")
+        for end in [i for i, c in enumerate(text[:call]) if c == "\n"] + [call // 2, call + 3]:
+            r = subprocess.run(["sh"], input=text[:end], env=env, capture_output=True, text=True)
+            self.assertFalse((self.home / ".gemini").exists(), f"cut at {end}")
+            self.assertNotIn("agy plugin install", r.stdout, f"cut at {end}")
 
     def test_unknown_option_fails(self):
         self.assertEqual(self.run_setup("--nope").returncode, 2)

@@ -71,7 +71,7 @@ def body(text):
         text = text.replace(old, new)
     text = re.sub(rf"\b{PLUGIN}:(?=[\w-])", "", text)
     # Antigravity has no Skill tool; the model loads a skill by name. Not `/x`: a hidden skill is not in the / menu.
-    text = re.sub(r"(^|[-.:] )Skill `([\w-]+)`", r"\1The `\2` skill", text, flags=re.M)
+    text = re.sub(r"(^\s*(?:\*\*)?|[-.:] (?:\*\*)?)Skill `([\w-]+)`", r"\1The `\2` skill", text, flags=re.M)
     return re.sub(r"Skill `([\w-]+)`", r"the `\1` skill", text)
 
 
@@ -115,8 +115,8 @@ def outputs(ref=None):
 
 
 def extra(out):
-    """Agent files the ref no longer has."""
-    return [p for p in (ROOT / "agents").glob("*.md") if p not in out]
+    """Agent and skill files the ref no longer has."""
+    return [p for p in [*(ROOT / "agents").glob("*.md"), *(ROOT / "skills").glob("*/SKILL.md")] if p not in out]
 
 
 def main(check, ref):

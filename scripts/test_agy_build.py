@@ -24,6 +24,15 @@ class Build(unittest.TestCase):
         stale = [str(p.relative_to(ROOT)) for p, text in out.items() if not p.exists() or p.read_text() != text]
         self.assertEqual(stale + [str(p) for p in extra(out)], [], "run: python3 scripts/agy_build.py")
 
+    def test_a_skill_the_ref_lacks_is_extra(self):
+        ghost = ROOT / "skills" / "ghost-skill" / "SKILL.md"
+        ghost.parent.mkdir()
+        try:
+            ghost.write_text("---\nname: ghost-skill\n---\n")
+            self.assertIn(ghost, extra(outputs()))
+        finally:
+            ghost.unlink(); ghost.parent.rmdir()
+
     def test_skills_are_built_from_the_ref_not_in_place(self):
         # In place, an earlier rewrite would stick: main's Skill `intent` must give today's rewrite.
         out = outputs()
@@ -81,6 +90,7 @@ class Build(unittest.TestCase):
         self.assertEqual(body("Skill `aolidev-ai:my-voice`. Never WebSearch or WebFetch."),
                          "The `my-voice` skill. Never `search_web` or the browser.")
         self.assertEqual(body("- Skill `a` first. Skill `b`, then"), "- The `a` skill first. The `b` skill, then")
+        self.assertEqual(body("**Skill `v`**: go\n  Skill `x` here"), "**The `v` skill**: go\n  The `x` skill here")
         self.assertEqual(body("follows Skill `intent`, section 2 of Skill `plan`."), "follows the `intent` skill, section 2 of the `plan` skill.")
         self.assertEqual(body("2. Load the tools: ToolSearch `select:` the Composio tools (`mcp__Composio__COMPOSIO_SEARCH_TOOLS`)."),
                          "2. Load the tools: `call_mcp_tool` runs the Composio tools (`COMPOSIO_SEARCH_TOOLS`).")
