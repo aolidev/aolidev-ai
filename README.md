@@ -13,7 +13,15 @@ A Claude Code plugin with two workflows: `/develop` for code and `/author` for p
 
 ## Install
 
-Add these lines to the project `.claude/settings.json`. Claude Code installs the plugin and its dependencies (caveman, ponytail) on a local machine and in a cloud container the same way.
+rtk, caveman and ponytail are separate tools. Install each from its own kit; each brings its own hooks. The agents load the caveman and ponytail skills, and the subagent hook adds the mode lines.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/install.sh | RTK_VERSION=v1.4.0 RTK_INSTALL_DIR=/usr/local/bin sh && rtk init -g --agent claude --auto-patch
+for m in JuliusBrussee/caveman DietrichGebert/ponytail aolidev/aolidev-ai; do claude plugin marketplace add "$m"; done
+for p in caveman@caveman ponytail@ponytail aolidev-ai@aolidev-ai; do claude plugin install "$p"; done
+```
+
+For a project, add these lines to its `.claude/settings.json` instead of the plugin installs:
 
 ```json
 {
@@ -22,12 +30,12 @@ Add these lines to the project `.claude/settings.json`. Claude Code installs the
     "caveman": { "source": { "source": "github", "repo": "JuliusBrussee/caveman" } },
     "ponytail": { "source": { "source": "github", "repo": "DietrichGebert/ponytail" } }
   },
-  "enabledPlugins": { "aolidev-ai@aolidev-ai": true },
+  "enabledPlugins": { "aolidev-ai@aolidev-ai": true, "caveman@caveman": true, "ponytail@ponytail": true },
   "env": { "CAVEMAN_DEFAULT_MODE": "ultracave", "PONYTAIL_DEFAULT_MODE": "ultra" }
 }
 ```
 
-At session start the plugin installs rtk if it is missing. Composio is a claude.ai connector: connect Linear, GitHub and Firecrawl there.
+Composio is a claude.ai connector: connect Linear, GitHub and Firecrawl there.
 
 Then ask Claude once to prepare the project (skill `aolidev-ai:new-project`). It writes the project `CLAUDE.md`, `REVIEW.md` and `.claude/project.json` (the source and test globs and the check command that the hooks use).
 
@@ -60,8 +68,7 @@ A part that needs repository code (a new block type, a runtime) leaves `/author`
 | Hook | Enforces |
 | --- | --- |
 | `inject.py` | Team core at session start (also after compact, resume, clear, fork) and in every subagent, with the mode lines |
-| `ensure_tools.py` | rtk is installed |
-| `rtk hook claude`, `git_guard.py` | rtk rewrite; no absolute tool paths, `--no-verify`, force-push, or commit on `main` or `dev` |
+| `git_guard.py` | No absolute tool paths, `--no-verify`, force-push, or commit on `main` or `dev` |
 | `test_guard.py` | A source commit has a test, or `no-test: <reason>` |
 | `push_gate.py` | A push or pull request needs a PASS verdict for HEAD |
 | `outward_ask.py` | Outward writes through Composio ask the operator |

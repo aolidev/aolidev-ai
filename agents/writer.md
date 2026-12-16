@@ -6,7 +6,7 @@ disallowedTools: WebFetch, WebSearch
 model: sonnet
 effort: medium
 maxTurns: 60
-skills: [aolidev-ai:my-voice, aolidev-ai:firecrawl-docs, aolidev-ai:article-structure]
+skills: [caveman:caveman, aolidev-ai:my-voice, aolidev-ai:firecrawl-docs, aolidev-ai:article-structure]
 color: green
 ---
 
