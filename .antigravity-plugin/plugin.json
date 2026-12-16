@@ -1,5 +1,5 @@
 {
   "name": "aolidev-ai",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "description": "Two workflows for Google Antigravity: /develop for code and /author for published content, with agents, rules and hooks that enforce them."
 }

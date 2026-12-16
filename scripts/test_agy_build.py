@@ -111,7 +111,9 @@ class Build(unittest.TestCase):
     def test_manifest_has_only_documented_keys(self):
         manifest = json.loads((ROOT / ".antigravity-plugin" / "plugin.json").read_text())
         self.assertEqual(sorted(manifest), ["description", "name", "version"])
-        self.assertEqual((manifest["name"], manifest["version"]), ("aolidev-ai", "5.0.0"))
+        claude = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text())
+        # One release, one version: agy_sync brings main's bump, this manifest is bumped by hand.
+        self.assertEqual((manifest["name"], manifest["version"]), (claude["name"], claude["version"]))
 
 
 if __name__ == "__main__":

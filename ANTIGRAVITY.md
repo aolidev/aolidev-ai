@@ -66,7 +66,8 @@ Every release of `main` goes to `gcp`:
 
 1. On `gcp`, run `sh scripts/agy_sync.sh`. It merges `main`, writes the generated files again, and runs the tests. It stops before the commit. If a file that is not generated has a conflict, it stops and names the file.
 2. Read `git diff --cached`, then commit.
-3. Tag `main` as `vX.Y.Z` and `gcp` as `vX.Y.Z-gcp`.
+3. Set `version` in `.antigravity-plugin/plugin.json` to the version on `main`. A test fails until it matches.
+4. Tag `main` as `vX.Y.Z` and `gcp` as `vX.Y.Z-gcp`.
 
 ## Gaps
 
