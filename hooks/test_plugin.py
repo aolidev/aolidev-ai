@@ -42,9 +42,9 @@ class Wiring(unittest.TestCase):
         name = manifest["name"]
         self.assertEqual([name, name], [market["name"], market["plugins"][0]["name"]])
         allowed = {name} | {d.split("@")[0] for d in manifest.get("dependencies", [])}
-        for f in [*(ROOT / "skills").glob("*/SKILL.md"), *(ROOT / "agents").glob("*.md"), ROOT / "CLAUDE.md"]:
+        for f in [*(ROOT / "skills").glob("*/SKILL.md"), *(ROOT / "agents").glob("*.md"), ROOT / "CLAUDE.md", ROOT / "README.md"]:
             text = f.read_text()
-            line = re.search(r"^skills: \[(.*)\]$", text, re.M)
+            line = re.search(r"^skills: \[(.*)\]\s*$", text, re.M)
             refs = line.group(1).split(", ") if line and line.group(1) else []
             # A backticked `x:y` is a plugin reference only when y is one of this plugin's skills or agents.
             names = {s.parent.name for s in (ROOT / "skills").glob("*/SKILL.md")} | {a.stem for a in (ROOT / "agents").glob("*.md")}
