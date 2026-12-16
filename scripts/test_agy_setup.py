@@ -44,9 +44,12 @@ class AgySetup(unittest.TestCase):
         r = self.run_setup()
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual((dest / "f").read_text(), "gcp 2\n")
-        self.assertEqual(self.log.read_text().splitlines()[:2], [
-            "agy plugin install https://github.com/DietrichGebert/ponytail",
-            "npx -y github:JuliusBrussee/caveman -- --only antigravity-cli"])
+        self.assertIn("agy plugin install https://github.com/DietrichGebert/ponytail", r.stdout)
+        self.assertFalse(self.log.exists())  # prints the third-party installs, never runs them
+        (dest / "local").write_text("x")
+        r = self.run_setup()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("keeps local edits", r.stderr)
 
     def test_project_install(self):
         proj = self.tmp / "proj"
@@ -55,11 +58,30 @@ class AgySetup(unittest.TestCase):
         self.assertEqual((proj / ".agents/plugins/aolidev-ai/f").read_text(), "gcp 1\n")
         self.assertFalse((self.home / ".gemini").exists())
 
-    def test_no_agy_skips_dependencies_and_says_so(self):
-        r = self.run_setup(agy=False)
+    def test_folder_that_is_not_a_clone_fails_clearly(self):
+        dest = self.home / ".gemini/config/plugins/aolidev-ai"
+        dest.mkdir(parents=True)
+        r = self.run_setup()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("is not a git clone", r.stderr)
+
+    def test_blocked_update_fails_clearly(self):
+        self.assertEqual(self.run_setup().returncode, 0)
+        dest = self.home / ".gemini/config/plugins/aolidev-ai"
+        (dest / "f").write_text("local\n")
+        (self.src / "f").write_text("gcp 2\n")
+        git(self.src, "commit", "-qam", "gcp 2")
+        r = self.run_setup()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("block the update", r.stderr)
+
+    def test_truncated_download_runs_nothing(self):
+        text = SCRIPT.read_text()
+        cut = text[: text.index("main \"$@\"")]
+        env = {**os.environ, "HOME": str(self.home), "AOLIDEV_AI_REPO": f"file://{self.src}"}
+        r = subprocess.run(["sh"], input=cut, env=env, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("agy not on PATH", r.stderr)
-        self.assertFalse(self.log.exists())
+        self.assertFalse((self.home / ".gemini").exists())
 
     def test_unknown_option_fails(self):
         self.assertEqual(self.run_setup("--nope").returncode, 2)

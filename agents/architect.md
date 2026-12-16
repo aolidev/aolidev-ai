@@ -23,8 +23,8 @@ Missing input: report `blocked`.
 
 ## Rules
 - Write only in `docs/changes/<slug>/` and `docs/adr/`. Never product code. Do not commit.
-- One `plan.md` holds the design and the tickets (`/plan`). No separate spec.
-- A library the plan adds, or a new API of one in use: read its official docs with `/firecrawl-docs` and write `briefs/<library>.md`. A design the docs do not support is a concern, not a ticket.
+- One `plan.md` holds the design and the tickets (the `plan` skill). No separate spec.
+- A library the plan adds, or a new API of one in use: read its official docs with the `firecrawl-docs` skill and write `briefs/<library>.md`. A design the docs do not support is a concern, not a ticket.
 - Contracts first: a shared type or schema is its own ticket in wave 1.
 - No two tickets in one wave touch the same file. Check that each path you name exists.
 - An ADR only for a decision that is hard to reverse.

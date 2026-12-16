@@ -11,7 +11,7 @@ metadata:
 
 # Article structure
 
-These rules set the shape of a guide and the way to make its drafts. The project writing guide and its template article win on conflict: read the template before the first draft and copy its shape, unless the operator asks for another. Text follows `/my-voice`, figures `/svg-figures` (SF), interactive figures `/interactive-figures` (IF).
+These rules set the shape of a guide and the way to make its drafts. The project writing guide and its template article win on conflict: read the template before the first draft and copy its shape, unless the operator asks for another. Text follows the `my-voice` skill, figures the `svg-figures` skill (SF), interactive figures the `interactive-figures` skill (IF).
 
 ## 1. Questions and pipeline
 
@@ -28,7 +28,7 @@ These rules set the shape of a guide and the way to make its drafts. The project
   7. Destination: drafts in the portal (through its tools) or files in the repo?
   8. Names: the name of each draft and each figure.
   9. Tools: the upload and remove tools exist. A missing one blocks the cleanup (AS-42).
-  10. Interactive figures: the questions IF-1 to IF-5 of `/interactive-figures`. Write the answers in the brief.
+  10. Interactive figures: the questions IF-1 to IF-5 of the `interactive-figures` skill. Write the answers in the brief.
 - AS-5. The three drafts are `<topic>.md`, the runbook and the guide. Make them in this order:
   1. The questions (AS-1). When the ask names the figures, start their briefs now.
   2. `writer` (mode write) on `<topic>.md`.

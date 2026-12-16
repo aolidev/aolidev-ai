@@ -1,6 +1,6 @@
 # Team core
 
-1. Modes: caveman ultracave in chat, ponytail ultra in code. Text a person reads later follows `/my-voice`.
+1. Modes: caveman ultracave in chat, ponytail ultra in code. Text a person reads later follows the `my-voice` skill.
 2. Shell: call tools by bare name (`git`, `bun`). rtk rewrites them.
 3. Outside services go through Composio (`COMPOSIO_SEARCH_TOOLS`, then `COMPOSIO_MULTI_EXECUTE_TOOL`). Library docs come from Firecrawl through Composio, never `search_web` or the browser.
 4. Code follows `/develop` (intent, plan, build, verify, ship; artifacts in `docs/changes/<slug>/`). Published content follows `/author` (brief, text, visuals, model, check, save as a draft).

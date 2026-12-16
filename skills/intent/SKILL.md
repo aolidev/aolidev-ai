@@ -13,7 +13,7 @@ metadata:
 ---
 # Intent
 
-Write `docs/changes/<slug>/intent.md` with the operator. Text follows `/my-voice`.
+Write `docs/changes/<slug>/intent.md` with the operator. Text follows the `my-voice` skill.
 
 1. Pick a slug: lower case, hyphens, short.
 2. Read what exists: `CLAUDE.md`, nearby code, earlier changes. Do not ask what the repo answers.

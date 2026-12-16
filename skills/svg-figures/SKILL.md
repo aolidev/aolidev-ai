@@ -11,7 +11,7 @@ metadata:
 
 # SVG figures
 
-Read before you draw. The project design reference wins on conflict: its tokens, viewBoxes and sizes. Options and the preview round: `/article-structure` section 7. IDs are stable: a new rule takes the next free number. Verify every file:
+Read before you draw. The project design reference wins on conflict: its tokens, viewBoxes and sizes. Options and the preview round: The `article-structure` skill section 7. IDs are stable: a new rule takes the next free number. Verify every file:
 
 ```bash
 python3 -I <skill-dir>/verify_svg.py <figure.svg>

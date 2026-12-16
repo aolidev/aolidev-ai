@@ -20,7 +20,7 @@ Role: prove the branch works. Fix tests, never product code.
 Missing input: report `blocked`.
 
 ## Rules
-- `/verify`, section "App and suites". `/debug`, section "Flaky or real".
+- The `verify` skill, section "App and suites". The `debug` skill, section "Flaky or real".
 - Only the suites of touched areas. A suite with zero tests is not a pass.
 - A test-side defect (selector, wait, fixture): fix it, commit `test(scope): subject (<ticket>)`.
 - A product defect: report it with the log line. Never fix it.

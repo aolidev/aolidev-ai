@@ -37,8 +37,9 @@ class Wiring(unittest.TestCase):
         skills = {p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")}
         for f in [*(ROOT / "skills").glob("*/SKILL.md"), *(ROOT / "agents").glob("*.md"), ROOT / "CLAUDE.md"]:
             text = f.read_text()
-            # gcp: generated text names a skill as `/name`.
-            for name in re.findall(r"Skill `(?:aolidev-ai:)?([\w-]+)`", text) + re.findall(r"`/([\w-]+)`", text):
+            # gcp: generated text names a skill as the `name` skill, or `/name` when a person types it.
+            refs = re.findall(r"Skill `(?:aolidev-ai:)?([\w-]+)`", text) + re.findall(r"the `([\w-]+)` skill", text)
+            for name in refs + re.findall(r"`/([\w-]+)`", text):
                 self.assertIn(name, skills, f"{f.name}: Skill `{name}`")
             for name in re.findall(r"`aolidev-ai:([\w-]+)`", text):
                 self.assertIn(name, skills | agents, f"{f.name}: aolidev-ai:{name}")

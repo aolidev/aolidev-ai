@@ -36,5 +36,5 @@ built=$(python3 scripts/agy_build.py --from main)
 for f in $conflicts $(echo "$built" | sed -n -e 's/^wrote: //p' -e 's/^removed: //p'); do
   if [ -e "$f" ]; then git add -- "$f"; else git rm -q --cached --ignore-unmatch -- "$f"; fi
 done
-python3 -m pytest hooks/ skills/ scripts/ -q
+python3 -m pytest -p no:cacheprovider hooks/ skills/ scripts/ -q
 echo "agy_sync: merged and rebuilt, not committed. Read 'git diff --cached', then 'git commit'."

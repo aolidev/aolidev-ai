@@ -3,7 +3,7 @@
 gcp is the Antigravity branch: Antigravity must never see a Claude-format agent file, so they are read from git.
 - agents/<name>.md from `git show <ref>:agents/<name>.md` (ref: main): same body, Antigravity frontmatter.
 - rules/AGENTS.md: CLAUDE.md and the mode lines, the text hooks/inject.py gives a subagent, and the browser rule.
-- skills/*/SKILL.md: `disable-slash-command: true` beside `user-invocable: false`, `when_to_use` folded into
+- skills/<name>/SKILL.md from `git show <ref>:skills/<name>/SKILL.md`, never in place (a rewrite would stick): `disable-slash-command: true` beside `user-invocable: false`, `when_to_use` folded into
   `description`, `allowed-tools` dropped.
 - Text the model reads: the `aolidev-ai:` prefix and Claude-only tool words rewritten (REWRITES).
 
@@ -70,7 +70,9 @@ def body(text):
     for old, new in REWRITES:
         text = text.replace(old, new)
     text = re.sub(rf"\b{PLUGIN}:(?=[\w-])", "", text)
-    return re.sub(r"Skill `([\w-]+)`", r"`/\1`", text)  # Antigravity: every skill is /<name>
+    # Antigravity has no Skill tool; the model loads a skill by name. Not `/x`: a hidden skill is not in the / menu.
+    text = re.sub(r"(^|[-.:] )Skill `([\w-]+)`", r"\1The `\2` skill", text, flags=re.M)
+    return re.sub(r"Skill `([\w-]+)`", r"the `\1` skill", text)
 
 
 def skill(text):
@@ -106,8 +108,9 @@ def outputs(ref=None):
     for src in git("ls-tree", "--name-only", f"{ref}:agents").split():
         if src.endswith(".md"):
             out[ROOT / "agents" / src] = agent(git("show", f"{ref}:agents/{src}"))
-    for src in sorted((ROOT / "skills").glob("*/SKILL.md")):
-        out[src] = skill(src.read_text())
+    for name in git("ls-tree", "--name-only", f"{ref}:skills").split():
+        if "SKILL.md" in git("ls-tree", "--name-only", f"{ref}:skills/{name}").split():
+            out[ROOT / "skills" / name / "SKILL.md"] = skill(git("show", f"{ref}:skills/{name}/SKILL.md"))
     return out
 
 

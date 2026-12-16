@@ -16,8 +16,18 @@ curl -fsSL https://raw.githubusercontent.com/aolidev/aolidev-ai/gcp/agy-setup.sh
 
 - With no option, the script clones `gcp` into `~/.gemini/config/plugins/aolidev-ai`, for all projects.
 - With `--project <folder>`, it clones into `<folder>/.agents/plugins/aolidev-ai`, for that project only.
-- It also installs the dependencies, each by its own Antigravity install: ponytail with `agy plugin install`, caveman with `npx -y github:JuliusBrussee/caveman -- --only antigravity-cli`.
-- Run it again to update. The update is fast-forward only.
+- It runs no third-party code. It prints the dependency installs for you to run, each from the INSTALL.md of its own repository:
+
+```bash
+agy plugin install https://github.com/DietrichGebert/ponytail
+```
+
+```bash
+npx -y github:JuliusBrussee/caveman -- --only antigravity-cli
+```
+
+- Both install the default branch of their repository. `agy plugin install` cannot pin a version.
+- Run the script again to update. The update is fast-forward only. Local edits in the plugin folder stay, and the script says so. If a local edit blocks the update, the script stops: remove the folder and run it again.
 
 Then connect Composio (Linear, GitHub, Firecrawl) as an MCP server in Antigravity.
 
@@ -26,7 +36,7 @@ Then connect Composio (Linear, GitHub, Firecrawl) as an MCP server in Antigravit
 | Claude Code (`main`) | Antigravity (`gcp`) |
 | --- | --- |
 | `.claude-plugin/plugin.json` | `.antigravity-plugin/plugin.json` (`name`, `version`, `description`) |
-| `dependencies`: caveman, ponytail | none: `agy-setup.sh` installs them |
+| `dependencies`: caveman, ponytail | none: you install them, with the commands `agy-setup.sh` prints |
 | `inject.py` adds the team rules at session and subagent start | `rules/AGENTS.md`, always on. Subagents inherit it |
 | `ensure_tools.py` (rtk) | the same script, on SessionStart |
 | `hooks/hooks.json`, PreToolUse on `Bash` | root `hooks.json`, matcher `run_command\|manage_task` |
@@ -40,14 +50,14 @@ Then connect Composio (Linear, GitHub, Firecrawl) as an MCP server in Antigravit
 | `/develop`, `/author` | the same: every skill is `/<name>` |
 | `claude plugin eval` | no eval runner. The hook cases run as unit tests in the Antigravity input format |
 
-`hooks/agy.py` converts the Antigravity hook input into the Claude Code input and runs the same hook script. No hook logic is copied. When it cannot read an input, a hook that fails closed (git_guard, push_gate) denies, and the other hooks ask. Claude Code would let such a call through to an open hook; asking is safer than letting a call pass that no hook could check.
+`hooks/agy.py` converts the Antigravity hook input into the Claude Code input and runs the same hook script. No hook logic is copied. When it cannot read an input, a hook that fails closed (git_guard, push_gate) denies, and the other hooks ask. Claude Code would let such a call through to an open hook; asking is safer than letting a call pass that no hook could check. When a hook that fails open has an error of its own, the call goes through, as in Claude Code.
 
 ## Files on `gcp` that a script writes
 
 Never edit these by hand. Run `python3 scripts/agy_build.py`:
 
 - `agents/*.md`, from the Claude agents on `main`
-- `skills/*/SKILL.md` (the frontmatter, and the Claude tool words in the body: Skill `x` becomes `/x`)
+- `skills/*/SKILL.md` (the frontmatter, and the Claude tool words in the body: Skill `x` becomes the `x` skill, because Antigravity has no Skill tool)
 - `rules/AGENTS.md`, from `CLAUDE.md`
 
 ## Release
@@ -63,5 +73,5 @@ Every release of `main` goes to `gcp`:
 - Cloud VMs (Remote Agents) load no local plugin. They get only the repository `AGENTS.md` and `.agents/skills`. The agents and hooks do not run there until the plugin is in an Antigravity marketplace.
 - Page reads can go through the built-in browser subagent. web_guard refuses `search_web` and `browser_*` calls, but the docs do not say if the browser subagent's own calls reach a plugin hook. `rules/AGENTS.md` also tells the agent to use Firecrawl through `call_mcp_tool`.
 - rtk does not rewrite commands. Antigravity has no rtk hook, and no file to put rtk on the PATH.
-- The caveman rule is fixed text, so the mode is `full`, not `ultracave`. ponytail has no hooks on Antigravity, so its level does not persist.
+- `rules/AGENTS.md` asks for caveman `ultracave` and ponytail `ultra`. The caveman plugin's own Antigravity rule is fixed text at its default mode, and ponytail has no hooks on Antigravity, so a level does not persist. Which mode the model follows is not proven.
 - `agy plugin validate --strict` did not run: `agy` was not available where this build was made. No part of this build has run in a real Antigravity app.

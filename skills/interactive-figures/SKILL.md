@@ -11,7 +11,7 @@ metadata:
 
 # Interactive figures
 
-House style for one HTML page that teaches several concepts on one 16:9 slide. The project design reference wins on conflict: its tokens, page contract, size caps, lint and upload. Visible text follows `/my-voice`. Drawing, labels and strokes follow `/svg-figures` (SF-27, SF-29, SF-34, SF-50, SF-54, SF-55). Options, preview and cleanup follow `/article-structure` section 7.
+House style for one HTML page that teaches several concepts on one 16:9 slide. The project design reference wins on conflict: its tokens, page contract, size caps, lint and upload. Visible text follows the `my-voice` skill. Drawing, labels and strokes follow the `svg-figures` skill (SF-27, SF-29, SF-34, SF-50, SF-54, SF-55). Options, preview and cleanup follow the `article-structure` skill section 7.
 
 ## 1. Ask before the brief
 

@@ -24,6 +24,11 @@ class Build(unittest.TestCase):
         stale = [str(p.relative_to(ROOT)) for p, text in out.items() if not p.exists() or p.read_text() != text]
         self.assertEqual(stale + [str(p) for p in extra(out)], [], "run: python3 scripts/agy_build.py")
 
+    def test_skills_are_built_from_the_ref_not_in_place(self):
+        # In place, an earlier rewrite would stick: main's Skill `intent` must give today's rewrite.
+        out = outputs()
+        self.assertIn("(the `intent` skill)", out[ROOT / "skills" / "develop" / "SKILL.md"])
+
     def test_agents_use_documented_tools_models_and_existing_skills(self):
         # Antigravity reads agents/<name>.md and agents/<name>/agent.md: only the generated flat files may exist.
         self.assertEqual([p for p in (ROOT / "agents").iterdir() if p.suffix != ".md"], [])
@@ -74,8 +79,9 @@ class Build(unittest.TestCase):
 
     def test_body_rewrites(self):
         self.assertEqual(body("Skill `aolidev-ai:my-voice`. Never WebSearch or WebFetch."),
-                         "`/my-voice`. Never `search_web` or the browser.")
-        self.assertEqual(body("follows Skill `intent`, section 2 of Skill `plan`."), "follows `/intent`, section 2 of `/plan`.")
+                         "The `my-voice` skill. Never `search_web` or the browser.")
+        self.assertEqual(body("- Skill `a` first. Skill `b`, then"), "- The `a` skill first. The `b` skill, then")
+        self.assertEqual(body("follows Skill `intent`, section 2 of Skill `plan`."), "follows the `intent` skill, section 2 of the `plan` skill.")
         self.assertEqual(body("2. Load the tools: ToolSearch `select:` the Composio tools (`mcp__Composio__COMPOSIO_SEARCH_TOOLS`)."),
                          "2. Load the tools: `call_mcp_tool` runs the Composio tools (`COMPOSIO_SEARCH_TOOLS`).")
 
