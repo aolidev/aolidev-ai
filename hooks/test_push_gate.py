@@ -67,7 +67,9 @@ class PushGate(unittest.TestCase):
         with tempfile.TemporaryDirectory() as feat:
             git_repo(feat)
             write(feat, "docs/changes/s/verdicts/T.md", f"SHA: {sh(feat, 'git', 'rev-parse', 'HEAD')}\nGATE: PASS\n")
-            for command in [f"(cd {feat} && git status); git push origin feat/REC-1-x", f"cd {feat}/nope; git push origin feat/REC-1-x"]:
+            for command in [f"(cd {feat} && git status); git push origin feat/REC-1-x", f"cd {feat}/nope; git push origin feat/REC-1-x",
+                            f"true || cd {feat}; git push origin feat/REC-1-x", f"cd {feat} | cat; git push origin feat/REC-1-x",
+                            f"cd {feat} && cd - && git push origin feat/REC-1-x"]:
                 payload = {"tool_name": "Bash", "cwd": self.d, "tool_input": {"command": command}}
                 _, out, _ = run_hook("push_gate.py", payload, env={"CLAUDE_PROJECT_DIR": self.d})
                 self.assertEqual(decision(out), "deny", command)

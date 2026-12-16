@@ -36,7 +36,18 @@ class GitGuard(unittest.TestCase):
                      # A cd in a subshell, a failed cd, or a second cd must not move the check to another repo.
                      (other, f"(cd {self.d} && git status); git commit -m x", "deny"),
                      (other, f"cd {self.d} && git status; cd {other} && git commit -m x", "deny"),
-                     (other, f"cd {self.d}/nope; git commit -m x", "deny")]
+                     (other, f"cd {self.d}/nope; git commit -m x", "deny"),
+                     # A cd that may not run, or runs in another shell, or a cd form the guard does not follow: deny.
+                     (other, f"true || cd {self.d}; git commit -m x", "deny"),
+                     (other, f"cd {self.d} | cat; git commit -m x", "deny"),
+                     (other, f"cd {self.d} & git commit -m x", "deny"),
+                     (other, f"if false; then cd {self.d}; fi; git commit -m x", "deny"),
+                     (other, f"f() {{ cd {self.d}; }}; git commit -m x", "deny"),
+                     (other, f"! cd {self.d}; git commit -m x", "deny"),
+                     (self.d, f"cd {other} && cd - && git commit -m x", "deny"),
+                     (self.d, f"cd {self.d} && builtin cd {other} && git commit -m x", "deny"),
+                     (self.d, f"cd {self.d} && pushd {other} && git commit -m x", "deny"),
+                     (other, f"cd {self.d}; git commit -m x", None)]
             for cwd, command, want in cases:
                 payload = {"tool_name": "Bash", "cwd": cwd, "tool_input": {"command": command}}
                 code, out, _ = run_hook("git_guard.py", payload, env={"CLAUDE_PROJECT_DIR": cwd})
@@ -95,9 +106,14 @@ class GitGuard(unittest.TestCase):
                             "git checkout . && git commit -m x", "git checkout feat/REC-1-x; git commit -m x",
                             "git checkout feat/REC-1-x || git commit -m x", "git checkout feat/REC-1-x && echo; git commit -m x",
                             "git checkout --track origin/dev && git commit -m x",
-                            "git checkout feat/REC-1-x && git checkout - && git commit -m x"]:
+                            "git checkout feat/REC-1-x && git checkout - && git commit -m x",
+                            # `||` may skip the switch, `!` turns a failed switch into success.
+                            "git checkout dev || git checkout feat/REC-1-x && git commit -m x",
+                            "! git checkout -b feat/REC-1-y && git commit -m x",
+                            "if git commit -m x; then :; fi"]:
                 self.assertEqual(guard(d, command), "deny", command)
-            for command in ["git checkout feat/REC-1-x && git commit -m x", "git checkout -b feat/z && echo && git commit -m x"]:
+            for command in ["git checkout feat/REC-1-x && git commit -m x", "git checkout -b feat/z && echo && git commit -m x",
+                            "git checkout -qb feat/w && git commit -m x"]:
                 self.assertIsNone(guard(d, command), command)
         with tempfile.TemporaryDirectory() as d:
             git_repo(d, branch="dev")
@@ -124,6 +140,7 @@ class GitGuard(unittest.TestCase):
             self.assertIsNone(guard(d, 'git log --grep "git commit"'))
             self.assertEqual(guard(d, "git -c user.name=x commit -m x"), "deny")
             self.assertEqual(guard(d, "git push origin HEAD"), "deny")
+            self.assertEqual(guard(d, "git push origin @"), "deny")
             self.assertEqual(guard(d, "git log --oneline\ngit commit -m x"), "deny")
 
     def test_fails_closed_outside_git(self):

@@ -4,6 +4,7 @@ Ports finops-how scripts/hooks/rtk-path-guard.ts (absolute tool paths bypass the
 Only real commands count: text in quotes, commit messages and heredocs is data (common.commands).
 """
 import os
+import re
 
 from common import SYSTEM_BIN, branch, commands, decide, git, git_at, git_call, git_calls, project_root, run, segments, shell_cwd
 
@@ -14,7 +15,8 @@ PROTECTED = ("main", "dev")
 
 
 def targets(args):
-    return [a.split(":")[-1].removeprefix("refs/heads/") for a in args if not a.startswith("-")][1:]
+    names = [a.split(":")[-1].removeprefix("refs/heads/") for a in args if not a.startswith("-")][1:]
+    return ["HEAD" if n == "@" else n for n in names]
 
 
 def reason(command, data):
@@ -43,8 +45,12 @@ def reason(command, data):
         sub, args, _ = call
         moved = switched(sub, args, root)
         if moved is not None:
-            failed |= possible
-            before, possible = possible, (before or {git(root, "rev-parse", "--abbrev-ref", "@{-1}")} if moved == "-" else {moved})
+            target = before or {git(root, "rev-parse", "--abbrev-ref", "@{-1}")} if moved == "-" else {moved}
+            if sep in ("", ";", "&&"):  # it runs, and a failure stops the next `&&`
+                failed |= possible
+                before, possible = possible, target
+            else:  # after `||`, under `!` or a keyword: it may not run, or a failure may not stop the next call
+                before, possible = possible, possible | target
         if sub not in ("commit", "push"):
             continue
         names = ({t for t in targets(args) if t != "HEAD"} | (possible if "HEAD" in targets(args) else set())) or possible \
@@ -64,7 +70,7 @@ def switched(sub, args, root):
     if sub not in ("checkout", "switch") or "--" in args or not root:
         return None
     for i, a in enumerate(args):
-        if a in ("-b", "-B", "-c", "-C", "--orphan"):
+        if a == "--orphan" or re.fullmatch(r"-[a-zA-Z]*[bBcC]", a):
             return args[i + 1] if i + 1 < len(args) else None
         if a in ("-d", "--detach"):
             return ""

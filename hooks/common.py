@@ -103,14 +103,16 @@ def run(main, closed=False):
 
 HEREDOC = re.compile(r"<<-?\s*(['\"]?)([\w.-]+)\1[^\n]*\n.*?\n\s*\2(?![\w.-])", re.S)
 SEPARATORS = ";&|()\n"
-PREFIXES = {"rtk", "then", "do", "else", "elif", "time", "!", "{", "exec", "command", "nohup"}
+PREFIXES = {"rtk", "then", "do", "else", "elif", "time", "!", "{", "exec", "command", "nohup", "if", "while", "until"}
+KEYWORDS = PREFIXES - {"rtk", "time", "exec", "command", "nohup"}  # a segment after one of these may not run as written
 SYSTEM_BIN = ("/usr/bin", "/bin", "/usr/local/bin", "/opt/homebrew/bin", "/usr/sbin", "/sbin")
 
 
 def segments(line):
     """Shell segments as (sep, depth, env, words): quoted text and heredoc bodies stay data, never commands.
 
-    `sep` is the separator before the segment with parentheses removed ("&&", ";", "||", "|", "" at the start);
+    `sep` is the separator before the segment with parentheses removed ("&&", ";", "||", "|", "" at the start),
+    plus any shell keyword the segment starts with (`!`, `if`, `then`, `{`): such a segment may not run, or not as written;
     `depth` is its parenthesis (subshell) depth. `env` holds leading VAR=value assignments. Prefixes such as `rtk`,
     `time` and shell keywords are dropped. Text shlex cannot parse: no segments when it names no git or gh,
     else ValueError (a fail-closed hook then denies).
@@ -145,6 +147,7 @@ def segments(line):
         env = words[:next((i for i, w in enumerate(words) if not re.match(r"^\w+=", w)), len(words))]
         words = words[len(env):]
         while words and words[0] in PREFIXES:
+            sep += words[0] if words[0] in KEYWORDS else ""
             words = words[1:]
         if words:
             out.append((sep, at_depth, env, words))
@@ -168,32 +171,41 @@ def git_call(env, words):
     return (rest[0], rest[1:], env) if rest else None
 
 
+CD_LIKE = {"cd", "pushd", "popd", "builtin", "chdir"}
+PLAIN = ("", ";", "&&")
+
+
 def git_at(line, subs, base="."):
     """The dir the git calls named in `subs` act in (also `gh` when "gh" is in subs), else None for the shell cwd.
 
-    Follows a top-level `cd <dir>` and a `-C dir`. Raises ValueError (a fail-closed hook denies) when it cannot tell:
-    the calls act in two dirs, a `cd` runs in a subshell, or a `cd` goes to a dir that does not exist.
-    shortcut: `cd -` and `cd` alone are ignored.
+    Follows only a plain top-level `cd <dir>`: reached by nothing, `;` or `&&`, followed by `;` or `&&`, to a dir
+    that exists. Raises ValueError (a fail-closed hook denies) when such a call comes after any other cd form
+    (subshell, `||`, pipe, `&`, `!`, `if`, `cd -`, `pushd`, `builtin cd`) or when the calls act in two dirs.
     """
-    at, dirs = None, set()
-    for _, depth, env, words in segments(line):
-        if words[0] == "cd" and words[1:2] and words[1] != "-":
-            if depth:
-                raise ValueError("a cd in a subshell")
+    segs = segments(line)
+    at, dirs, unsure = None, set(), None
+    for i, (sep, depth, env, words) in enumerate(segs):
+        if words[0] in CD_LIKE:
+            after = segs[i + 1][0] if i + 1 < len(segs) else ""
+            plain = words[0] == "cd" and len(words) == 2 and words[1] != "-" and not depth and sep in PLAIN and after in PLAIN
+            if not plain:
+                unsure = unsure or f"cannot follow `{' '.join(words)}`"
+                continue
             at = os.path.join(at or "", os.path.expanduser(words[1]))
             if not os.path.isdir(os.path.join(base, at)):
-                raise ValueError(f"no dir {at}")
+                unsure = unsure or f"no dir {at}"
             continue
         call = git_call(env, words)
-        if call and call[0] in subs:
-            rest, here = words[1:], at
-            while rest and rest[0].startswith("-"):
-                if rest[0] == "-C" and rest[1:]:
-                    here = os.path.join(at or "", rest[1])
-                rest = rest[2:] if rest[0] in ("-C", "-c") else rest[1:]
-            dirs.add(here)
-        elif "gh" in subs and os.path.basename(words[0]) == "gh":
-            dirs.add(at)
+        if not (call and call[0] in subs or "gh" in subs and os.path.basename(words[0]) == "gh"):
+            continue
+        if unsure:
+            raise ValueError(unsure)
+        rest, here = words[1:], at
+        while call and rest and rest[0].startswith("-"):
+            if rest[0] == "-C" and rest[1:]:
+                here = os.path.join(at or "", rest[1])
+            rest = rest[2:] if rest[0] in ("-C", "-c") else rest[1:]
+        dirs.add(here)
     if len(dirs) > 1:
         raise ValueError("git calls in two dirs")
     return dirs.pop() if dirs else None

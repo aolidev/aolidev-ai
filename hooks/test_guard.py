@@ -9,7 +9,11 @@ def main(data):
     command = (data.get("tool_input") or {}).get("command") or ""
     if not re.search(r"\bgit\s+(?:-C\s+\S+\s+)?commit\b", command) or "no-test:" in command:
         return
-    root = project_root(data, git_at(command, ("commit",), shell_cwd(data)))
+    try:
+        at = git_at(command, ("commit",), shell_cwd(data))
+    except ValueError:  # an unclear cd: check the shell cwd, as before; this hook fails open, so it must not raise
+        at = None
+    root = project_root(data, at)
     config = project_config(root)
     if "source" not in config or "tests" not in config:
         return
