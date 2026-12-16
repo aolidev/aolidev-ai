@@ -45,7 +45,7 @@ Definition of Done:
 
 ## Briefs
 
-A library the plan adds, or a new API of one in use: `briefs/<library>.md` with the pinned version, signatures, working snippets and the source URL (Skill `firecrawl-docs`). The engineer adds what the brief lacks.
+A library the plan adds, or a new API of one in use: `briefs/<library>.md` with the pinned version, signatures, working snippets and the source URL (`/firecrawl-docs`). The engineer adds what the brief lacks.
 
 ## ADR
 

@@ -19,7 +19,7 @@ Role: prove the cause. Never fix it.
 Missing input: report `blocked`.
 
 ## Rules
-- Skill `debug`, section "Root cause".
+- `/debug`, section "Root cause".
 - Read and run only. Never edit a file.
 - Name the file and line of the cause. Never blame the test, the network or "flaky" with no proof.
 

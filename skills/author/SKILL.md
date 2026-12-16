@@ -21,13 +21,13 @@ State lives in `docs/content/<slug>/`, unless the project `CLAUDE.md` names anot
 | brief | main session with the operator | `brief.md`: kind, slug, audience, outline, figures, interactive parts, sources to read | Operator accepts |
 | text | `writer`, mode write | `<slug>.md` with sources and part requests | `my-voice` check |
 | visuals | one `visual` per request, in one message | `parts/<file>.svg` or `.html` | Its own verifier and audit |
-| preview | main session with the operator | each figure and page shown; uploads and store removals only on the operator's yes (Skill `article-structure` section 7) | Operator accepts |
+| preview | main session with the operator | each figure and page shown; uploads and store removals only on the operator's yes (`/article-structure` section 7) | Operator accepts |
 | model | `model-author` (project agent) | the model, built from the project grammar | The project validator is clean |
 | check | `writer`, mode edit; `model-author` validates again | findings fixed | Every check clean |
 | save | `model-author` | a draft through the project MCP, its id in `brief.md` | Drafts only |
 | publish | the operator, in the admin portal | the public page | The operator |
 
-Which stages a kind needs is in the project grammar. A kind with no figures skips visuals. A guide also follows Skill `article-structure`.
+Which stages a kind needs is in the project grammar. A kind with no figures skips visuals. A guide also follows `/article-structure`.
 
 ## 3. Where the line is
 

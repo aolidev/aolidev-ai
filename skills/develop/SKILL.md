@@ -27,10 +27,10 @@ docs/adr/NNNN-<title>.md   (only for a decision that is hard to reverse)
 
 | Stage | Who | Output | Gate |
 | --- | --- | --- | --- |
-| intent | main session with the operator (Skill `intent`) | `intent.md` | Operator accepts |
-| plan | `architect` (Skill `plan`) | `plan.md`, briefs, Linear tickets | Operator accepts |
+| intent | main session with the operator (`/intent`) | `intent.md` | Operator accepts |
+| plan | `architect` (`/plan`) | `plan.md`, briefs, Linear tickets | Operator accepts |
 | build | one `engineer` per ticket, in a worktree | one commit per ticket | Project check green |
-| verify | `reviewer`; `tester` for a milestone or a visible change (Skill `verify`) | `verdicts/<ticket>.md` | `push_gate`: PASS for HEAD |
+| verify | `reviewer`; `tester` for a milestone or a visible change (`/verify`) | `verdicts/<ticket>.md` | `push_gate`: PASS for HEAD |
 | ship | main session | pull request into `dev` | Operator merges |
 
 Stop and ask at each gate. While you wait, start work that does not need the answer.
@@ -60,7 +60,7 @@ COMMANDS: <from the project CLAUDE.md>
 2. Dispatch `reviewer` (and `tester` when needed) in one message, on the change branch HEAD. The writer of the code never reviews it.
 3. FAIL: one fix round by the owning engineer, then verify again. Red twice: `debugger`, then the operator.
 4. PASS: ask the operator. One yes covers the push, one pull request into `dev`, and the tickets to In Review (Composio, one batch).
-5. Pull request body: problem and outcome from `intent.md`, link to `plan.md`, Proof results, what is not proven. Text follows Skill `my-voice`.
+5. Pull request body: problem and outcome from `intent.md`, link to `plan.md`, Proof results, what is not proven. Text follows `/my-voice`.
 6. The operator merges, unless they said to merge when green. Never push to `main`.
 7. After the merge: remove the lane worktrees, tickets to Done with the merge SHA.
 

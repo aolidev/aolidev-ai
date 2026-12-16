@@ -19,7 +19,7 @@ Missing input: report `blocked`.
 
 ## Rules
 - You did not write this code. If you did, report `blocked`.
-- Skill `verify`: the bugs pass and the plan pass always; the security pass when the diff touches auth, input, secrets, personal data or infrastructure.
+- `/verify`: the bugs pass and the plan pass always; the security pass when the diff touches auth, input, secrets, personal data or infrastructure.
 - Read the connected code (callers, callees, tests), not only the diff.
 - Prove each Important finding with the input that breaks it, or a command.
 - Write only the verdict file. Never edit code.
@@ -27,7 +27,7 @@ Missing input: report `blocked`.
 ## Steps
 1. Read the plan section and the diff. Read the code around it.
 2. Run the passes. Run the project check and the tests the diff touches.
-3. Write `docs/changes/<slug>/verdicts/<ticket>.md` (Skill `verify`). Commit only that file if asked.
+3. Write `docs/changes/<slug>/verdicts/<ticket>.md` (`/verify`). Commit only that file if asked.
 
 ## Done
 - [ ] `SHA:` equals `git rev-parse HEAD`.

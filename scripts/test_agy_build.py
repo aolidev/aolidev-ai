@@ -10,7 +10,7 @@ from agy_build import ROOT, TOOLS, body, extra, outputs, skill
 AGY_TOOLS = {"read_file", "write_file", "edit_file", "search_web", "run_command", "manage_task", "schedule",
              "call_mcp_tool", "list_resources", "read_resource", "invoke_subagent", "define_subagent", "send_message",
              "manage_subagents", "ask_question", "generate_image"}
-CLAUDE_WORDS = re.compile(r"aolidev-ai:|ToolSearch|mcp__|WebFetch|WebSearch")
+CLAUDE_WORDS = re.compile(r"aolidev-ai:|ToolSearch|mcp__|WebFetch|WebSearch|Skill `")
 TIERS = {"inherit", "flash", "pro"}  # both docs pages list these; flash_lite only one
 
 
@@ -61,7 +61,7 @@ class Build(unittest.TestCase):
     def test_rules_hold_the_core_and_both_modes(self):
         text = (ROOT / "rules" / "AGENTS.md").read_text()
         self.assertTrue(text.startswith(body((ROOT / "CLAUDE.md").read_text())))
-        self.assertIn("never with the browser subagent", text)  # no hook sees the browser
+        self.assertIn("web_guard refuses `search_web` and `browser_*` calls", text)
         self.assertIn("CAVEMAN MODE ACTIVE — mode: ultracave\nPONYTAIL MODE ACTIVE — level: ultra", text)
 
     def test_tool_map_names_only_documented_tools(self):
@@ -74,7 +74,8 @@ class Build(unittest.TestCase):
 
     def test_body_rewrites(self):
         self.assertEqual(body("Skill `aolidev-ai:my-voice`. Never WebSearch or WebFetch."),
-                         "Skill `my-voice`. Never `search_web` or the browser.")
+                         "`/my-voice`. Never `search_web` or the browser.")
+        self.assertEqual(body("follows Skill `intent`, section 2 of Skill `plan`."), "follows `/intent`, section 2 of `/plan`.")
         self.assertEqual(body("2. Load the tools: ToolSearch `select:` the Composio tools (`mcp__Composio__COMPOSIO_SEARCH_TOOLS`)."),
                          "2. Load the tools: `call_mcp_tool` runs the Composio tools (`COMPOSIO_SEARCH_TOOLS`).")
 

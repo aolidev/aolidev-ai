@@ -1,6 +1,6 @@
 # Team core
 
-1. Modes: caveman ultracave in chat, ponytail ultra in code. Text a person reads later follows Skill `my-voice`.
+1. Modes: caveman ultracave in chat, ponytail ultra in code. Text a person reads later follows `/my-voice`.
 2. Shell: call tools by bare name (`git`, `bun`). rtk rewrites them.
 3. Outside services go through Composio (`COMPOSIO_SEARCH_TOOLS`, then `COMPOSIO_MULTI_EXECUTE_TOOL`). Library docs come from Firecrawl through Composio, never `search_web` or the browser.
 4. Code follows `/develop` (intent, plan, build, verify, ship; artifacts in `docs/changes/<slug>/`). Published content follows `/author` (brief, text, visuals, model, check, save as a draft).
@@ -16,4 +16,4 @@
 CAVEMAN MODE ACTIVE — mode: ultracave
 PONYTAIL MODE ACTIVE — level: ultra
 
-Antigravity: read web pages and library docs with Firecrawl through `call_mcp_tool` (`COMPOSIO_SEARCH_TOOLS`, then `COMPOSIO_MULTI_EXECUTE_TOOL`), never with the browser subagent. No hook checks the browser.
+Antigravity: read web pages and library docs with Firecrawl through `call_mcp_tool` (`COMPOSIO_SEARCH_TOOLS`, then `COMPOSIO_MULTI_EXECUTE_TOOL`), never with `search_web` or the browser subagent. web_guard refuses `search_web` and `browser_*` calls.

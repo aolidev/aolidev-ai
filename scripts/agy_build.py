@@ -33,9 +33,11 @@ REWRITES = [  # Claude-only tool words in text the model reads
     ("`mcp__Composio__", "`"),
     ("WebSearch or WebFetch", "`search_web` or the browser"),
 ]
-# No hook sees the browser subagent (https://antigravity.google/docs/hooks/ lists no browser tool), so a rule guards it.
+# https://antigravity.google/docs/hooks/ lists no browser tool; its matcher example names `browser_.*`, which hooks.json
+# sends to web_guard. Whether the browser subagent's own calls reach a plugin hook is not documented, so a rule says it too.
 BROWSER = ("Antigravity: read web pages and library docs with Firecrawl through `call_mcp_tool` (`COMPOSIO_SEARCH_TOOLS`, "
-           "then `COMPOSIO_MULTI_EXECUTE_TOOL`), never with the browser subagent. No hook checks the browser.")
+           "then `COMPOSIO_MULTI_EXECUTE_TOOL`), never with `search_web` or the browser subagent. "
+           "web_guard refuses `search_web` and `browser_*` calls.")
 
 
 def split(text):
@@ -67,7 +69,8 @@ def body(text):
     """Text a model reads, with Claude-only names rewritten. shortcut: a small fixed map; add a line when the test finds a new word."""
     for old, new in REWRITES:
         text = text.replace(old, new)
-    return re.sub(rf"\b{PLUGIN}:(?=[\w-])", "", text)
+    text = re.sub(rf"\b{PLUGIN}:(?=[\w-])", "", text)
+    return re.sub(r"Skill `([\w-]+)`", r"`/\1`", text)  # Antigravity: every skill is /<name>
 
 
 def skill(text):

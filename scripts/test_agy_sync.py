@@ -70,7 +70,28 @@ class Sync(unittest.TestCase):
         self.assertIn("disable-slash-command: true", skill)
         self.assertNotIn("when_to_use:", skill)
         self.assertEqual(sh(self.d, "git", "rev-parse", "-q", "--verify", "MERGE_HEAD", check=False).returncode, 0)  # not committed
-        self.assertEqual(sh(self.d, "git", "status", "--porcelain").stdout.count("\n??"), 0)
+        self.assertFalse(any(l.startswith("??") for l in sh(self.d, "git", "status", "--porcelain").stdout.splitlines()))
+
+    def test_dirty_tree_refuses(self):
+        self.on_main([("skills/debug/SKILL.md", "# Debug", "# Debug (main)")])
+        (self.d / "notes.txt").write_text("x\n")
+        done = self.sync()
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("notes.txt", done.stderr)
+        self.assertNotEqual(sh(self.d, "git", "rev-parse", "-q", "--verify", "MERGE_HEAD", check=False).returncode, 0)
+
+    def test_stages_only_what_merge_and_build_changed(self):
+        # A scratch file made while the sync runs (here: by the build step's tests) is never staged.
+        self.on_main([("skills/debug/SKILL.md", "# Debug", "# Debug (main)")])
+        build = self.d / "scripts/agy_build.py"
+        build.write_text(build.read_text() + "\nPath(__file__).resolve().parent.parent.joinpath('skills', 'scratch.txt').write_text('x')\n")
+        sh(self.d, "git", "commit", "-qam", "scratch maker")
+        done = self.sync()
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        staged = sh(self.d, "git", "diff", "--cached", "--name-only").stdout.split()
+        self.assertIn("skills/debug/SKILL.md", staged)
+        self.assertNotIn("skills/scratch.txt", staged)
+        self.assertTrue(any(l.startswith("?? skills/scratch.txt") for l in sh(self.d, "git", "status", "--porcelain").stdout.splitlines()))
 
     def test_other_conflict_stops_and_names_the_file(self):
         self.on_main([("hooks/test_plugin.py", 'named = set(re.findall(r"hooks/(\\w+\\.py)", (HOOKS / "hooks.json").read_text()))',

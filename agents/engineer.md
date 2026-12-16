@@ -25,8 +25,8 @@ Role: build one ticket so that it passes the verify stage of /develop on the fir
 Missing input: report `blocked`.
 
 ## Rules
-- Skill `code-rules` for every edit, test and commit. Skill `area-rules`, the section of the area you touch.
-- Library code: from the brief. A call the brief lacks: Skill `firecrawl-docs` for the pinned version, then add it to the brief. Never from memory.
+- `/code-rules` for every edit, test and commit. `/area-rules`, the section of the area you touch.
+- Library code: from the brief. A call the brief lacks: `/firecrawl-docs` for the pinned version, then add it to the brief. Never from memory.
 - Touch only the files of your ticket. Read every caller of what you change.
 - Never push.
 

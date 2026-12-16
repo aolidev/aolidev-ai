@@ -30,7 +30,7 @@ Then connect Composio (Linear, GitHub, Firecrawl) as an MCP server in Antigravit
 | `inject.py` adds the team rules at session and subagent start | `rules/AGENTS.md`, always on. Subagents inherit it |
 | `ensure_tools.py` (rtk) | the same script, on SessionStart |
 | `hooks/hooks.json`, PreToolUse on `Bash` | root `hooks.json`, matcher `run_command\|manage_task` |
-| PreToolUse on `WebFetch\|WebSearch` | matcher `search_web` |
+| PreToolUse on `WebFetch\|WebSearch` | matcher `search_web\|browser_.*` |
 | PreToolUse on the Composio execute tool | matcher `call_mcp_tool\|mcp_.*` |
 | hook output `permissionDecision` | `{"decision": "deny" or "ask", "reason": ...}` |
 | agent models (Claude) | tiers: `pro` for architect, debugger, reviewer; `flash` for design-import; `inherit` for the others |
@@ -40,14 +40,14 @@ Then connect Composio (Linear, GitHub, Firecrawl) as an MCP server in Antigravit
 | `/develop`, `/author` | the same: every skill is `/<name>` |
 | `claude plugin eval` | no eval runner. The hook cases run as unit tests in the Antigravity input format |
 
-`hooks/agy.py` converts the Antigravity hook input into the Claude Code input and runs the same hook script. No hook logic is copied. When it cannot read an input, a hook that fails closed (git_guard, push_gate) denies, and the other hooks ask.
+`hooks/agy.py` converts the Antigravity hook input into the Claude Code input and runs the same hook script. No hook logic is copied. When it cannot read an input, a hook that fails closed (git_guard, push_gate) denies, and the other hooks ask. Claude Code would let such a call through to an open hook; asking is safer than letting a call pass that no hook could check.
 
 ## Files on `gcp` that a script writes
 
 Never edit these by hand. Run `python3 scripts/agy_build.py`:
 
 - `agents/*.md`, from the Claude agents on `main`
-- `skills/*/SKILL.md` (the frontmatter, and the Claude tool words in the body)
+- `skills/*/SKILL.md` (the frontmatter, and the Claude tool words in the body: Skill `x` becomes `/x`)
 - `rules/AGENTS.md`, from `CLAUDE.md`
 
 ## Release
@@ -61,8 +61,7 @@ Every release of `main` goes to `gcp`:
 ## Gaps
 
 - Cloud VMs (Remote Agents) load no local plugin. They get only the repository `AGENTS.md` and `.agents/skills`. The agents and hooks do not run there until the plugin is in an Antigravity marketplace.
-- Page reads go through the built-in browser subagent. No hook sees it. `rules/AGENTS.md` tells the agent to use Firecrawl through `call_mcp_tool`.
+- Page reads can go through the built-in browser subagent. web_guard refuses `search_web` and `browser_*` calls, but the docs do not say if the browser subagent's own calls reach a plugin hook. `rules/AGENTS.md` also tells the agent to use Firecrawl through `call_mcp_tool`.
 - rtk does not rewrite commands. Antigravity has no rtk hook, and no file to put rtk on the PATH.
 - The caveman rule is fixed text, so the mode is `full`, not `ultracave`. ponytail has no hooks on Antigravity, so its level does not persist.
-- Skill bodies still say "Skill `x`" in prose. On Antigravity a skill loads by its name or by `/x`.
 - `agy plugin validate --strict` did not run: `agy` was not available where this build was made. No part of this build has run in a real Antigravity app.
