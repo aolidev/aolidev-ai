@@ -16,11 +16,15 @@ fi
 rtk init -g --agent claude --auto-patch </dev/null || failed+=("rtk init")
 
 # Plugins: the Claude Code install of each README (marketplace add, then install).
+# A re-run also updates the marketplaces and plugins, so a machine gets the latest kit.
 for m in JuliusBrussee/caveman DietrichGebert/ponytail aolidev/aolidev-ai; do
   claude plugin marketplace add "$m" || failed+=("$m")
 done
+for m in caveman ponytail aolidev-ai; do
+  claude plugin marketplace update "$m" || failed+=("update $m")
+done
 for p in caveman@caveman ponytail@ponytail aolidev-ai@aolidev-ai; do
-  claude plugin install "$p" || failed+=("$p")
+  { claude plugin install "$p" && claude plugin update "$p"; } || failed+=("$p")
 done
 
 # Mode levels: the defaultMode field of each plugin's config file. Keeps the other keys.
