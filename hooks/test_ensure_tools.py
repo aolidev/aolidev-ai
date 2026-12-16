@@ -33,6 +33,19 @@ class EnsureTools(unittest.TestCase):
                 ensure_tools.main({})
             install.assert_called_once()
 
+    def test_install_pins_the_version_and_names_the_error(self):
+        # A cloud proxy refuses the releases/latest lookup (403): pin the version, and say why an install fails.
+        import subprocess
+        import ensure_tools
+        failed = subprocess.CalledProcessError(1, ["sh"], stderr=b"[INFO] x\n[ERROR] Failed to get latest version\n")
+        with mock.patch.object(ensure_tools.urllib.request, "urlopen") as urlopen, \
+                mock.patch.object(ensure_tools.subprocess, "run", side_effect=failed) as run:
+            urlopen.return_value.read.return_value = b"echo"
+            with self.assertRaisesRegex(RuntimeError, r"Failed to get latest version"):
+                ensure_tools.install()
+        self.assertEqual(run.call_args.kwargs["env"]["RTK_VERSION"], ensure_tools.RTK_VERSION)
+        self.assertRegex(ensure_tools.RTK_VERSION, r"^v\d+\.\d+\.\d+$")
+
 
 if __name__ == "__main__":
     unittest.main()
