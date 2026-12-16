@@ -4,7 +4,8 @@ hooks.json at the plugin root runs `python3 ./hooks/agy.py <hook> [args]`, with 
 Contract and tool arguments: docs/changes/aolidev-ai/briefs/antigravity.md 5a and 9, from
 https://antigravity.google/docs/hooks/ (scraped 2026-12-16).
 Antigravity fails open on a non-zero exit or bad JSON, so this script always exits 0 with JSON. A call it cannot read
-is refused by a hook that fails closed in Claude, and asked about by the others.
+is refused by a hook that fails closed in Claude, and asked about by the others. That ask is a planned difference:
+Claude would allow there, but a call no hook could check should not pass unseen.
 """
 import contextlib
 import io
@@ -54,8 +55,9 @@ def composio_input(name, args):
             tool_input = json.loads(tool_input)
         except ValueError:
             raise Unreadable("Arguments is not JSON") from None
-    if not isinstance(tool_input, dict) or not isinstance(tool_input.get("tools"), list):
-        raise Unreadable(f"{COMPOSIO} call has no tools list")
+    tools = tool_input.get("tools") if isinstance(tool_input, dict) else None
+    if not isinstance(tools, list) or not all(isinstance(t, dict) and isinstance(t.get("tool_slug"), str) for t in tools):
+        raise Unreadable(f"{COMPOSIO} call has no tools list of tool_slug items")
     return tool_input
 
 
@@ -84,11 +86,12 @@ def antigravity(stdout):
     return out
 
 
-def main(argv, raw):
+def main(argv, stdin):
     hook = argv[1] if len(argv) > 1 else ""
     path = HOOKS / f"{hook}.py"
     closed = hook in CLOSED
     try:
+        raw = stdin.read().decode("utf-8", "replace")  # bytes: a strict text decoder would crash outside the try
         if not re.fullmatch(r"\w+", hook) or hook == "agy" or not path.is_file():
             return {"decision": "deny", "reason": f"agy: no hook `{hook}`. Fix hooks.json."}
         closed = is_closed(hook, path)
@@ -114,4 +117,4 @@ def main(argv, raw):
 
 
 if __name__ == "__main__":
-    print(json.dumps(main(list(sys.argv), sys.stdin.read())))
+    print(json.dumps(main(list(sys.argv), sys.stdin.buffer)))

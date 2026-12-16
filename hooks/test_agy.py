@@ -1,4 +1,8 @@
-"""hooks/agy.py: each hook gets the same decision from Antigravity input as from Claude input (REC-2200)."""
+"""hooks/agy.py: each hook gets the same decision from Antigravity input as from Claude input (REC-2200).
+
+One planned difference: a tool call the adapter cannot read makes an open hook ask, where Claude would allow.
+Asking is safer than letting through a call no hook could check.
+"""
 import json
 import os
 import re
@@ -105,6 +109,25 @@ class Agy(unittest.TestCase):
         self.assertEqual(out["decision"], "deny")
         self.assertIn("search_web is off", out["reason"])
 
+    def test_browser_calls_are_web_calls(self):
+        # The hooks page lists no browser tool; its matcher example names `browser_.*`.
+        _, out, _ = agy("web_guard", call("browser_navigate", {"Url": "https://svelte.dev/docs"}, self.d))
+        self.assertEqual(out["decision"], "deny")
+        self.assertIn("browser_navigate is off", out["reason"])
+
+    def test_tools_items_without_a_slug_deny_or_ask(self):
+        for tools in (["LINEAR_CREATE_LINEAR_ISSUE"], [{"slug": "GITHUB_CREATE_A_PULL_REQUEST"}], [{"tool_slug": 1}]):
+            payload = call("call_mcp_tool", {"ServerName": "composio", "ToolName": COMPOSIO, "Arguments": {"tools": tools}}, self.d)
+            self.assertEqual(agy("push_gate", payload)[1]["decision"], "deny", tools)
+            self.assertEqual(agy("outward_ask", payload)[1]["decision"], "ask", tools)
+
+    def test_bad_bytes_on_stdin_still_decide(self):
+        # A strict decoder must not crash the adapter: a crash exits 1, and Antigravity fails open.
+        env = {"PATH": os.environ["PATH"], "HOME": os.environ.get("HOME", "/tmp"), "PYTHONIOENCODING": "utf-8:strict"}
+        done = subprocess.run([sys.executable, "./hooks/agy.py", "git_guard"], cwd=HOOKS.parent, input=b"\xff",
+                              capture_output=True, env=env, timeout=30)
+        self.assertEqual((done.returncode, json.loads(done.stdout)["decision"]), (0, "deny"))
+
     def test_outward_ask(self):
         for slug, want in [("LINEAR_CREATE_LINEAR_ISSUE", "ask"), ("GITHUB_LIST_PULL_REQUESTS", None)]:
             claude = {"tool_name": f"mcp__Composio__{COMPOSIO}", "tool_input": {"tools": [{"tool_slug": slug, "arguments": {}}]}}
@@ -190,7 +213,7 @@ class Wiring(unittest.TestCase):
             hook = re.fullmatch(r"python3 \./hooks/agy\.py (\w+)", command).group(1)
             self.assertTrue((HOOKS / f"{hook}.py").is_file(), hook)
         pre = {m["matcher"]: [h["command"].split()[-1] for h in m["hooks"]] for m in groups["aolidev-ai"]["PreToolUse"]}
-        self.assertEqual(pre, {"run_command|manage_task": ["git_guard", "test_guard", "push_gate"], "search_web": ["web_guard"],
+        self.assertEqual(pre, {"run_command|manage_task": ["git_guard", "test_guard", "push_gate"], "search_web|browser_.*": ["web_guard"],
                                "call_mcp_tool|mcp_.*": ["push_gate", "outward_ask"]})
         self.assertEqual([h["command"] for h in groups["aolidev-ai"]["SessionStart"]], ["python3 ./hooks/agy.py ensure_tools"])
 
