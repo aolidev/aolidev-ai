@@ -3,6 +3,7 @@ name: interactive-figures
 description: House style and build checklist for interactive figures (one HTML page that teaches several concepts) - one 16:9 slide, fixed chrome, overview and zoom, part, view and point counts, pulsing points with short tips, read-more coverage, elbow leaders, keys and live regions, motion, phone layout, byte budget and a test harness. Use before briefing, building or reviewing an interactive figure.
 when_to_use: "Before briefing, building or reviewing an interactive figure."
 user-invocable: false
+disable-slash-command: true
 metadata:
   owner: Oliver Assad
   enforced-by: review

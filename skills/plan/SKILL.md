@@ -1,10 +1,11 @@
 ---
 name: plan
-description: "Write one plan.md from an accepted intent: design, contracts, tickets, waves, risks and proof; ADRs and library briefs when needed; then the Linear milestone and tickets after the operator accepts."
+description: "Write one plan.md from an accepted intent: design, contracts, tickets, waves, risks and proof; ADRs and library briefs when needed; then the Linear milestone and tickets after the operator accepts. When to use: intent.md is accepted and plan.md is missing or not accepted."
 when_to_use: "intent.md is accepted and plan.md is missing or not accepted."
 argument-hint: "[slug]"
 allowed-tools: "Read, Agent, Write, Bash(git *), Skill, mcp__Composio__COMPOSIO_SEARCH_TOOLS, mcp__Composio__COMPOSIO_MULTI_EXECUTE_TOOL"
 user-invocable: false
+disable-slash-command: true
 ---
 # Plan
 

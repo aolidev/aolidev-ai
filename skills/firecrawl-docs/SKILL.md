@@ -1,8 +1,9 @@
 ---
 name: firecrawl-docs
-description: "How to take a library snippet from official docs with Firecrawl through Composio, and where to record it."
+description: "How to take a library snippet from official docs with Firecrawl through Composio, and where to record it. When to use: Code that calls an outside library, API or tool."
 when_to_use: "Code that calls an outside library, API or tool."
 user-invocable: false
+disable-slash-command: true
 metadata:
   owner: Oliver Assad
   enforced-by: web_guard.py, review

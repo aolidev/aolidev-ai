@@ -1,8 +1,9 @@
 ---
 name: area-rules
-description: "Short rules per area: API contracts, data and migrations, infrastructure and workflows, MCP tools, UI tokens and accessibility. The project skills hold the stack detail; these hold the rules."
+description: "Short rules per area: API contracts, data and migrations, infrastructure and workflows, MCP tools, UI tokens and accessibility. The project skills hold the stack detail; these hold the rules. When to use: Building in one of these areas. Loaded by engineer; read the section of the area you touch."
 when_to_use: "Building in one of these areas. Loaded by engineer; read the section of the area you touch."
 user-invocable: false
+disable-slash-command: true
 ---
 # Area rules
 

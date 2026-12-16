@@ -1,8 +1,9 @@
 ---
 name: new-project
-description: "Prepares a repository for the team: writes CLAUDE.md, REVIEW.md, .claude/project.json and .claude/settings.json from the repo, with the commands and paths agents need."
+description: "Prepares a repository for the team: writes CLAUDE.md, REVIEW.md, .claude/project.json and .claude/settings.json from the repo, with the commands and paths agents need. When to use: A repository has no CLAUDE.md, REVIEW.md, .claude/project.json or .claude/settings.json env, or one lacks a section."
 when_to_use: "A repository has no CLAUDE.md, REVIEW.md, .claude/project.json or .claude/settings.json env, or one lacks a section."
 user-invocable: false
+disable-slash-command: true
 metadata:
   owner: Oliver Assad
   enforced-by: none

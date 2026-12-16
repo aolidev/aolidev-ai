@@ -1,11 +1,12 @@
 ---
 name: intent
-description: "Interview the operator and write intent.md: problem, outcome, users and systems, constraints, open questions."
+description: "Interview the operator and write intent.md: problem, outcome, users and systems, constraints, open questions. When to use: The start of a change, when no intent.md exists for it."
 when_to_use: "The start of a change, when no intent.md exists for it."
 argument-hint: "[idea in your words]"
 allowed-tools: "Read, Write, Skill"
 effort: medium
 user-invocable: false
+disable-slash-command: true
 disable-model-invocation: false
 metadata:
   owner: Oliver Assad
