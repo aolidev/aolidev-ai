@@ -1,7 +1,7 @@
 """SessionStart: install rtk when it is missing, then put its folder on PATH through $CLAUDE_ENV_FILE.
 
 Installer: https://raw.githubusercontent.com/rtk-ai/rtk/master/install.sh reads
-INSTALL_DIR="${RTK_INSTALL_DIR:-$HOME/.local/bin}" (read 2026-12-14).
+INSTALL_DIR="${RTK_INSTALL_DIR:-$HOME/.local/bin}" (read 2026-12-14) and RTK_VERSION=vX.Y.Z to pin (read 2026-12-16).
 """
 import os
 import shutil
@@ -12,6 +12,8 @@ from pathlib import Path
 from common import run
 
 URL = "https://raw.githubusercontent.com/rtk-ai/rtk/master/install.sh"
+# Pinned: a cloud proxy refuses the releases/latest lookup (403), but not a release download (REC-2210).
+RTK_VERSION = "v1.4.0"
 
 
 def folders():
@@ -32,8 +34,12 @@ def add_path(folder):
 
 def install():
     script = urllib.request.urlopen(URL, timeout=20).read()
-    env = dict(os.environ, RTK_INSTALL_DIR=str(folders()[0]))
-    subprocess.run(["sh"], input=script, env=env, check=True, capture_output=True, timeout=40)
+    env = dict(os.environ, RTK_INSTALL_DIR=str(folders()[0]), RTK_VERSION=RTK_VERSION)
+    try:
+        subprocess.run(["sh"], input=script, env=env, check=True, capture_output=True, timeout=40)
+    except subprocess.CalledProcessError as e:
+        lines = (e.stderr or b"").decode(errors="replace").strip().splitlines()
+        raise RuntimeError(f"rtk {RTK_VERSION} install failed: {lines[-1] if lines else e}") from e
 
 
 def main(data):
