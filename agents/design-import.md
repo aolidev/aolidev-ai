@@ -6,7 +6,7 @@ disallowedTools: Edit, WebFetch, WebSearch
 model: haiku
 effort: low
 maxTurns: 30
-skills: [caveman:caveman]
+skills: []
 color: orange
 ---
 

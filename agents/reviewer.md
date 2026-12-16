@@ -6,7 +6,7 @@ disallowedTools: Edit, NotebookEdit, WebFetch, WebSearch, Agent
 model: opus
 effort: medium
 maxTurns: 50
-skills: [caveman:caveman, aolidev-ai:verify]
+skills: [aolidev-ai:verify]
 color: red
 memory: project
 ---
