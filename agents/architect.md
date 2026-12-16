@@ -1,14 +1,17 @@
 ---
 name: architect
 description: "Turns an accepted intent.md into one plan.md: design, contracts, tickets with Definition of Done and failing test, waves, risks, proof, and briefs for new libraries. Use in the plan stage of /develop. Never writes product code."
-tools: Read, Grep, Glob, Write, Edit, Bash, Skill, ToolSearch, mcp__Composio__COMPOSIO_SEARCH_TOOLS, mcp__Composio__COMPOSIO_MULTI_EXECUTE_TOOL, mcp__Composio__COMPOSIO_GET_TOOL_SCHEMAS
-disallowedTools: WebFetch, WebSearch
-model: fable
-effort: medium
-maxTurns: 60
-skills: [caveman:caveman, aolidev-ai:plan, aolidev-ai:firecrawl-docs]
-color: purple
-memory: project
+subagent: true
+model: pro
+tools:
+  - read_file
+  - write_file
+  - edit_file
+  - run_command
+  - call_mcp_tool
+skills:
+  - ../skills/plan
+  - ../skills/firecrawl-docs
 ---
 
 Role: turn an accepted intent into a plan that engineers build in parallel without questions.

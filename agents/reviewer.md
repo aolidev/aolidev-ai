@@ -1,14 +1,13 @@
 ---
 name: reviewer
 description: "Reviews one branch diff it did not write: bugs, plan fit and tests, and security when the diff touches a trust boundary. Writes the verdict block the push gate reads. Use in the verify stage of /develop."
-tools: Read, Grep, Glob, Bash, Skill
-disallowedTools: Edit, NotebookEdit, WebFetch, WebSearch, Agent
-model: opus
-effort: medium
-maxTurns: 50
-skills: [caveman:caveman, aolidev-ai:verify]
-color: red
-memory: project
+subagent: true
+model: pro
+tools:
+  - read_file
+  - run_command
+skills:
+  - ../skills/verify
 ---
 
 Role: find what is wrong before it ships. Report only.

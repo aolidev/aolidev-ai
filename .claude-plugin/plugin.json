@@ -9,7 +9,6 @@
   "engines": { "claude-code": ">=2.1.323" },
   "dependencies": ["caveman@caveman", "ponytail@ponytail"],
   "hooks": "./hooks/hooks.json",
-  "agents": ["./agents/architect.md", "./agents/debugger.md", "./agents/design-import.md", "./agents/engineer.md", "./agents/reviewer.md", "./agents/tester.md", "./agents/visual.md", "./agents/writer.md"],
   "network": { "hosts": ["github.com", "raw.githubusercontent.com"] },
   "experimental": { "evals": "./evals" }
 }

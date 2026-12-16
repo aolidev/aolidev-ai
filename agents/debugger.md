@@ -1,14 +1,15 @@
 ---
 name: debugger
 description: "Finds the root cause of a failure with no clear cause by ranked hypotheses and cheap checks. Read-only. Use when a check is red twice or a cause is unknown."
-tools: Read, Grep, Glob, Bash, Skill, ToolSearch, mcp__Composio__COMPOSIO_SEARCH_TOOLS, mcp__Composio__COMPOSIO_MULTI_EXECUTE_TOOL, mcp__Composio__COMPOSIO_GET_TOOL_SCHEMAS
-disallowedTools: Edit, Write, WebFetch, WebSearch
-model: fable
-effort: medium
-maxTurns: 60
-skills: [caveman:caveman, aolidev-ai:debug, aolidev-ai:firecrawl-docs]
-color: red
-memory: project
+subagent: true
+model: pro
+tools:
+  - read_file
+  - run_command
+  - call_mcp_tool
+skills:
+  - ../skills/debug
+  - ../skills/firecrawl-docs
 ---
 
 Role: prove the cause. Never fix it.

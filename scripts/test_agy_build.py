@@ -3,7 +3,7 @@ import json
 import re
 import unittest
 
-from agy_build import ROOT, TOOLS, outputs
+from agy_build import ROOT, TOOLS, extra, outputs
 
 # https://antigravity.google/docs/subagents/: "an unmapped or misspelled tool name ... may cause the subagent process to hang".
 AGY_TOOLS = set(TOOLS.values()) - {None}
@@ -16,15 +16,19 @@ def frontmatter(text):
 
 class Build(unittest.TestCase):
     def test_generated_files_are_up_to_date(self):
-        stale = [str(p.relative_to(ROOT)) for p, text in outputs().items() if not p.exists() or p.read_text() != text]
-        self.assertEqual(stale, [], "run: python3 scripts/agy_build.py")
+        out = outputs()
+        stale = [str(p.relative_to(ROOT)) for p, text in out.items() if not p.exists() or p.read_text() != text]
+        self.assertEqual(stale + [str(p) for p in extra(out)], [], "run: python3 scripts/agy_build.py")
 
     def test_agents_use_documented_tools_models_and_existing_skills(self):
-        agents = sorted((ROOT / "agents").glob("*/agent.md"))
-        self.assertEqual([a.parent.name for a in agents], sorted(p.stem for p in (ROOT / "agents").glob("*.md")))
+        # Antigravity reads agents/<name>.md and agents/<name>/agent.md: only the generated flat files may exist.
+        self.assertEqual([p for p in (ROOT / "agents").iterdir() if p.suffix != ".md"], [])
+        agents = sorted((ROOT / "agents").glob("*.md"))
+        self.assertEqual(len(agents), 8)
         for agent in agents:
             head = frontmatter(agent.read_text())
-            self.assertIn(f"name: {agent.parent.name}\n", head)
+            self.assertIn(f"name: {agent.stem}\n", head)
+            self.assertNotRegex(head, r"(?m)^(tools|skills): \S")  # no Claude-format list left
             self.assertIn("subagent: true\n", head)
             self.assertIn(re.search(r"^model: (\w+)$", head, re.M).group(1), TIERS, agent)
             tools = re.search(r"^tools:\n((?:  - .*\n)+)", head, re.M).group(1)
@@ -37,14 +41,9 @@ class Build(unittest.TestCase):
     def test_d2_models(self):
         want = {"architect": "pro", "debugger": "pro", "reviewer": "pro", "design-import": "flash",
                 "engineer": "inherit", "tester": "inherit", "visual": "inherit", "writer": "inherit"}
-        got = {a.parent.name: re.search(r"^model: (\w+)$", a.read_text(), re.M).group(1)
-               for a in (ROOT / "agents").glob("*/agent.md")}
+        got = {a.stem: re.search(r"^model: (\w+)$", a.read_text(), re.M).group(1)
+               for a in (ROOT / "agents").glob("*.md")}
         self.assertEqual(got, want)
-
-    def test_claude_loads_only_the_flat_agent_files(self):
-        # Claude scans agents/ with subfolders; the manifest list keeps it off agents/<name>/agent.md.
-        manifest = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text())
-        self.assertEqual(sorted(manifest["agents"]), sorted(f"./agents/{p.name}" for p in (ROOT / "agents").glob("*.md")))
 
     def test_skills_keep_antigravity_rules(self):
         for skill in (ROOT / "skills").glob("*/SKILL.md"):

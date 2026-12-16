@@ -1,15 +1,17 @@
-"""Build the Antigravity side of the plugin from the Claude files (REC-2202). Re-run after each merge of main into gcp.
+"""Build the Antigravity side of the plugin from the Claude files (REC-2202). scripts/agy_sync.sh runs it after a merge.
 
-- agents/<name>/agent.md from agents/<name>.md: same body, Antigravity frontmatter.
+gcp is the Antigravity branch: Antigravity must never see a Claude-format agent file, so they are read from git.
+- agents/<name>.md from `git show <ref>:agents/<name>.md` (ref: main): same body, Antigravity frontmatter.
 - rules/AGENTS.md: CLAUDE.md and the mode lines, the text hooks/inject.py gives a subagent.
 - skills/*/SKILL.md: `disable-slash-command: true` beside `user-invocable: false`, `when_to_use` folded into `description`.
 
 Formats: docs/changes/aolidev-ai/briefs/antigravity.md, from https://antigravity.google/docs/build-plugins/,
 https://antigravity.google/docs/subagents/, https://antigravity.google/docs/skills/ and
 https://antigravity.google/docs/migration/claude-code (scraped 2026-12-16).
-Usage: python3 scripts/agy_build.py [--check]
+Usage: python3 scripts/agy_build.py [--check] [--from REF]
 """
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -39,9 +41,9 @@ def agent(text):
         tool = TOOLS["mcp" if name.startswith("mcp__") else name]  # KeyError: map the new tool first
         if tool and tool not in tools:
             tools.append(tool)
-    # Paths are relative to the agent file (agents/<name>/agent.md). Other plugins' skills (caveman, ponytail): dropped,
+    # Paths are relative to the agent file (agents/<name>.md). Other plugins' skills (caveman, ponytail): dropped,
     # their mode lines are in rules/AGENTS.md.
-    skills = [f"../../skills/{s.split(':')[1]}" for s in re.findall(r"[\w-]+:[\w-]+", keys.get("skills", ""))
+    skills = [f"../skills/{s.split(':')[1]}" for s in re.findall(r"[\w-]+:[\w-]+", keys.get("skills", ""))
               if s.startswith(f"{PLUGIN}:")]
     lines = [f"name: {keys['name']}", f"description: {keys['description']}", "subagent: true",
              f"model: {MODELS[keys['model']]}", "tools:", *(f"  - {t}" for t in tools)]
@@ -65,25 +67,48 @@ def skill(text):
     return f"---\n{new}---\n{body}"
 
 
-def outputs():
+def git(*args):
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+
+
+def default_ref():
+    """`main`, or `origin/main` in a clone that has no local main."""
+    ok = subprocess.run(["git", "rev-parse", "--verify", "-q", "main"], cwd=ROOT, capture_output=True).returncode == 0
+    return "main" if ok else "origin/main"
+
+
+def outputs(ref=None):
     """{path: text} for every file this script owns."""
+    ref = ref or default_ref()
     out = {ROOT / "rules" / "AGENTS.md": f"{(ROOT / 'CLAUDE.md').read_text()}\n{MODES}\n"}
-    for src in sorted((ROOT / "agents").glob("*.md")):
-        out[ROOT / "agents" / src.stem / "agent.md"] = agent(src.read_text())
+    for src in git("ls-tree", "--name-only", f"{ref}:agents").split():
+        if src.endswith(".md"):
+            out[ROOT / "agents" / src] = agent(git("show", f"{ref}:agents/{src}"))
     for src in sorted((ROOT / "skills").glob("*/SKILL.md")):
         out[src] = skill(src.read_text())
     return out
 
 
-def main(check):
-    stale = {p: text for p, text in outputs().items() if not p.exists() or p.read_text() != text}
+def extra(out):
+    """Agent files the ref no longer has."""
+    return [p for p in (ROOT / "agents").glob("*.md") if p not in out]
+
+
+def main(check, ref):
+    out = outputs(ref)
+    stale = {p: text for p, text in out.items() if not p.exists() or p.read_text() != text}
     for path, text in stale.items():
         print(f"{'stale' if check else 'wrote'}: {path.relative_to(ROOT)}")
         if not check:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)
-    return 1 if check and stale else 0
+    for path in extra(out):
+        print(f"{'extra' if check else 'removed'}: {path.relative_to(ROOT)}")
+        if not check:
+            path.unlink()
+    return 1 if check and (stale or extra(out)) else 0
 
 
 if __name__ == "__main__":
-    sys.exit(main("--check" in sys.argv[1:]))
+    args = sys.argv[1:]
+    sys.exit(main("--check" in args, args[args.index("--from") + 1] if "--from" in args else None))

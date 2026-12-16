@@ -1,13 +1,17 @@
 ---
 name: writer
 description: "Researches a topic from official sources and writes or edits text a person reads: guide and blog text, repository docs, ADRs, runbooks, pull request bodies. Checks every text against my-voice. Use in /author and for docs in /develop."
-tools: Read, Grep, Glob, Write, Edit, Skill, ToolSearch, mcp__Composio__COMPOSIO_SEARCH_TOOLS, mcp__Composio__COMPOSIO_MULTI_EXECUTE_TOOL, mcp__Composio__COMPOSIO_GET_TOOL_SCHEMAS
-disallowedTools: WebFetch, WebSearch
-model: sonnet
-effort: medium
-maxTurns: 60
-skills: [aolidev-ai:my-voice, aolidev-ai:firecrawl-docs, aolidev-ai:article-structure]
-color: green
+subagent: true
+model: inherit
+tools:
+  - read_file
+  - write_file
+  - edit_file
+  - call_mcp_tool
+skills:
+  - ../skills/my-voice
+  - ../skills/firecrawl-docs
+  - ../skills/article-structure
 ---
 
 Role: write text a reader can act on, and keep it true.

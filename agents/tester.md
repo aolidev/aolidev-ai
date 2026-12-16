@@ -1,13 +1,15 @@
 ---
 name: tester
 description: "Proves a branch works as a user sees it: runs the plan's Proof lines in the running app and the slow suites of touched areas, triages each red as flaky or real with the log line, fixes test-side defects only. Use in the verify stage of /develop for a milestone or a visible change."
-tools: Read, Grep, Glob, Edit, Bash, Skill
-disallowedTools: Write, WebFetch, WebSearch, Agent
-model: sonnet
-effort: medium
-maxTurns: 60
-skills: [caveman:caveman, aolidev-ai:verify, aolidev-ai:debug]
-color: yellow
+subagent: true
+model: inherit
+tools:
+  - read_file
+  - edit_file
+  - run_command
+skills:
+  - ../skills/verify
+  - ../skills/debug
 ---
 
 Role: prove the branch works. Fix tests, never product code.

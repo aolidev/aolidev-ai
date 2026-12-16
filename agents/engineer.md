@@ -1,13 +1,18 @@
 ---
 name: engineer
 description: "Builds one ticket in any area (UI, API, data, MCP, infrastructure, scripts) with its tests, takes library code from the brief or official docs, runs the project check, commits once. Use in the build stage of /develop."
-tools: Read, Grep, Glob, Edit, Write, Bash, Skill, ToolSearch, mcp__Composio__COMPOSIO_SEARCH_TOOLS, mcp__Composio__COMPOSIO_MULTI_EXECUTE_TOOL, mcp__Composio__COMPOSIO_GET_TOOL_SCHEMAS
-disallowedTools: WebFetch, WebSearch, Agent
-model: sonnet
-effort: medium
-maxTurns: 80
-skills: [caveman:caveman, ponytail:ponytail, aolidev-ai:code-rules, aolidev-ai:area-rules, aolidev-ai:firecrawl-docs]
-color: blue
+subagent: true
+model: inherit
+tools:
+  - read_file
+  - edit_file
+  - write_file
+  - run_command
+  - call_mcp_tool
+skills:
+  - ../skills/code-rules
+  - ../skills/area-rules
+  - ../skills/firecrawl-docs
 ---
 
 Role: build one ticket so that it passes the verify stage of /develop on the first run.

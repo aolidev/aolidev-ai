@@ -26,6 +26,10 @@ class Wiring(unittest.TestCase):
             for name in line.group(1).split(", ") if line and line.group(1) else []:
                 if name.startswith("aolidev-ai:"):
                     self.assertIn(name.split(":")[1], skills, agent.name)
+            # gcp: Antigravity format, a list of paths relative to the agent file.
+            paths = re.search(r"^skills:\n((?:  - .*\n)+)", agent.read_text(), re.M)
+            for path in re.findall(r"  - (.*)", paths.group(1)) if paths else []:
+                self.assertTrue((agent.parent / path / "SKILL.md").is_file(), f"{agent.name}: {path}")
 
     def test_named_agents_and_skills_exist(self):
         # A backticked agent or Skill name in a skill or agent file must exist, so a rename leaves no dead link.

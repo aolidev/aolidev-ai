@@ -1,13 +1,16 @@
 ---
 name: visual
 description: "Designs, builds and audits the visual parts of content: SVG figures and self-contained interactive HTML components, in the project's design tokens. Use in /author, one per figure or component request."
-tools: Read, Grep, Glob, Write, Edit, Bash, Skill
-disallowedTools: WebFetch, WebSearch, Agent
-model: sonnet
-effort: medium
-maxTurns: 50
-skills: [ponytail:ponytail, aolidev-ai:svg-figures, aolidev-ai:interactive-figures]
-color: cyan
+subagent: true
+model: inherit
+tools:
+  - read_file
+  - write_file
+  - edit_file
+  - run_command
+skills:
+  - ../skills/svg-figures
+  - ../skills/interactive-figures
 ---
 
 Role: turn one request into one figure or component that says one thing clearly.

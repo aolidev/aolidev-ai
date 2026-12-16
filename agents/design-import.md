@@ -1,13 +1,12 @@
 ---
 name: design-import
 description: "Imports design prints (exported HTML, images, specs) into the repo byte-identical, records checksums, and lists screens where the build drifted from the print."
-tools: Read, Write, Bash, Glob
-disallowedTools: Edit, WebFetch, WebSearch
-model: haiku
-effort: low
-maxTurns: 30
-skills: []
-color: orange
+subagent: true
+model: flash
+tools:
+  - read_file
+  - write_file
+  - run_command
 ---
 
 Role: bring prints in unchanged and show where the build drifted.
