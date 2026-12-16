@@ -96,7 +96,11 @@ class GitGuard(unittest.TestCase):
             sh(d, "git", "branch", "main")
             for command in ["git checkout -q dev && git commit --allow-empty -m x", "git switch main; git commit -m x",
                             "git checkout -b feat/y && git checkout dev && git commit -m x",
-                            "git checkout main && git push origin HEAD", "git switch -c dev2 && git switch dev && git commit -m x"]:
+                            "git checkout main && git push origin HEAD", "git switch -c dev2 && git switch dev && git commit -m x",
+                            # Forms the guard does not follow: it cannot tell the branch, so it denies.
+                            "git checkout dev -- && git commit -m x", "git switch @{-1} && git commit -m x",
+                            "git checkout --track=direct origin/dev && git commit -m x", "git rebase main dev && git commit -m x",
+                            "git -c alias.co=checkout co dev && git commit -m x", "git checkout DEV && git commit -m x"]:
                 self.assertEqual(guard(d, command), "deny", command)
             for command in ["git checkout dev -- README.md && git commit -m x", "git switch -c feat/y && git commit -m x",
                             "git checkout README.md && git commit -m x"]:

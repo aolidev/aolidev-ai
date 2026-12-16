@@ -35,7 +35,7 @@ def reason(command, data):
     root = project_root(data, git_at(command, ("checkout", "switch", "commit", "push"), shell_cwd(data))) if needs_branch else None
     # The branches HEAD can be on when each call runs: a checkout or switch moves it, a failed one keeps it, and
     # only `&&` stops the next command after a failure. `failed` holds the branches of a failed switch until then.
-    possible, failed, before = {branch(root) if root else None}, set(), []
+    possible, failed = {branch(root) if root else None}, set()
     for sep, _, env, words in segments(command):
         if sep != "&&":
             possible, failed = possible | failed, set()
@@ -43,49 +43,60 @@ def reason(command, data):
         if not call:
             continue
         sub, args, _ = call
-        moved = switched(sub, args, root)
+        moved = switched(sub, args, root, words)
         if moved is not None:
-            target = before or {git(root, "rev-parse", "--abbrev-ref", "@{-1}")} if moved == "-" else {moved}
             if sep in ("", ";", "&&"):  # it runs, and a failure stops the next `&&`
                 failed |= possible
-                before, possible = possible, target
+                possible = {moved}
             else:  # after `||`, under `!` or a keyword: it may not run, or a failure may not stop the next call
-                before, possible = possible, possible | target
+                possible = possible | {moved}
         if sub not in ("commit", "push"):
             continue
         names = ({t for t in targets(args) if t != "HEAD"} | (possible if "HEAD" in targets(args) else set())) or possible \
             if sub == "push" else possible
+        if UNKNOWN in names:
+            return "cannot tell the branch after a checkout, switch, rebase or alias in the same command. Run it alone first."
         if None in names or "" in names:
             raise RuntimeError("no current branch")
-        if sub == "push" and "main" in names:
+        lower = {n.lower() for n in names}  # a case-insensitive file system maps DEV to dev
+        if sub == "push" and "main" in lower:
             return "never push to main. Push the ticket branch and open a pull request."
-        if sub == "commit" and names & set(PROTECTED):
-            return f"never commit on {' or '.join(sorted(names & set(PROTECTED)))}. Create the ticket branch first."
+        if sub == "commit" and lower & set(PROTECTED):
+            return f"never commit on {' or '.join(sorted(lower & set(PROTECTED)))}. Create the ticket branch first."
     return None
 
 
-def switched(sub, args, root):
-    """The branch a `git checkout` or `git switch` moves to: "-" for the previous one, "" for a detached HEAD,
-    None when it moves no branch (a file checkout, a commit, an unknown name)."""
-    if sub not in ("checkout", "switch") or "--" in args or not root:
+UNKNOWN = "?"  # a call moved HEAD to a branch the guard cannot name
+
+
+def switched(sub, args, root, words):
+    """The branch a git call moves HEAD to: a name, UNKNOWN, or None when it leaves HEAD where it is.
+
+    Followed: `checkout -b|-B <new> [start]`, `switch -c|-C <new> [start]`, `checkout|switch <local branch>`,
+    and a file checkout (`checkout <path>`, `checkout <tree> -- <path>`). Any other form of checkout or switch,
+    a rebase that names a branch, and an alias are UNKNOWN: the guard does not model git's argument parsing.
+    """
+    if any(w.startswith("alias.") for w in words) or root and git(root, "config", "--get", f"alias.{sub}"):
+        return UNKNOWN
+    if sub == "rebase":
+        return UNKNOWN if len([a for a in args if not a.startswith("-")]) > 1 else None
+    if sub not in ("checkout", "switch"):
         return None
-    for i, a in enumerate(args):
-        if a == "--orphan" or re.fullmatch(r"-[a-zA-Z]*[bBcC]", a):
-            return args[i + 1] if i + 1 < len(args) else None
-        if a in ("-d", "--detach"):
-            return ""
-    names = [a for a in args if a == "-" or not a.startswith("-")]
-    if sub == "checkout" and (len(names) > 1 or any(a in ("-p", "--patch") or a.startswith("--pathspec-from-file") for a in args)):
-        return None  # `checkout <branch> <path>` or a patch checks out files only; HEAD stays
-    if not names or names[0] == "-":
-        return names[0] if names else None
-    name = names[0]
-    if "-t" in args or "--track" in args:
-        return name.split("/", 1)[-1]
-    if git(root, "show-ref", "--verify", f"refs/heads/{name}"):  # an exact branch, not an expression such as main~0
-        return name
-    # A name only on a remote: git creates the local branch and moves to it.
-    return name if git(root, "for-each-ref", "--format=%(refname)", f"refs/remotes/*/{name}") else None
+    rest = [a for a in args if a not in ("-q", "--quiet")]
+    if sub == "checkout" and "--" in rest[:-1]:
+        return None  # a path after `--`: files only, HEAD stays (a branch switch with a path fails)
+    plain = [a for a in rest if not a.startswith("-")]
+    if rest and re.fullmatch(r"-q?[bBcC]", rest[0]) and len(plain) in (1, 2) and rest[1:] == plain:
+        return plain[0]
+    if len(rest) == 1 and plain and root:
+        name = plain[0]
+        if git(root, "show-ref", "--verify", f"refs/heads/{name}"):  # an exact branch, not main~0 or @{-1}
+            return name
+        if git(root, "for-each-ref", "--format=%(refname)", f"refs/remotes/*/{name}"):
+            return name  # only on a remote: git creates the local branch and moves to it
+        if sub == "checkout" and os.path.exists(os.path.join(root, name)):
+            return None  # a file checkout
+    return UNKNOWN
 
 
 def main(data):
