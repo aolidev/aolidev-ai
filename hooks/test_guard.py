@@ -2,14 +2,14 @@
 import os
 import re
 
-from common import decide, git, git_at, git_calls, matches, project_config, project_root, run
+from common import decide, git, git_at, git_calls, matches, project_config, project_root, run, shell_cwd
 
 
 def main(data):
     command = (data.get("tool_input") or {}).get("command") or ""
     if not re.search(r"\bgit\s+(?:-C\s+\S+\s+)?commit\b", command) or "no-test:" in command:
         return
-    root = project_root(data, git_at(command))
+    root = project_root(data, git_at(command, ("commit",), shell_cwd(data)))
     config = project_config(root)
     if "source" not in config or "tests" not in config:
         return

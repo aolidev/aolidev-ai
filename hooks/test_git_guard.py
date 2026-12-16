@@ -32,7 +32,11 @@ class GitGuard(unittest.TestCase):
     def test_checks_the_repo_a_cd_in_the_line_moves_to(self):
         with tempfile.TemporaryDirectory() as other:
             git_repo(other, branch="dev")
-            cases = [(self.d, f"cd {other} && git commit -m x", "deny"), (other, f"cd {self.d} && git commit -m x", None)]
+            cases = [(self.d, f"cd {other} && git commit -m x", "deny"), (other, f"cd {self.d} && git commit -m x", None),
+                     # A cd in a subshell, a failed cd, or a second cd must not move the check to another repo.
+                     (other, f"(cd {self.d} && git status); git commit -m x", "deny"),
+                     (other, f"cd {self.d} && git status; cd {other} && git commit -m x", "deny"),
+                     (other, f"cd {self.d}/nope; git commit -m x", "deny")]
             for cwd, command, want in cases:
                 payload = {"tool_name": "Bash", "cwd": cwd, "tool_input": {"command": command}}
                 code, out, _ = run_hook("git_guard.py", payload, env={"CLAUDE_PROJECT_DIR": cwd})
@@ -82,7 +86,18 @@ class GitGuard(unittest.TestCase):
                             "git checkout -b feat/y && git checkout dev && git commit -m x",
                             "git checkout main && git push origin HEAD", "git switch -c dev2 && git switch dev && git commit -m x"]:
                 self.assertEqual(guard(d, command), "deny", command)
-            for command in ["git checkout dev -- README.md && git commit -m x", "git switch -c feat/y && git commit -m x"]:
+            for command in ["git checkout dev -- README.md && git commit -m x", "git switch -c feat/y && git commit -m x",
+                            "git checkout README.md && git commit -m x"]:
+                self.assertIsNone(guard(d, command), command)
+            # A file checkout, a failed checkout or `checkout -` must not hide a commit on dev.
+            sh(d, "git", "checkout", "-q", "dev")
+            for command in ["git checkout README.md && git commit -am x", "git checkout HEAD README.md && git commit -am x",
+                            "git checkout . && git commit -m x", "git checkout feat/REC-1-x; git commit -m x",
+                            "git checkout feat/REC-1-x || git commit -m x", "git checkout feat/REC-1-x && echo; git commit -m x",
+                            "git checkout --track origin/dev && git commit -m x",
+                            "git checkout feat/REC-1-x && git checkout - && git commit -m x"]:
+                self.assertEqual(guard(d, command), "deny", command)
+            for command in ["git checkout feat/REC-1-x && git commit -m x", "git checkout -b feat/z && echo && git commit -m x"]:
                 self.assertIsNone(guard(d, command), command)
         with tempfile.TemporaryDirectory() as d:
             git_repo(d, branch="dev")

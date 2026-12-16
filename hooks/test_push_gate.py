@@ -62,6 +62,19 @@ class PushGate(unittest.TestCase):
         sh(self.d, "git", "commit", "-qm", "feat: more code")
         self.assertEqual(decision(gate(self.d, "git push origin feat")), "deny")
 
+    def test_cd_that_does_not_reach_the_push_is_ignored(self):
+        # A verdict in another repo must not pass a push from this one.
+        with tempfile.TemporaryDirectory() as feat:
+            git_repo(feat)
+            write(feat, "docs/changes/s/verdicts/T.md", f"SHA: {sh(feat, 'git', 'rev-parse', 'HEAD')}\nGATE: PASS\n")
+            for command in [f"(cd {feat} && git status); git push origin feat/REC-1-x", f"cd {feat}/nope; git push origin feat/REC-1-x"]:
+                payload = {"tool_name": "Bash", "cwd": self.d, "tool_input": {"command": command}}
+                _, out, _ = run_hook("push_gate.py", payload, env={"CLAUDE_PROJECT_DIR": self.d})
+                self.assertEqual(decision(out), "deny", command)
+            payload = {"tool_name": "Bash", "cwd": self.d, "tool_input": {"command": f"cd {feat} && git push origin feat/REC-1-x"}}
+            _, out, _ = run_hook("push_gate.py", payload, env={"CLAUDE_PROJECT_DIR": self.d})
+            self.assertIsNone(out)
+
     def test_composio_pr_create_gated(self):
         payload = {"tool_name": "mcp__Composio__COMPOSIO_MULTI_EXECUTE_TOOL",
                    "tool_input": {"tools": [{"tool_slug": "GITHUB_CREATE_A_PULL_REQUEST"}]}}

@@ -1,6 +1,6 @@
 # Plan: aolidev-ai, and a Google Antigravity variant
 
-Status: accepted by the operator, D1 to D4 as written. Tickets: T1 REC-2198, T2 REC-2196, T3 REC-2195, T4 REC-2197, T5 REC-2202, T6 REC-2200, T7 REC-2201, T8 REC-2199. Intent: [intent.md](intent.md). Antigravity facts: [briefs/antigravity.md](briefs/antigravity.md) (official docs, 2026-12-16).
+Status: accepted by the operator, D1 to D4 as written. Tickets: T1 REC-2198, T2 REC-2196, T3 REC-2195, T4 REC-2197, T5 REC-2202, T6 REC-2200, T7 REC-2201, T8 REC-2199, T9 REC-2209. Intent: [intent.md](intent.md). Antigravity facts: [briefs/antigravity.md](briefs/antigravity.md) (official docs, 2026-12-16).
 
 ## Decisions for the operator
 
@@ -48,6 +48,7 @@ Status: accepted by the operator, D1 to D4 as written. Tickets: T1 REC-2198, T2 
 | T6 Antigravity hooks | oa-agents, `gcp` | engineer | T5 | Root `hooks.json` (native) wires `git_guard`, `test_guard`, `push_gate`, `web_guard`, `outward_ask`, `ensure_tools`. `hooks/agy.py` adapts input and output. Every existing hook test also runs in the Antigravity input format and gets the same decision. Files edited only on `gcp`: the manifest, `rules/`, `hooks.json`, `hooks/agy.py`, agent and skill frontmatter, README |
 | T7 Install and docs for `gcp` | oa-agents, `gcp` | writer | T6, D3 | `agy-setup.sh` clones branch `gcp` and caveman and ponytail into the global or project plugin folder; README install section, the table above, and the gaps. `agy plugin validate --strict .` clean if `agy` can be installed here; otherwise listed as not proven |
 | T8 Release both | oa-agents | main session | T1 to T7 | `main` tagged `v5.0.0`; `gcp` holds `main` merged in, tagged `v5.0.0-gcp`. README states the release rule from D4 |
+| T9 Guards fit the cloud (REC-2209) | aolidev-ai, `fix/REC-2209-guards-composio-branch-switch` into `main` | main session | T1 | The Composio matcher fits every server name. `git_guard` follows `checkout` and `switch` in one command, and a failed switch keeps the old branch. `git_at` follows a top-level `cd` and denies a `cd` in a subshell, a missing dir or two dirs. Each bypass found in review is a deny test. `python3 -m pytest hooks/ skills/` passes. Version 5.0.1 |
 
 Waves: T1, then T2, then T3, T4 and T5 together, then T6, T7, T8.
 

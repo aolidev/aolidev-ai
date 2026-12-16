@@ -27,12 +27,16 @@ def git(root, *args):
     return done.stdout.strip() if done.returncode == 0 else ""
 
 
+def shell_cwd(data):
+    return data.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+
+
 def project_root(data, at=None):
     """Root of the repo a call acts on: `at` (a file path or a `git -C` dir), else the shell cwd, else the project dir.
 
     The shell cwd before the project dir: after `cd` into another repo or worktree, that repo is the one a command acts on.
     """
-    base = Path(data.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd(), at or "")
+    base = Path(shell_cwd(data), at or "")
     while not base.is_dir() and base != base.parent:  # a new file: its nearest existing folder
         base = base.parent
     return Path(git(base, "rev-parse", "--show-toplevel") or base)
@@ -103,13 +107,14 @@ PREFIXES = {"rtk", "then", "do", "else", "elif", "time", "!", "{", "exec", "comm
 SYSTEM_BIN = ("/usr/bin", "/bin", "/usr/local/bin", "/opt/homebrew/bin", "/usr/sbin", "/sbin")
 
 
-def commands(line):
-    """Shell segments as token lists: quoted text and heredoc bodies stay data, never commands.
+def segments(line):
+    """Shell segments as (sep, depth, env, words): quoted text and heredoc bodies stay data, never commands.
 
-    Each item is (env, words): leading VAR=value assignments, then the words. Prefixes such as `rtk`,
-    `time` and shell keywords are dropped. Text shlex cannot parse: no commands when it names no git or gh,
+    `sep` is the separator before the segment with parentheses removed ("&&", ";", "||", "|", "" at the start);
+    `depth` is its parenthesis (subshell) depth. `env` holds leading VAR=value assignments. Prefixes such as `rtk`,
+    `time` and shell keywords are dropped. Text shlex cannot parse: no segments when it names no git or gh,
     else ValueError (a fail-closed hook then denies).
-    shortcut: shlex parse, no subshell or `$(...)` expansion; good enough for agent commands.
+    shortcut: shlex parse, no `$(...)` expansion; good enough for agent commands.
     """
     text = HEREDOC.sub("<<HEREDOC", line).replace("\\\n", " ")
     lexer = shlex.shlex(text, posix=True, punctuation_chars=SEPARATORS)
@@ -121,56 +126,79 @@ def commands(line):
         if re.search(r"\b(git|gh)\b", text):
             raise
         return []
-    segments, words = [], []
+    raw, words, sep, depth, at_depth = [], [], "", 0, 0
     for token in tokens:
         if token and set(token) <= set(SEPARATORS):
-            segments.append(words)
-            words = []
+            if words:
+                raw.append((sep, at_depth, words))
+                words, sep = [], ""
+            sep += token.replace("(", "").replace(")", "").replace("\n", ";")
+            depth += token.count("(") - token.count(")")
         else:
+            if not words:
+                at_depth = depth
             words.append(token)
-    segments.append(words)
+    if words:
+        raw.append((sep, at_depth, words))
     out = []
-    for words in segments:
-        env = [w for w in words[:next((i for i, w in enumerate(words) if not re.match(r"^\w+=", w)), len(words))]]
+    for sep, at_depth, words in raw:
+        env = words[:next((i for i, w in enumerate(words) if not re.match(r"^\w+=", w)), len(words))]
         words = words[len(env):]
         while words and words[0] in PREFIXES:
             words = words[1:]
         if words:
-            out.append((env, words))
+            out.append((sep, at_depth, env, words))
     return out
 
 
-def git_at(line):
-    """The dir the first git call acts in: a `cd` before it in the line, joined with its `-C` dir, else None.
-    shortcut: one dir per command line; a line with git calls in two repos checks the first. `cd -` and `cd` alone are ignored.
+def commands(line):
+    """(env, words) per shell segment; see segments."""
+    return [(env, words) for _, _, env, words in segments(line)]
+
+
+def git_call(env, words):
+    """(subcommand, args, env) of a git call, after global options such as -C dir and -c k=v, else None."""
+    if os.path.basename(words[0]) != "git":
+        return None
+    rest = words[1:]
+    while rest and rest[0].startswith("-"):
+        if rest[0] == "-c" and rest[1:2] and rest[1].startswith("core.hooksPath="):
+            env = env + ["core.hooksPath"]
+        rest = rest[2:] if rest[0] in ("-C", "-c") else rest[1:]
+    return (rest[0], rest[1:], env) if rest else None
+
+
+def git_at(line, subs, base="."):
+    """The dir the git calls named in `subs` act in (also `gh` when "gh" is in subs), else None for the shell cwd.
+
+    Follows a top-level `cd <dir>` and a `-C dir`. Raises ValueError (a fail-closed hook denies) when it cannot tell:
+    the calls act in two dirs, a `cd` runs in a subshell, or a `cd` goes to a dir that does not exist.
+    shortcut: `cd -` and `cd` alone are ignored.
     """
-    at = None
-    for _, words in commands(line):
+    at, dirs = None, set()
+    for _, depth, env, words in segments(line):
         if words[0] == "cd" and words[1:2] and words[1] != "-":
+            if depth:
+                raise ValueError("a cd in a subshell")
             at = os.path.join(at or "", os.path.expanduser(words[1]))
-        if os.path.basename(words[0]) != "git":
+            if not os.path.isdir(os.path.join(base, at)):
+                raise ValueError(f"no dir {at}")
             continue
-        rest = words[1:]
-        while rest and rest[0].startswith("-"):
-            if rest[0] == "-C" and rest[1:]:
-                return os.path.join(at or "", rest[1])
-            rest = rest[2:] if rest[0] == "-c" else rest[1:]
-        if at:
-            return at
-    return at
+        call = git_call(env, words)
+        if call and call[0] in subs:
+            rest, here = words[1:], at
+            while rest and rest[0].startswith("-"):
+                if rest[0] == "-C" and rest[1:]:
+                    here = os.path.join(at or "", rest[1])
+                rest = rest[2:] if rest[0] in ("-C", "-c") else rest[1:]
+            dirs.add(here)
+        elif "gh" in subs and os.path.basename(words[0]) == "gh":
+            dirs.add(at)
+    if len(dirs) > 1:
+        raise ValueError("git calls in two dirs")
+    return dirs.pop() if dirs else None
 
 
 def git_calls(line):
     """(subcommand, args, env) for each git call, after global options such as -C dir and -c k=v."""
-    calls = []
-    for env, words in commands(line):
-        if os.path.basename(words[0]) != "git":
-            continue
-        rest = words[1:]
-        while rest and rest[0].startswith("-"):
-            if rest[0] == "-c" and rest[1:2] and rest[1].startswith("core.hooksPath="):
-                env = env + ["core.hooksPath"]
-            rest = rest[2:] if rest[0] in ("-C", "-c") else rest[1:]
-        if rest:
-            calls.append((rest[0], rest[1:], env))
-    return calls
+    return [c for env, words in commands(line) if (c := git_call(env, words))]
