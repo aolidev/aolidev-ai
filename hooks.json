@@ -1,0 +1,22 @@
+{
+  "aolidev-ai": {
+    "enabled": true,
+    "SessionStart": [
+      { "type": "command", "command": "python3 ./hooks/agy.py ensure_tools", "timeout": 60 }
+    ],
+    "PreToolUse": [
+      { "matcher": "run_command", "hooks": [
+        { "type": "command", "command": "python3 ./hooks/agy.py git_guard" },
+        { "type": "command", "command": "python3 ./hooks/agy.py test_guard" },
+        { "type": "command", "command": "python3 ./hooks/agy.py push_gate" }
+      ]},
+      { "matcher": "search_web", "hooks": [
+        { "type": "command", "command": "python3 ./hooks/agy.py web_guard" }
+      ]},
+      { "matcher": "call_mcp_tool|mcp_.*", "hooks": [
+        { "type": "command", "command": "python3 ./hooks/agy.py push_gate" },
+        { "type": "command", "command": "python3 ./hooks/agy.py outward_ask" }
+      ]}
+    ]
+  }
+}

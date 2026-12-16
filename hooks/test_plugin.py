@@ -10,8 +10,11 @@ ROOT = HOOKS.parent
 
 class Wiring(unittest.TestCase):
     def test_hooks_json_names_existing_scripts_and_every_script_is_used(self):
-        named = set(re.findall(r"hooks/(\w+\.py)", (HOOKS / "hooks.json").read_text()))
-        json.loads((HOOKS / "hooks.json").read_text())
+        # gcp: the root hooks.json (Antigravity) runs hooks/agy.py.
+        files = [HOOKS / "hooks.json", ROOT / "hooks.json"]
+        for f in files:
+            json.loads(f.read_text())
+        named = {s for f in files for s in re.findall(r"hooks/(\w+\.py)", f.read_text())}
         tests = {p.name for p in HOOKS.glob("test_*.py") if (HOOKS / p.name[5:]).exists()} | {"test_plugin.py"}
         scripts = {p.name for p in HOOKS.glob("*.py")} - tests - {"common.py", "testkit.py"}
         self.assertEqual(named, scripts)
