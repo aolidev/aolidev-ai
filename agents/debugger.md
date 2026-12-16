@@ -6,7 +6,7 @@ disallowedTools: Edit, Write, WebFetch, WebSearch
 model: fable
 effort: medium
 maxTurns: 60
-skills: [caveman:caveman, oa-agents:debug, oa-agents:firecrawl-docs]
+skills: [caveman:caveman, aolidev-ai:debug, aolidev-ai:firecrawl-docs]
 color: red
 memory: project
 ---

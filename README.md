@@ -1,4 +1,4 @@
-# oa-agents
+# aolidev-ai
 
 A Claude Code plugin with two workflows: `/develop` for code and `/author` for published content. Agents do the work. Skills hold the rules. Hooks make the rules hold.
 
@@ -18,18 +18,18 @@ Add these lines to the project `.claude/settings.json`. Claude Code installs the
 ```json
 {
   "extraKnownMarketplaces": {
-    "oa-agents": { "source": { "source": "github", "repo": "aolidev/oa-agents" } },
+    "aolidev-ai": { "source": { "source": "github", "repo": "aolidev/aolidev-ai" } },
     "caveman": { "source": { "source": "github", "repo": "JuliusBrussee/caveman" } },
     "ponytail": { "source": { "source": "github", "repo": "DietrichGebert/ponytail" } }
   },
-  "enabledPlugins": { "oa-agents@oa-agents": true },
+  "enabledPlugins": { "aolidev-ai@aolidev-ai": true },
   "env": { "CAVEMAN_DEFAULT_MODE": "ultracave", "PONYTAIL_DEFAULT_MODE": "ultra" }
 }
 ```
 
 At session start the plugin installs rtk if it is missing. Composio is a claude.ai connector: connect Linear, GitHub and Firecrawl there.
 
-Then ask Claude once to prepare the project (skill `oa-agents:new-project`). It writes the project `CLAUDE.md`, `REVIEW.md` and `.claude/project.json` (the source and test globs and the check command that the hooks use).
+Then ask Claude once to prepare the project (skill `aolidev-ai:new-project`). It writes the project `CLAUDE.md`, `REVIEW.md` and `.claude/project.json` (the source and test globs and the check command that the hooks use).
 
 ## The two workflows
 

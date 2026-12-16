@@ -1,6 +1,6 @@
 # Intent: aolidev-ai, and a Google Antigravity variant
 
-Status: draft, waiting for the operator.
+Status: accepted by the operator.
 
 ## Why
 

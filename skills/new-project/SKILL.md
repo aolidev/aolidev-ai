@@ -58,11 +58,11 @@ Keys: `source` globs of product code. `tests` globs of test files (the test guar
 ```json
 {
   "extraKnownMarketplaces": {
-    "oa-agents": { "source": { "source": "github", "repo": "aolidev/oa-agents" } },
+    "aolidev-ai": { "source": { "source": "github", "repo": "aolidev/aolidev-ai" } },
     "caveman": { "source": { "source": "github", "repo": "JuliusBrussee/caveman" } },
     "ponytail": { "source": { "source": "github", "repo": "DietrichGebert/ponytail" } }
   },
-  "enabledPlugins": { "oa-agents@oa-agents": true },
+  "enabledPlugins": { "aolidev-ai@aolidev-ai": true },
   "env": { "CAVEMAN_DEFAULT_MODE": "ultracave", "PONYTAIL_DEFAULT_MODE": "ultra" }
 }
 ```

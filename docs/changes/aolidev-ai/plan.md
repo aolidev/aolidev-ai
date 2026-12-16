@@ -1,6 +1,6 @@
 # Plan: aolidev-ai, and a Google Antigravity variant
 
-Status: draft, waiting for the operator. Intent: [intent.md](intent.md). Antigravity facts: [briefs/antigravity.md](briefs/antigravity.md) (official docs, 2026-12-16).
+Status: accepted by the operator, D1 to D4 as written. Tickets: T1 REC-2198, T2 REC-2196, T3 REC-2195, T4 REC-2197, T5 REC-2202, T6 REC-2200, T7 REC-2201, T8 REC-2199. Intent: [intent.md](intent.md). Antigravity facts: [briefs/antigravity.md](briefs/antigravity.md) (official docs, 2026-12-16).
 
 ## Decisions for the operator
 

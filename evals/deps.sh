@@ -21,6 +21,6 @@ for dep in caveman ponytail; do
   done
 done
 for case in */graders; do
-  rsync -a --delete --exclude /evals --exclude /docs --exclude .git --exclude __pycache__ --exclude .pytest_cache ../ "$(dirname "$case")/deps/oa-agents/"
+  rsync -a --delete --exclude /evals --exclude /docs --exclude .git --exclude __pycache__ --exclude .pytest_cache ../ "$(dirname "$case")/deps/aolidev-ai/"
 done
 echo "deps copied: $(ls -d */deps | wc -l) cases"
