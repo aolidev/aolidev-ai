@@ -59,11 +59,11 @@ class Wiring(unittest.TestCase):
         self.assertNotIn("network", manifest)
         self.assertNotIn("rtk", (HOOKS / "hooks.json").read_text())
 
-    def test_agents_keep_the_mode_skills(self):
-        # The plugins are apart, but each agent still loads its mode skill.
+    def test_agents_leave_the_mode_rules_to_the_plugin_hooks(self):
+        # caveman and ponytail inject their rules into every subagent; a preloaded mode skill loaded them twice.
         for agent in (ROOT / "agents").glob("*.md"):
             line = re.search(r"^skills: \[(.*)\]$", agent.read_text(), re.M).group(1)
-            self.assertTrue({"caveman:caveman", "ponytail:ponytail"} & set(line.split(", ")), agent.name)
+            self.assertFalse({"caveman:caveman", "ponytail:ponytail"} & set(line.split(", ")), agent.name)
 
     def test_two_commands(self):
         commands = sorted(p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")

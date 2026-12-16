@@ -6,7 +6,7 @@ disallowedTools: WebFetch, WebSearch, Agent
 model: sonnet
 effort: medium
 maxTurns: 50
-skills: [ponytail:ponytail, aolidev-ai:svg-figures, aolidev-ai:interactive-figures]
+skills: [aolidev-ai:svg-figures, aolidev-ai:interactive-figures]
 color: cyan
 ---
 
