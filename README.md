@@ -21,7 +21,7 @@ Run the same line on a local machine and as the cloud environment's setup script
 curl -fsSL https://raw.githubusercontent.com/aolidev/aolidev-ai/main/scripts/install.sh | bash
 ```
 
-In a cloud setup script, put `RTK_INSTALL_DIR=/usr/local/bin` before `bash` so that `rtk` is on the PATH, and end the line with `|| echo "install failed"`, because a failed setup script stops the session.
+The rtk installer writes to `~/.local/bin` unless `RTK_INSTALL_DIR` names another folder. That folder must be on the PATH, or `rtk init` fails. In a cloud setup script, put `RTK_INSTALL_DIR=/usr/local/bin` before `bash` so that `rtk` is on the PATH, and end the line with `|| echo "install failed"`, because a failed setup script stops the session.
 
 For a project, add these lines to its `.claude/settings.json` instead of the plugin installs:
 
