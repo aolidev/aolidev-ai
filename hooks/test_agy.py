@@ -121,25 +121,62 @@ class Agy(unittest.TestCase):
         self.assertEqual(agy("outward_ask", payload)[1]["decision"], "ask")
 
     def test_bad_input(self):
-        # As in Claude: a fail-closed hook denies, a fail-open hook allows and says why on stderr.
+        # A fail-closed hook denies; the others ask, as Antigravity input the adapter cannot read is not a hook bug.
         self.assertEqual(agy("git_guard", "not json")[1]["decision"], "deny")
-        code, out, err = agy("outward_ask", "not json")
-        self.assertEqual((code, out), (0, {}))
-        self.assertIn("outward_ask", err)
+        code, out, _ = agy("outward_ask", "not json")
+        self.assertEqual((code, out["decision"]), (0, "ask"))
 
     def test_unknown_hook_denies(self):
         self.assertEqual(agy("nope", shell("ls", self.d))[1]["decision"], "deny")
 
-    def test_session_context_becomes_inject_steps(self):
-        _, out, _ = agy("inject", {"cwd": self.d, "hookEventName": "SessionStart"}, "core")
-        self.assertIn("# Team core", out["injectSteps"][0]["systemMessage"]["systemMessage"])
-
-    def test_ensure_tools_with_rtk_on_path(self):
-        with tempfile.TemporaryDirectory() as bin_dir:
-            write(bin_dir, "rtk", "#!/bin/sh\n")
-            os.chmod(os.path.join(bin_dir, "rtk"), 0o755)
-            code, out, _ = agy("ensure_tools", {"cwd": self.d}, env={"PATH": f"{bin_dir}:{os.environ['PATH']}"})
+    def test_ensure_tools_puts_installed_rtk_on_path(self):
+        # rtk in ~/.local/bin but not on PATH: the hook writes the PATH line, as in Claude.
+        with tempfile.TemporaryDirectory() as home:
+            rtk = write(home, ".local/bin/rtk", "#!/bin/sh\n")
+            os.chmod(rtk, 0o755)
+            env_file = os.path.join(home, "env")
+            path = os.pathsep.join(p for p in os.environ["PATH"].split(os.pathsep) if not os.path.exists(os.path.join(p, "rtk")))
+            code, out, _ = agy("ensure_tools", {"cwd": self.d, "hookEventName": "SessionStart"},
+                               env={"HOME": home, "PATH": path, "CLAUDE_ENV_FILE": env_file})
             self.assertEqual((code, out), (0, {}))
+            self.assertIn(f'export PATH="{rtk.parent}:$PATH"', open(env_file).read())
+
+    def test_unknown_command_key_fails_closed(self):
+        # A renamed argument key must not read as an empty, harmless command.
+        payload = call("run_command", {"Command": "git push origin main"}, self.d)
+        for hook in ("git_guard", "push_gate"):
+            self.assertEqual(agy(hook, payload)[1]["decision"], "deny", hook)
+
+    def test_manage_task_send_input_is_checked(self):
+        task = call("manage_task", {"Action": "send_input", "TaskId": "t1", "Input": "git push origin main"}, self.d)
+        self.assertEqual(agy("git_guard", task)[1]["decision"], "deny")
+        self.assertEqual(agy("push_gate", task)[1]["decision"], "deny")
+        empty = call("manage_task", {"Action": "send_input", "TaskId": "t1"}, self.d)
+        self.assertEqual(agy("git_guard", empty)[1]["decision"], "deny")
+        # list, kill and status carry no shell text.
+        self.assertEqual(agy("git_guard", call("manage_task", {"Action": "list"}, self.d))[1], {})
+
+    def test_namespaced_composio_name_is_checked(self):
+        for tool in (f"mcp__Composio__{COMPOSIO}", f"composio_{COMPOSIO}"):
+            self.assertEqual(agy("push_gate", composio("GITHUB_CREATE_A_PULL_REQUEST", self.d, tool=tool))[1]["decision"], "deny")
+            self.assertEqual(agy("outward_ask", composio("LINEAR_CREATE_LINEAR_ISSUE", self.d, tool=tool))[1]["decision"], "ask")
+
+    def test_string_arguments_are_parsed(self):
+        for slug, hook, want in [("GITHUB_CREATE_A_PULL_REQUEST", "push_gate", "deny"), ("LINEAR_CREATE_LINEAR_ISSUE", "outward_ask", "ask")]:
+            payload = composio(slug, self.d)
+            payload["toolCall"]["args"]["Arguments"] = json.dumps(payload["toolCall"]["args"]["Arguments"])
+            self.assertEqual(agy(hook, payload)[1]["decision"], want)
+
+    def test_unreadable_composio_arguments_deny_or_ask(self):
+        for args in ({}, {"Arguments": "not json"}, {"Arguments": {"calls": []}}, {"Arguments": {"tools": "x"}}):
+            payload = call("call_mcp_tool", {"ServerName": "composio", "ToolName": COMPOSIO, **args}, self.d)
+            self.assertEqual(agy("push_gate", payload)[1]["decision"], "deny", args)
+            self.assertEqual(agy("outward_ask", payload)[1]["decision"], "ask", args)
+
+    def test_closed_by_default_without_the_hook_file(self):
+        import agy as adapter
+        missing = HOOKS / "no_such_hook.py"
+        self.assertEqual([adapter.is_closed(h, missing) for h in ("git_guard", "push_gate", "web_guard")], [True, True, False])
 
 
 class Wiring(unittest.TestCase):
@@ -153,8 +190,9 @@ class Wiring(unittest.TestCase):
             hook = re.fullmatch(r"python3 \./hooks/agy\.py (\w+)", command).group(1)
             self.assertTrue((HOOKS / f"{hook}.py").is_file(), hook)
         pre = {m["matcher"]: [h["command"].split()[-1] for h in m["hooks"]] for m in groups["aolidev-ai"]["PreToolUse"]}
-        self.assertEqual(pre, {"run_command": ["git_guard", "test_guard", "push_gate"], "search_web": ["web_guard"],
+        self.assertEqual(pre, {"run_command|manage_task": ["git_guard", "test_guard", "push_gate"], "search_web": ["web_guard"],
                                "call_mcp_tool|mcp_.*": ["push_gate", "outward_ask"]})
+        self.assertEqual([h["command"] for h in groups["aolidev-ai"]["SessionStart"]], ["python3 ./hooks/agy.py ensure_tools"])
 
 
 if __name__ == "__main__":

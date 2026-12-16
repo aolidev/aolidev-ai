@@ -247,3 +247,23 @@ Subagent frontmatter takes tiers, not ids. Suggested map (which model a tier res
 14. Install pinned to a git tag or branch: not documented.
 15. Own marketplace / per-workspace enable flag: not documented; use `.agents/plugins/` for workspace scope.
 16. Local plugins on cloud VM (Remote Agents): not loaded; only repo `AGENTS.md`, `.agents/skills`, uploads and Marketplace plugins.
+
+## 9. Tool arguments and hook output (re-read 2026-12-16)
+
+URL: https://antigravity.google/docs/hooks/ ("Supported tools", "PreToolUse", "Timeouts and failure behavior"). Firecrawl scrape of that page and of https://antigravity.google/docs/build-plugins/.
+
+```
+- **`run_command`**: Execute a shell command.
+  - **Arguments**: `CommandLine`, `WaitMsBeforeAsync`, `IsDaemon` (optional), `BypassSandbox` (optional), `NotificationTimeoutSeconds` (optional), `toolSummary`
+- **`manage_task`**: Interact with background tasks.
+  - **Arguments**: `Action` (`'list'`, `'kill'`, `'status'`, `'send_input'`), `TaskId` (optional), `Input` (optional)
+- **`call_mcp_tool`**: Call a default lazy-loaded MCP tool (MCP tools configured with `"eager": true` invoke `mcp_<server>_<tool>` directly instead).
+  - **Arguments**: `ServerName`, `ToolName`, `Arguments`
+```
+
+- `manage_task` starts no command. It lists, kills or reads a background task, or with `send_input` writes `Input` to a running one (for example a shell started by `run_command` with `IsDaemon`). So `Input` is the only shell text it carries.
+- Full tool list on that page: `read_file`, `write_file`, `edit_file`, `search_web`, `run_command`, `manage_task`, `schedule`, `call_mcp_tool`, `list_resources`, `read_resource`, `invoke_subagent`, `define_subagent`, `send_message`, `manage_subagents`, `ask_question`, `generate_image`. No browser tool is listed; the matcher examples include `"browser_.*"`.
+- PreToolUse example stdin: `{"toolCall": {"id": "toolu_01", "name": "run_command", "args": {"CommandLine": "npm test", "WaitMsBeforeAsync": 5000}}, "stepIdx": 19, "hookEventName": "PreToolUse", "cwd": "/workspace/project", ...}`.
+- PreToolUse `decision`: "Defaults to `"allow"` when omitted (for example, `{}` ...)". Values: `allow`, `auto_approve`, `deny`, `ask`, `force_ask`, `deny_unless_prior_grant`.
+- Failure: "execution failures are logged and ignored so the agent continues as if the hook produced no output. Execution failures include a missing or non-executable binary, a non-zero exit code, a timeout, invalid JSON output, or an unrecognized `decision` string in `PreToolUse`." Default `timeout` is `30` seconds.
+- SessionStart entries are a flat array of handlers: `"SessionStart": [{"type": "command", "command": "./scripts/init-env.sh"}]`.
