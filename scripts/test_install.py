@@ -39,7 +39,8 @@ class Install(unittest.TestCase):
                      "claude plugin install caveman@caveman",
                      "claude plugin install ponytail@ponytail",
                      "claude plugin install aolidev-ai@aolidev-ai",
-                     "claude plugin marketplace update",
+                     "claude plugin marketplace update caveman",
+                     "claude plugin marketplace update aolidev-ai",
                      "claude plugin update caveman@caveman",
                      "claude plugin update ponytail@ponytail",
                      "claude plugin update aolidev-ai@aolidev-ai"]:

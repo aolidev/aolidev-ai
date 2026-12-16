@@ -20,7 +20,9 @@ rtk init -g --agent claude --auto-patch </dev/null || failed+=("rtk init")
 for m in JuliusBrussee/caveman DietrichGebert/ponytail aolidev/aolidev-ai; do
   claude plugin marketplace add "$m" || failed+=("$m")
 done
-claude plugin marketplace update || failed+=("marketplace update")
+for m in caveman ponytail aolidev-ai; do
+  claude plugin marketplace update "$m" || failed+=("update $m")
+done
 for p in caveman@caveman ponytail@ponytail aolidev-ai@aolidev-ai; do
   { claude plugin install "$p" && claude plugin update "$p"; } || failed+=("$p")
 done
