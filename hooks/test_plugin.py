@@ -16,6 +16,16 @@ class Wiring(unittest.TestCase):
         scripts = {p.name for p in HOOKS.glob("*.py")} - tests - {"common.py", "testkit.py"}
         self.assertEqual(named, scripts)
 
+    def test_composio_matcher_fits_every_server_name(self):
+        # The Composio server name differs by surface: "Composio" locally, a UUID in some cloud sessions.
+        matchers = [h["matcher"] for h in json.loads((HOOKS / "hooks.json").read_text())["hooks"]["PreToolUse"]]
+        composio = [m for m in matchers if "COMPOSIO" in m]
+        self.assertEqual(len(composio), 1)
+        for name in ["mcp__Composio__COMPOSIO_MULTI_EXECUTE_TOOL", "mcp__98b3a31a-4d89-4c44-a167-35fd3c457291__COMPOSIO_MULTI_EXECUTE_TOOL"]:
+            self.assertTrue(re.search(composio[0], name), name)
+        for name in ["mcp__Composio__COMPOSIO_SEARCH_TOOLS", "Bash"]:
+            self.assertFalse(re.search(composio[0], name), name)
+
     def test_agent_skills_exist(self):
         skills = {p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")}
         for agent in (ROOT / "agents").glob("*.md"):

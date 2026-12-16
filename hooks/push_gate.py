@@ -5,7 +5,7 @@ A verdict is docs/changes/<slug>/verdicts/*.md with the lines `SHA: <HEAD sha>` 
 import os
 import re
 
-from common import commands, decide, git, git_at, git_calls, project_root, read, run, verdict_sha, verdicts
+from common import commands, decide, git, git_at, git_calls, project_root, read, run, shell_cwd, verdict_sha, verdicts
 
 PR_SLUGS = ("GITHUB_CREATE_A_PULL_REQUEST",)
 
@@ -48,7 +48,7 @@ def main(data):
         return
     tool_input = data.get("tool_input") or {}
     # A Composio call has no shell: it acts on the project, not on the shell cwd.
-    at = git_at(tool_input["command"]) if tool_input.get("command") else os.environ.get("CLAUDE_PROJECT_DIR")
+    at = git_at(tool_input["command"], ("push", "gh"), shell_cwd(data)) if tool_input.get("command") else os.environ.get("CLAUDE_PROJECT_DIR")
     root = project_root(data, at)
     head = git(root, "rev-parse", "HEAD")
     if not head:

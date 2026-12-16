@@ -24,6 +24,11 @@ class TestGuard(unittest.TestCase):
     def test_source_without_test_blocked(self):
         self.assertEqual(guard(self.d, "git commit -m 'feat: a'"), "deny")
 
+    def test_unclear_cd_checks_the_shell_cwd(self):
+        # When git_at cannot tell the dir, test_guard falls back to the shell cwd; it never skips.
+        for command in ["(cd src && ls); git commit -m 'feat: a'", f"cd {self.d}/nope; git commit -m 'feat: a'"]:
+            self.assertEqual(guard(self.d, command), "deny", command)
+
     def test_add_and_commit_in_one_command_blocked(self):
         # The hook runs before the command, so `git add` in the same line has not staged anything yet.
         sh(self.d, "git", "reset", "-q")
