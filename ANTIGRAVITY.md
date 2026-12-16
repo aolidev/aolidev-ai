@@ -1,0 +1,68 @@
+# aolidev-ai for Google Antigravity
+
+Branch `gcp` is the Antigravity build of the plugin. Branch `main` is the Claude Code build. The two builds have the same agents, skills, rules and hooks. Only the format and the models change.
+
+## Install
+
+`agy plugin install <url>` takes no branch, so it installs `main`. Use the setup script on branch `gcp`:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/aolidev/aolidev-ai/gcp/agy-setup.sh | sh
+```
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/aolidev/aolidev-ai/gcp/agy-setup.sh | sh -s -- --project .
+```
+
+- With no option, the script clones `gcp` into `~/.gemini/config/plugins/aolidev-ai`, for all projects.
+- With `--project <folder>`, it clones into `<folder>/.agents/plugins/aolidev-ai`, for that project only.
+- It also installs the dependencies, each by its own Antigravity install: ponytail with `agy plugin install`, caveman with `npx -y github:JuliusBrussee/caveman -- --only antigravity-cli`.
+- Run it again to update. The update is fast-forward only.
+
+Then connect Composio (Linear, GitHub, Firecrawl) as an MCP server in Antigravity.
+
+## What changes on `gcp`
+
+| Claude Code (`main`) | Antigravity (`gcp`) |
+| --- | --- |
+| `.claude-plugin/plugin.json` | `.antigravity-plugin/plugin.json` (`name`, `version`, `description`) |
+| `dependencies`: caveman, ponytail | none: `agy-setup.sh` installs them |
+| `inject.py` adds the team rules at session and subagent start | `rules/AGENTS.md`, always on. Subagents inherit it |
+| `ensure_tools.py` (rtk) | the same script, on SessionStart |
+| `hooks/hooks.json`, PreToolUse on `Bash` | root `hooks.json`, matcher `run_command\|manage_task` |
+| PreToolUse on `WebFetch\|WebSearch` | matcher `search_web` |
+| PreToolUse on the Composio execute tool | matcher `call_mcp_tool\|mcp_.*` |
+| hook output `permissionDecision` | `{"decision": "deny" or "ask", "reason": ...}` |
+| agent models (Claude) | tiers: `pro` for architect, debugger, reviewer; `flash` for design-import; `inherit` for the others |
+| agent `effort`, `maxTurns`, `color`, `memory`, `disallowedTools` | none: dropped. `tools` is an allowlist |
+| skill `when_to_use`, `allowed-tools` | `when_to_use` goes into `description`; `allowed-tools` is dropped |
+| skill `user-invocable: false` | `disable-slash-command: true` |
+| `/develop`, `/author` | the same: every skill is `/<name>` |
+| `claude plugin eval` | no eval runner. The hook cases run as unit tests in the Antigravity input format |
+
+`hooks/agy.py` converts the Antigravity hook input into the Claude Code input and runs the same hook script. No hook logic is copied. When it cannot read an input, a hook that fails closed (git_guard, push_gate) denies, and the other hooks ask.
+
+## Files on `gcp` that a script writes
+
+Never edit these by hand. Run `python3 scripts/agy_build.py`:
+
+- `agents/*.md`, from the Claude agents on `main`
+- `skills/*/SKILL.md` (the frontmatter, and the Claude tool words in the body)
+- `rules/AGENTS.md`, from `CLAUDE.md`
+
+## Release
+
+Every release of `main` goes to `gcp`:
+
+1. On `gcp`, run `sh scripts/agy_sync.sh`. It merges `main`, writes the generated files again, and runs the tests. It stops before the commit. If a file that is not generated has a conflict, it stops and names the file.
+2. Read `git diff --cached`, then commit.
+3. Tag `main` as `vX.Y.Z` and `gcp` as `vX.Y.Z-gcp`.
+
+## Gaps
+
+- Cloud VMs (Remote Agents) load no local plugin. They get only the repository `AGENTS.md` and `.agents/skills`. The agents and hooks do not run there until the plugin is in an Antigravity marketplace.
+- Page reads go through the built-in browser subagent. No hook sees it. `rules/AGENTS.md` tells the agent to use Firecrawl through `call_mcp_tool`.
+- rtk does not rewrite commands. Antigravity has no rtk hook, and no file to put rtk on the PATH.
+- The caveman rule is fixed text, so the mode is `full`, not `ultracave`. ponytail has no hooks on Antigravity, so its level does not persist.
+- Skill bodies still say "Skill `x`" in prose. On Antigravity a skill loads by its name or by `/x`.
+- `agy plugin validate --strict` did not run: `agy` was not available where this build was made. No part of this build has run in a real Antigravity app.

@@ -13,6 +13,8 @@ A Claude Code plugin with two workflows: `/develop` for code and `/author` for p
 
 ## Install
 
+Google Antigravity: see [ANTIGRAVITY.md](ANTIGRAVITY.md).
+
 Add these lines to the project `.claude/settings.json`. Claude Code installs the plugin and its dependencies (caveman, ponytail) on a local machine and in a cloud container the same way.
 
 ```json
