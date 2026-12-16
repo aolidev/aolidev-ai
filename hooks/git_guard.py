@@ -75,12 +75,14 @@ def switched(sub, args, root):
         if a in ("-d", "--detach"):
             return ""
     names = [a for a in args if a == "-" or not a.startswith("-")]
+    if sub == "checkout" and (len(names) > 1 or any(a in ("-p", "--patch") or a.startswith("--pathspec-from-file") for a in args)):
+        return None  # `checkout <branch> <path>` or a patch checks out files only; HEAD stays
     if not names or names[0] == "-":
         return names[0] if names else None
     name = names[0]
     if "-t" in args or "--track" in args:
         return name.split("/", 1)[-1]
-    if git(root, "rev-parse", "--verify", "--quiet", f"refs/heads/{name}"):
+    if git(root, "show-ref", "--verify", f"refs/heads/{name}"):  # an exact branch, not an expression such as main~0
         return name
     # A name only on a remote: git creates the local branch and moves to it.
     return name if git(root, "for-each-ref", "--format=%(refname)", f"refs/remotes/*/{name}") else None

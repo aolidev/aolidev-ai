@@ -132,16 +132,16 @@ def segments(line):
     for token in tokens:
         if token and set(token) <= set(SEPARATORS):
             if words:
-                raw.append((sep, at_depth, words))
+                raw.append((sep.replace("\n", "") or (";" if "\n" in sep else ""), at_depth, words))
                 words, sep = [], ""
-            sep += token.replace("(", "").replace(")", "").replace("\n", ";")
+            sep += token.replace("(", "").replace(")", "")  # a newline next to another separator adds nothing; alone it is `;`
             depth += token.count("(") - token.count(")")
         else:
             if not words:
                 at_depth = depth
             words.append(token)
     if words:
-        raw.append((sep, at_depth, words))
+        raw.append((sep.replace("\n", "") or (";" if "\n" in sep else ""), at_depth, words))
     out = []
     for sep, at_depth, words in raw:
         env = words[:next((i for i, w in enumerate(words) if not re.match(r"^\w+=", w)), len(words))]

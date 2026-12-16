@@ -47,7 +47,8 @@ class GitGuard(unittest.TestCase):
                      (self.d, f"cd {other} && cd - && git commit -m x", "deny"),
                      (self.d, f"cd {self.d} && builtin cd {other} && git commit -m x", "deny"),
                      (self.d, f"cd {self.d} && pushd {other} && git commit -m x", "deny"),
-                     (other, f"cd {self.d}; git commit -m x", None)]
+                     (other, f"cd {self.d}; git commit -m x", None),
+                     (other, f"cd {self.d} &&\ngit commit -m x", None), (other, f"cd {self.d};\n\ngit commit -m x", None)]
             for cwd, command, want in cases:
                 payload = {"tool_name": "Bash", "cwd": cwd, "tool_input": {"command": command}}
                 code, out, _ = run_hook("git_guard.py", payload, env={"CLAUDE_PROJECT_DIR": cwd})
@@ -110,10 +111,16 @@ class GitGuard(unittest.TestCase):
                             # `||` may skip the switch, `!` turns a failed switch into success.
                             "git checkout dev || git checkout feat/REC-1-x && git commit -m x",
                             "! git checkout -b feat/REC-1-y && git commit -m x",
-                            "if git commit -m x; then :; fi"]:
+                            "if git commit -m x; then :; fi",
+                            # `checkout <branch> <path>` checks out files only; HEAD stays on dev.
+                            "git checkout feat/REC-1-x README.md && git commit -m x",
+                            "git checkout feat/REC-1-x . && git commit -m x",
+                            "git checkout -p feat/REC-1-x && git commit -m x",
+                            "git checkout --pathspec-from-file=f feat/REC-1-x && git commit -m x",
+                            "git checkout -b feat/b;\n\ngit commit -m x", "git checkout dev~0 && git commit -m x"]:
                 self.assertEqual(guard(d, command), "deny", command)
             for command in ["git checkout feat/REC-1-x && git commit -m x", "git checkout -b feat/z && echo && git commit -m x",
-                            "git checkout -qb feat/w && git commit -m x"]:
+                            "git checkout -qb feat/w && git commit -m x", "git checkout -b feat/a &&\ngit commit -m x"]:
                 self.assertIsNone(guard(d, command), command)
         with tempfile.TemporaryDirectory() as d:
             git_repo(d, branch="dev")
