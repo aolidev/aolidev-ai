@@ -6,7 +6,7 @@ disallowedTools: Write, WebFetch, WebSearch, Agent
 model: sonnet
 effort: medium
 maxTurns: 60
-skills: [caveman:caveman, oa-agents:verify, oa-agents:debug]
+skills: [caveman:caveman, aolidev-ai:verify, aolidev-ai:debug]
 color: yellow
 ---
 

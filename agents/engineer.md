@@ -6,7 +6,7 @@ disallowedTools: WebFetch, WebSearch, Agent
 model: sonnet
 effort: medium
 maxTurns: 80
-skills: [caveman:caveman, ponytail:ponytail, oa-agents:code-rules, oa-agents:area-rules, oa-agents:firecrawl-docs]
+skills: [caveman:caveman, ponytail:ponytail, aolidev-ai:code-rules, aolidev-ai:area-rules, aolidev-ai:firecrawl-docs]
 color: blue
 ---
 

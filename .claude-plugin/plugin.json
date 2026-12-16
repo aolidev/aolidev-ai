@@ -1,9 +1,9 @@
 {
-  "name": "oa-agents",
-  "version": "4.1.0",
+  "name": "aolidev-ai",
+  "version": "5.0.0",
   "description": "Two workflows for Claude Code: /develop for code and /author for published content, with agents, rules and hooks that enforce them.",
   "author": { "name": "Oliver Assad" },
-  "repository": "https://github.com/aolidev/oa-agents",
+  "repository": "https://github.com/aolidev/aolidev-ai",
   "license": "UNLICENSED",
   "keywords": ["sdlc", "agents", "hooks", "review", "testing"],
   "engines": { "claude-code": ">=2.1.323" },
