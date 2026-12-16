@@ -75,11 +75,14 @@ def switched(sub, args, root, words):
     Followed: `checkout -b|-B <new> [start]`, `switch -c|-C <new> [start]`, `checkout|switch <local branch>`,
     and a file checkout (`checkout <path>`, `checkout <tree> -- <path>`). Any other form of checkout or switch,
     a rebase that names a branch, and an alias are UNKNOWN: the guard does not model git's argument parsing.
+    shortcut: a git call behind a wrapper (`timeout`, `env`, `bash -c`) is not seen at all, as on main; add wrappers when they show up.
     """
-    if any(w.startswith("alias.") for w in words) or root and git(root, "config", "--get", f"alias.{sub}"):
-        return UNKNOWN
+    opts = words[1:words.index(sub, 1)] if sub in words[1:] else words[1:]  # global options before the subcommand
+    if any("alias." in w.lower() or w.startswith("--config-env") for w in opts) or root and git(root, "config", "--get", f"alias.{sub}"):
+        return UNKNOWN  # config section names ignore case
     if sub == "rebase":
-        return UNKNOWN if len([a for a in args if not a.startswith("-")]) > 1 else None
+        positional = [a for a in args if not a.startswith("-")]
+        return UNKNOWN if len(positional) > 1 or "--root" in args and positional else None
     if sub not in ("checkout", "switch"):
         return None
     rest = [a for a in args if a not in ("-q", "--quiet")]
@@ -92,8 +95,8 @@ def switched(sub, args, root, words):
         name = plain[0]
         if git(root, "show-ref", "--verify", f"refs/heads/{name}"):  # an exact branch, not main~0 or @{-1}
             return name
-        if git(root, "for-each-ref", "--format=%(refname)", f"refs/remotes/*/{name}"):
-            return name  # only on a remote: git creates the local branch and moves to it
+        if name in git(root, "for-each-ref", "--format=%(refname:lstrip=3)", "refs/remotes").splitlines():
+            return name  # only on a remote: git creates the local branch and moves to it (exact match, no glob)
         if sub == "checkout" and os.path.exists(os.path.join(root, name)):
             return None  # a file checkout
     return UNKNOWN

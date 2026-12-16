@@ -100,7 +100,10 @@ class GitGuard(unittest.TestCase):
                             # Forms the guard does not follow: it cannot tell the branch, so it denies.
                             "git checkout dev -- && git commit -m x", "git switch @{-1} && git commit -m x",
                             "git checkout --track=direct origin/dev && git commit -m x", "git rebase main dev && git commit -m x",
-                            "git -c alias.co=checkout co dev && git commit -m x", "git checkout DEV && git commit -m x"]:
+                            "git -c alias.co=checkout co dev && git commit -m x", "git checkout DEV && git commit -m x",
+                            "git -c ALIAS.co=checkout co dev && git commit -m x",
+                            "CO=checkout git --config-env=alias.co=CO co dev && git commit -m x",
+                            "git rebase --root dev && git commit -m x"]:
                 self.assertEqual(guard(d, command), "deny", command)
             for command in ["git checkout dev -- README.md && git commit -m x", "git switch -c feat/y && git commit -m x",
                             "git checkout README.md && git commit -m x"]:
@@ -121,7 +124,8 @@ class GitGuard(unittest.TestCase):
                             "git checkout feat/REC-1-x . && git commit -m x",
                             "git checkout -p feat/REC-1-x && git commit -m x",
                             "git checkout --pathspec-from-file=f feat/REC-1-x && git commit -m x",
-                            "git checkout -b feat/b;\n\ngit commit -m x", "git checkout dev~0 && git commit -m x"]:
+                            "git checkout -b feat/b;\n\ngit commit -m x", "git checkout dev~0 && git commit -m x",
+                            "git checkout '*' && git commit -am x", "git checkout * && git commit -am x"]:
                 self.assertEqual(guard(d, command), "deny", command)
             for command in ["git checkout feat/REC-1-x && git commit -m x", "git checkout -b feat/z && echo && git commit -m x",
                             "git checkout -qb feat/w && git commit -m x", "git checkout -b feat/a &&\ngit commit -m x"]:
