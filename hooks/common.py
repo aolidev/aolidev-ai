@@ -108,6 +108,34 @@ KEYWORDS = PREFIXES - {"rtk", "time", "exec", "command", "nohup"}  # a segment a
 SYSTEM_BIN = ("/usr/bin", "/bin", "/usr/local/bin", "/opt/homebrew/bin", "/usr/sbin", "/sbin")
 
 
+def without_comments(text):
+    """Drop shell comments: an unquoted `#` at the start of a word, up to the newline (kept)."""
+    out, quote, prev, i = [], None, " ", 0
+    while i < len(text):
+        c = text[i]
+        if quote:
+            if c == "\\" and quote == '"':
+                out.append(text[i:i + 2])
+                i, prev = i + 2, "x"
+                continue
+            quote = None if c == quote else quote
+        elif c == "\\":
+            out.append(text[i:i + 2])
+            i, prev = i + 2, "x"
+            continue
+        elif c in "'\"":
+            quote = c
+        elif c == "#" and (prev.isspace() or prev in SEPARATORS):
+            end = text.find("\n", i)
+            if end < 0:
+                break
+            i = end
+            continue
+        out.append(c)
+        prev, i = c, i + 1
+    return "".join(out)
+
+
 def segments(line):
     """Shell segments as (sep, depth, env, words): quoted text and heredoc bodies stay data, never commands.
 
@@ -118,8 +146,9 @@ def segments(line):
     else ValueError (a fail-closed hook then denies).
     shortcut: shlex parse, no `$(...)` expansion; good enough for agent commands.
     """
-    text = HEREDOC.sub("<<HEREDOC", line).replace("\\\n", " ")
+    text = without_comments(HEREDOC.sub("<<HEREDOC", line).replace("\\\n", " "))
     lexer = shlex.shlex(text, posix=True, punctuation_chars=SEPARATORS)
+    lexer.commenters = ""  # shlex would let a comment swallow the newline and hide the next line's command
     lexer.whitespace = " \t\r"
     lexer.whitespace_split = True
     try:

@@ -125,7 +125,9 @@ class GitGuard(unittest.TestCase):
                             "git checkout -p feat/REC-1-x && git commit -m x",
                             "git checkout --pathspec-from-file=f feat/REC-1-x && git commit -m x",
                             "git checkout -b feat/b;\n\ngit commit -m x", "git checkout dev~0 && git commit -m x",
-                            "git checkout '*' && git commit -am x", "git checkout * && git commit -am x"]:
+                            "git checkout '*' && git commit -am x", "git checkout * && git commit -am x",
+                            # A comment ends at the newline; the next line is a command (shlex would swallow it).
+                            "git add -A # stage all\ngit commit --allow-empty -m x", "git status # it's fine\ngit commit -m x"]:
                 self.assertEqual(guard(d, command), "deny", command)
             for command in ["git checkout feat/REC-1-x && git commit -m x", "git checkout -b feat/z && echo && git commit -m x",
                             "git checkout -qb feat/w && git commit -m x", "git checkout -b feat/a &&\ngit commit -m x"]:
@@ -136,6 +138,18 @@ class GitGuard(unittest.TestCase):
             # A cloud session starts on a detached HEAD: cutting the ticket branch first must pass.
             self.assertIsNone(guard(d, "git checkout -b feat/REC-1-x && git commit -m x"))
             self.assertEqual(guard(d, "git commit -m x"), "deny")
+
+    def test_checkout_head_keeps_the_branch(self):
+        # A clone has refs/remotes/origin/HEAD: HEAD is no branch name.
+        with tempfile.TemporaryDirectory() as d:
+            git_repo(d, branch="main")
+            sh(d, "git", "branch", "dev")
+            sh(d, "git", "update-ref", "refs/remotes/origin/main", "HEAD")
+            sh(d, "git", "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main")
+            for command in ["git checkout HEAD && git commit --allow-empty -m x", "git checkout HEAD && git push origin",
+                            "git status # check\ngit push origin main"]:
+                self.assertEqual(guard(d, command), "deny", command)
+            self.assertIsNone(guard(d, 'git log -1 --grep "#1" && git status'))
 
     def test_bare_push_on_main_blocked(self):
         with tempfile.TemporaryDirectory() as d:

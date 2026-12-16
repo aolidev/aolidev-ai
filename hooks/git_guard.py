@@ -93,6 +93,8 @@ def switched(sub, args, root, words):
         return plain[0]
     if len(rest) == 1 and plain and root:
         name = plain[0]
+        if name == "HEAD":
+            return None  # stays where it is; origin/HEAD must not make it a branch name
         if git(root, "show-ref", "--verify", f"refs/heads/{name}"):  # an exact branch, not main~0 or @{-1}
             return name
         if name in git(root, "for-each-ref", "--format=%(refname:lstrip=3)", "refs/remotes").splitlines():
