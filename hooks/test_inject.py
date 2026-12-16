@@ -19,11 +19,11 @@ class Inject(unittest.TestCase):
             out = inject("core", plugin=p)
             self.assertEqual(out, {"hookEventName": "SessionStart", "additionalContext": "# Team core\n"})
 
-    def test_subagent_adds_mode_lines(self):
-        out = inject("subagent")
-        self.assertEqual(out["hookEventName"], "SubagentStart")
-        self.assertIn("CAVEMAN MODE ACTIVE — mode: ultracave", out["additionalContext"])
-        self.assertIn("PONYTAIL MODE ACTIVE — level: ultra", out["additionalContext"])
+    def test_subagent_gets_core_without_mode_lines(self):
+        # caveman and ponytail add their own mode lines in their SubagentStart hooks; a copy here doubled them.
+        with tempfile.TemporaryDirectory() as p:
+            write(p, "CLAUDE.md", "# Team core\n")
+            self.assertEqual(inject("subagent", plugin=p), {"hookEventName": "SubagentStart", "additionalContext": "# Team core\n"})
 
 
     def test_unknown_mode_fails_open(self):

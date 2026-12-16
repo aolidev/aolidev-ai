@@ -13,13 +13,15 @@ A Claude Code plugin with two workflows: `/develop` for code and `/author` for p
 
 ## Install
 
-rtk, caveman and ponytail are separate tools. Install each from its own kit; each brings its own hooks. The agents load the caveman and ponytail skills, and the subagent hook adds the mode lines.
+rtk, caveman and ponytail are separate tools. Each comes from its own kit, with its own hooks, and each plugin adds its own mode lines to every subagent. `scripts/install.sh` runs the install steps from each kit's docs and sets the mode levels (`ultracave`, `ultra`) in `~/.config/caveman/config.json` and `~/.config/ponytail/config.json`. It needs `node` and `claude` on the PATH. It is safe to run again.
+
+Run the same line on a local machine and as the cloud environment's setup script:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/install.sh | RTK_VERSION=v1.4.0 RTK_INSTALL_DIR=/usr/local/bin sh && rtk init -g --agent claude --auto-patch
-for m in JuliusBrussee/caveman DietrichGebert/ponytail aolidev/aolidev-ai; do claude plugin marketplace add "$m"; done
-for p in caveman@caveman ponytail@ponytail aolidev-ai@aolidev-ai; do claude plugin install "$p"; done
+curl -fsSL https://raw.githubusercontent.com/aolidev/aolidev-ai/main/scripts/install.sh | bash
 ```
+
+The rtk installer writes to `~/.local/bin` unless `RTK_INSTALL_DIR` names another folder. That folder must be on the PATH, or `rtk init` fails. In a cloud setup script, put `RTK_INSTALL_DIR=/usr/local/bin` before `bash` so that `rtk` is on the PATH, and end the line with `|| echo "install failed"`, because a failed setup script stops the session.
 
 For a project, add these lines to its `.claude/settings.json` instead of the plugin installs:
 
@@ -67,14 +69,14 @@ A part that needs repository code (a new block type, a runtime) leaves `/author`
 
 | Hook | Enforces |
 | --- | --- |
-| `inject.py` | Team core at session start (also after compact, resume, clear, fork) and in every subagent, with the mode lines |
+| `inject.py` | Team core at session start (also after compact, resume, clear, fork) and in every subagent |
 | `git_guard.py` | No absolute tool paths, `--no-verify`, force-push, or commit on `main` or `dev` |
 | `test_guard.py` | A source commit has a test, or `no-test: <reason>` |
 | `push_gate.py` | A push or pull request needs a PASS verdict for HEAD |
 | `outward_ask.py` | Outward writes through Composio ask the operator |
 | `web_guard.py` | No WebSearch or WebFetch: library docs come from Firecrawl |
 
-Test the hooks and the skill scripts: `python3 -m pytest hooks/ skills/`.
+Test the hooks and the skill scripts: `python3 -m pytest hooks/ skills/ scripts/`.
 
 Run the evals. They need `bwrap` and `socat` for the sandbox, and caveman and ponytail installed.
 
