@@ -1,7 +1,6 @@
 ---
 name: article-structure
-description: The shape of every guide or article - the questions up front, the draft pipeline, the RACI default, Why (one slide), What (2 to 6 concepts), How (one slide per step), a runbook built 1:1 from the steps - plus the preview round and the store cleanup. Use before planning, writing or reviewing a guide.
-when_to_use: "Before planning, writing or reviewing a guide or article."
+description: "The shape of every guide or article - the questions up front, the draft pipeline, the RACI default, Why (one slide), What (2 to 6 concepts), How (one slide per step), a runbook built 1:1 from the steps - plus the preview round and the store cleanup. Use before planning, writing or reviewing a guide. When to use: Before planning, writing or reviewing a guide or article."
 user-invocable: false
 disable-slash-command: true
 metadata:

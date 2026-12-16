@@ -1,7 +1,6 @@
 ---
 name: firecrawl-docs
 description: "How to take a library snippet from official docs with Firecrawl through Composio, and where to record it. When to use: Code that calls an outside library, API or tool."
-when_to_use: "Code that calls an outside library, API or tool."
 user-invocable: false
 disable-slash-command: true
 metadata:
@@ -11,11 +10,11 @@ metadata:
 ---
 # Firecrawl docs
 
-Take every library snippet from the current official docs. Never from memory. Never WebSearch or WebFetch.
+Take every library snippet from the current official docs. Never from memory. Never `search_web` or the browser.
 
 Steps:
 1. Read the version from the lockfile or manifest. No pin: use the latest stable release.
-2. Load the tools: ToolSearch `select:` the Composio tools (`mcp__Composio__COMPOSIO_SEARCH_TOOLS`, `mcp__Composio__COMPOSIO_MULTI_EXECUTE_TOOL`).
+2. Load the tools: `call_mcp_tool` runs the Composio tools (`COMPOSIO_SEARCH_TOOLS`, `COMPOSIO_MULTI_EXECUTE_TOOL`).
 3. Call `COMPOSIO_SEARCH_TOOLS` for Firecrawl. It returns the slugs and the schemas.
 4. Run `FIRECRAWL_SEARCH` through `COMPOSIO_MULTI_EXECUTE_TOOL`. The query is `site:<official domain> <topic>`. Use only the official docs domain or the project repository.
 5. Run `FIRECRAWL_SCRAPE` on the exact page, also through `COMPOSIO_MULTI_EXECUTE_TOOL`.

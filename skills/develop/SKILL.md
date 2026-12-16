@@ -1,9 +1,7 @@
 ---
 name: develop
 description: "The development workflow: size a code change, then run intent, plan, build, verify and ship with the agents, ending in a pull request into dev. Resumes from docs/changes/<slug>/. When to use: Any change to code, tests, infrastructure or repository docs. Start here, and whenever the next step of a change is not clear."
-when_to_use: "Any change to code, tests, infrastructure or repository docs. Start here, and whenever the next step of a change is not clear."
 argument-hint: "[ask | ticket | slug] [intent | plan | build | verify | ship]"
-allowed-tools: "Read, Grep, Glob, Write, Bash, Skill, Agent, mcp__Composio__COMPOSIO_SEARCH_TOOLS, mcp__Composio__COMPOSIO_MULTI_EXECUTE_TOOL"
 effort: medium
 user-invocable: true
 disable-model-invocation: false

@@ -1,7 +1,6 @@
 ---
 name: debug
 description: "Find a root cause by ranked hypotheses and cheap checks, and decide if a red test is flaky or real with the log line that proves it. When to use: A failure with no clear cause, a check red twice, or a red slow test. Loaded by debugger and tester."
-when_to_use: "A failure with no clear cause, a check red twice, or a red slow test. Loaded by debugger and tester."
 user-invocable: false
 disable-slash-command: true
 ---

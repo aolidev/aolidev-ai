@@ -1,7 +1,6 @@
 ---
 name: svg-figures
-description: Rules and a verifier for themed SVG figures used in slides, guides and docs - site tokens only, standard viewBoxes, spacing, text caps and floors, no forbidden elements, reduced-motion animation, and the house styles (annotation, quote, callout, perception and reality, literal). Use before drawing or reviewing any SVG figure.
-when_to_use: "Before drawing or reviewing any SVG figure."
+description: "Rules and a verifier for themed SVG figures used in slides, guides and docs - site tokens only, standard viewBoxes, spacing, text caps and floors, no forbidden elements, reduced-motion animation, and the house styles (annotation, quote, callout, perception and reality, literal). Use before drawing or reviewing any SVG figure. When to use: Before drawing or reviewing any SVG figure."
 user-invocable: false
 disable-slash-command: true
 metadata:

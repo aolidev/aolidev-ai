@@ -1,7 +1,6 @@
 ---
 name: code-rules
 description: "Rules for every code edit, test and commit: smallest complete change, a failing test first, the right test level, git and worktree rules, the engineer report. When to use: Writing or changing code or tests. Loaded by engineer."
-when_to_use: "Writing or changing code or tests. Loaded by engineer."
 user-invocable: false
 disable-slash-command: true
 ---

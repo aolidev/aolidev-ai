@@ -1,7 +1,6 @@
 ---
 name: verify
 description: "Review and test passes for a branch and the verdict format the push gate reads: bugs, plan fit, security on trust boundaries, app Proof lines and slow suites. When to use: A change branch is built and has no PASS verdict for its HEAD. Loaded by reviewer and tester."
-when_to_use: "A change branch is built and has no PASS verdict for its HEAD. Loaded by reviewer and tester."
 user-invocable: false
 disable-slash-command: true
 ---

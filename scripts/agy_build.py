@@ -2,14 +2,17 @@
 
 gcp is the Antigravity branch: Antigravity must never see a Claude-format agent file, so they are read from git.
 - agents/<name>.md from `git show <ref>:agents/<name>.md` (ref: main): same body, Antigravity frontmatter.
-- rules/AGENTS.md: CLAUDE.md and the mode lines, the text hooks/inject.py gives a subagent.
-- skills/*/SKILL.md: `disable-slash-command: true` beside `user-invocable: false`, `when_to_use` folded into `description`.
+- rules/AGENTS.md: CLAUDE.md and the mode lines, the text hooks/inject.py gives a subagent, and the browser rule.
+- skills/*/SKILL.md: `disable-slash-command: true` beside `user-invocable: false`, `when_to_use` folded into
+  `description`, `allowed-tools` dropped.
+- Text the model reads: the `aolidev-ai:` prefix and Claude-only tool words rewritten (REWRITES).
 
 Formats: docs/changes/aolidev-ai/briefs/antigravity.md, from https://antigravity.google/docs/build-plugins/,
 https://antigravity.google/docs/subagents/, https://antigravity.google/docs/skills/ and
 https://antigravity.google/docs/migration/claude-code (scraped 2026-12-16).
 Usage: python3 scripts/agy_build.py [--check] [--from REF]
 """
+import json
 import re
 import subprocess
 import sys
@@ -25,17 +28,25 @@ TOOLS = {"Read": "read_file", "Grep": "read_file", "Glob": "read_file", "Edit": 
          "Bash": "run_command", "Agent": "invoke_subagent", "mcp": "call_mcp_tool", "Skill": None, "ToolSearch": None}
 MODELS = {"fable": "pro", "opus": "pro", "sonnet": "inherit", "haiku": "flash"}  # plan D2
 FOLD = " When to use: "
+REWRITES = [  # Claude-only tool words in text the model reads
+    ("ToolSearch `select:` the Composio tools", "`call_mcp_tool` runs the Composio tools"),
+    ("`mcp__Composio__", "`"),
+    ("WebSearch or WebFetch", "`search_web` or the browser"),
+]
+# No hook sees the browser subagent (https://antigravity.google/docs/hooks/ lists no browser tool), so a rule guards it.
+BROWSER = ("Antigravity: read web pages and library docs with Firecrawl through `call_mcp_tool` (`COMPOSIO_SEARCH_TOOLS`, "
+           "then `COMPOSIO_MULTI_EXECUTE_TOOL`), never with the browser subagent. No hook checks the browser.")
 
 
 def split(text):
     """(frontmatter as {key: raw value} for top-level keys, frontmatter text, body)."""
-    _, head, body = text.split("---\n", 2)
+    _, head, rest = text.split("---\n", 2)
     keys = dict(re.findall(r"^([\w-]+): ?(.*)$", head, re.M))
-    return keys, head, body
+    return keys, head, rest
 
 
 def agent(text):
-    keys, _, body = split(text)
+    keys, _, rest = split(text)
     tools = []
     for name in (t.strip() for t in keys["tools"].split(",")):
         tool = TOOLS["mcp" if name.startswith("mcp__") else name]  # KeyError: map the new tool first
@@ -49,22 +60,30 @@ def agent(text):
              f"model: {MODELS[keys['model']]}", "tools:", *(f"  - {t}" for t in tools)]
     if skills:
         lines += ["skills:", *(f"  - {s}" for s in skills)]
-    return "---\n" + "\n".join(lines) + "\n---\n" + body
+    return "---\n" + "\n".join(lines) + "\n---\n" + body(rest)
+
+
+def body(text):
+    """Text a model reads, with Claude-only names rewritten. shortcut: a small fixed map; add a line when the test finds a new word."""
+    for old, new in REWRITES:
+        text = text.replace(old, new)
+    return re.sub(rf"\b{PLUGIN}:(?=[\w-])", "", text)
 
 
 def skill(text):
-    keys, head, body = split(text)
-    new = head
+    """Antigravity skill frontmatter: no when_to_use (folded into description) and no allowed-tools."""
+    keys, head, rest = split(text)
     if "user-invocable: false\n" in head and "disable-slash-command: true\n" not in head:
-        new = new.replace("user-invocable: false\n", "user-invocable: false\ndisable-slash-command: true\n")
-    desc = keys["description"]
-    plain = desc.split(FOLD)[0] + ('"' if FOLD in desc else "")
-    if "when_to_use" in keys and not re.search(r"\bUse\b", plain):
-        if not (plain.startswith('"') and plain.endswith('"')):
-            raise ValueError(f"description not double-quoted: {plain[:40]}")
-        plain = plain[:-1] + FOLD + keys["when_to_use"].strip('"') + '"'
-    new = new.replace(f"description: {desc}\n", f"description: {plain}\n")
-    return f"---\n{new}---\n{body}"
+        head = head.replace("user-invocable: false\n", "user-invocable: false\ndisable-slash-command: true\n")
+    if "when_to_use" in keys:
+        raw = keys["description"]
+        old = json.loads(raw) if raw.startswith('"') else raw
+        base, when = old.split(FOLD)[0], keys["when_to_use"].strip('"')
+        new = base if when in base else base + FOLD + when
+        if new != old:
+            head = head.replace(f"description: {raw}\n", f"description: {json.dumps(new, ensure_ascii=False)}\n")
+    head = re.sub(r"(?m)^(when_to_use|allowed-tools):.*\n", "", head)
+    return f"---\n{head}---\n{body(rest)}"
 
 
 def git(*args):
@@ -80,7 +99,7 @@ def default_ref():
 def outputs(ref=None):
     """{path: text} for every file this script owns."""
     ref = ref or default_ref()
-    out = {ROOT / "rules" / "AGENTS.md": f"{(ROOT / 'CLAUDE.md').read_text()}\n{MODES}\n"}
+    out = {ROOT / "rules" / "AGENTS.md": f"{body((ROOT / 'CLAUDE.md').read_text())}\n{MODES}\n\n{BROWSER}\n"}
     for src in git("ls-tree", "--name-only", f"{ref}:agents").split():
         if src.endswith(".md"):
             out[ROOT / "agents" / src] = agent(git("show", f"{ref}:agents/{src}"))

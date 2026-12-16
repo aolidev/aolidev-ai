@@ -3,10 +3,14 @@ import json
 import re
 import unittest
 
-from agy_build import ROOT, TOOLS, extra, outputs
+from agy_build import ROOT, TOOLS, body, extra, outputs, skill
 
 # https://antigravity.google/docs/subagents/: "an unmapped or misspelled tool name ... may cause the subagent process to hang".
-AGY_TOOLS = set(TOOLS.values()) - {None}
+# The tool list of https://antigravity.google/docs/hooks/ ("Supported tools"), read 2026-12-16.
+AGY_TOOLS = {"read_file", "write_file", "edit_file", "search_web", "run_command", "manage_task", "schedule",
+             "call_mcp_tool", "list_resources", "read_resource", "invoke_subagent", "define_subagent", "send_message",
+             "manage_subagents", "ask_question", "generate_image"}
+CLAUDE_WORDS = re.compile(r"aolidev-ai:|ToolSearch|mcp__|WebFetch|WebSearch")
 TIERS = {"inherit", "flash", "pro"}  # both docs pages list these; flash_lite only one
 
 
@@ -52,11 +56,40 @@ class Build(unittest.TestCase):
             self.assertLessEqual(len(re.search(r"^description: (.*)$", head, re.M).group(1)), 1024, skill)
             if "user-invocable: false\n" in head:
                 self.assertIn("disable-slash-command: true\n", head, skill)
+            self.assertNotRegex(head, r"(?m)^(when_to_use|allowed-tools):", skill)
 
     def test_rules_hold_the_core_and_both_modes(self):
         text = (ROOT / "rules" / "AGENTS.md").read_text()
-        self.assertTrue(text.startswith((ROOT / "CLAUDE.md").read_text()))
+        self.assertTrue(text.startswith(body((ROOT / "CLAUDE.md").read_text())))
+        self.assertIn("never with the browser subagent", text)  # no hook sees the browser
         self.assertIn("CAVEMAN MODE ACTIVE — mode: ultracave\nPONYTAIL MODE ACTIVE — level: ultra", text)
+
+    def test_tool_map_names_only_documented_tools(self):
+        self.assertLessEqual(set(TOOLS.values()) - {None}, AGY_TOOLS)
+
+    def test_generated_text_has_no_claude_only_words(self):
+        files = [ROOT / "rules" / "AGENTS.md", *(ROOT / "agents").glob("*.md"), *(ROOT / "skills").glob("*/SKILL.md")]
+        for f in files:
+            self.assertIsNone(CLAUDE_WORDS.search(f.read_text()), f)
+
+    def test_body_rewrites(self):
+        self.assertEqual(body("Skill `aolidev-ai:my-voice`. Never WebSearch or WebFetch."),
+                         "Skill `my-voice`. Never `search_web` or the browser.")
+        self.assertEqual(body("2. Load the tools: ToolSearch `select:` the Composio tools (`mcp__Composio__COMPOSIO_SEARCH_TOOLS`)."),
+                         "2. Load the tools: `call_mcp_tool` runs the Composio tools (`COMPOSIO_SEARCH_TOOLS`).")
+
+    def test_skill_frontmatter(self):
+        src = ('---\nname: x\ndescription: Does x. Use before y.\nwhen_to_use: "Before y: always."\n'
+               'allowed-tools: "Read, Bash"\nuser-invocable: false\n---\n# X\nSee `aolidev-ai:z`.\n')
+        out = skill(src)
+        self.assertEqual(out, '---\nname: x\ndescription: "Does x. Use before y. When to use: Before y: always."\n'
+                              'user-invocable: false\ndisable-slash-command: true\n---\n# X\nSee `z`.\n')
+        self.assertEqual(skill(out), out)
+        # main changes when_to_use after a merge: the old fold is replaced, not kept.
+        merged = out.replace("user-invocable", 'when_to_use: "After y."\nuser-invocable', 1)
+        self.assertIn('description: "Does x. Use before y. When to use: After y."\n', skill(merged))
+        # The text is there already: no fold.
+        self.assertIn("description: Does y.\n", skill('---\nname: x\ndescription: Does y.\nwhen_to_use: "Does y."\n---\n'))
 
     def test_manifest_has_only_documented_keys(self):
         manifest = json.loads((ROOT / ".antigravity-plugin" / "plugin.json").read_text())
