@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 
-from testkit import decision, git_repo, run_hook
+from testkit import decision, git_repo, run_hook, sh
 
 
 def guard(d, command):
@@ -28,6 +28,15 @@ class GitGuard(unittest.TestCase):
                 payload = {"tool_name": "Bash", "cwd": cwd, "tool_input": {"command": "git commit -m x"}}
                 code, out, _ = run_hook("git_guard.py", payload, env={"CLAUDE_PROJECT_DIR": project})
                 self.assertEqual((code, decision(out)), (0, want), cwd)
+
+    def test_checks_the_repo_a_cd_in_the_line_moves_to(self):
+        with tempfile.TemporaryDirectory() as other:
+            git_repo(other, branch="dev")
+            cases = [(self.d, f"cd {other} && git commit -m x", "deny"), (other, f"cd {self.d} && git commit -m x", None)]
+            for cwd, command, want in cases:
+                payload = {"tool_name": "Bash", "cwd": cwd, "tool_input": {"command": command}}
+                code, out, _ = run_hook("git_guard.py", payload, env={"CLAUDE_PROJECT_DIR": cwd})
+                self.assertEqual((code, decision(out)), (0, want), command)
 
     def test_checks_the_git_dash_c_repo(self):
         with tempfile.TemporaryDirectory() as other:
@@ -62,6 +71,25 @@ class GitGuard(unittest.TestCase):
             git_repo(d, branch="dev")
             self.assertEqual(guard(d, 'git commit -m "x; y"'), "deny")
             self.assertIsNone(guard(d, "git status"))
+
+    def test_branch_switch_in_the_same_line(self):
+        # The guard reads the branch before the command runs: follow checkout and switch inside the line.
+        with tempfile.TemporaryDirectory() as d:
+            git_repo(d, branch="feat/REC-1-x")
+            sh(d, "git", "branch", "dev")
+            sh(d, "git", "branch", "main")
+            for command in ["git checkout -q dev && git commit --allow-empty -m x", "git switch main; git commit -m x",
+                            "git checkout -b feat/y && git checkout dev && git commit -m x",
+                            "git checkout main && git push origin HEAD", "git switch -c dev2 && git switch dev && git commit -m x"]:
+                self.assertEqual(guard(d, command), "deny", command)
+            for command in ["git checkout dev -- README.md && git commit -m x", "git switch -c feat/y && git commit -m x"]:
+                self.assertIsNone(guard(d, command), command)
+        with tempfile.TemporaryDirectory() as d:
+            git_repo(d, branch="dev")
+            sh(d, "git", "checkout", "-q", "--detach")
+            # A cloud session starts on a detached HEAD: cutting the ticket branch first must pass.
+            self.assertIsNone(guard(d, "git checkout -b feat/REC-1-x && git commit -m x"))
+            self.assertEqual(guard(d, "git commit -m x"), "deny")
 
     def test_bare_push_on_main_blocked(self):
         with tempfile.TemporaryDirectory() as d:

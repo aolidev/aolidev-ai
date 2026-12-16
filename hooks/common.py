@@ -141,16 +141,23 @@ def commands(line):
 
 
 def git_at(line):
-    """The `-C` dir of the first git call that has one, else None.
-    shortcut: one dir per command line; a line with git calls in two repos checks the first.
+    """The dir the first git call acts in: a `cd` before it in the line, joined with its `-C` dir, else None.
+    shortcut: one dir per command line; a line with git calls in two repos checks the first. `cd -` and `cd` alone are ignored.
     """
+    at = None
     for _, words in commands(line):
-        rest = words[1:] if os.path.basename(words[0]) == "git" else []
+        if words[0] == "cd" and words[1:2] and words[1] != "-":
+            at = os.path.join(at or "", os.path.expanduser(words[1]))
+        if os.path.basename(words[0]) != "git":
+            continue
+        rest = words[1:]
         while rest and rest[0].startswith("-"):
             if rest[0] == "-C" and rest[1:]:
-                return rest[1]
+                return os.path.join(at or "", rest[1])
             rest = rest[2:] if rest[0] == "-c" else rest[1:]
-    return None
+        if at:
+            return at
+    return at
 
 
 def git_calls(line):

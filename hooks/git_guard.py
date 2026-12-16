@@ -5,7 +5,7 @@ Only real commands count: text in quotes, commit messages and heredocs is data (
 """
 import os
 
-from common import SYSTEM_BIN, branch, commands, decide, git_at, git_calls, project_root, run
+from common import SYSTEM_BIN, branch, commands, decide, git, git_at, git_calls, project_root, run
 
 # shortcut: checked-in subset of `rtk --help` tools; add a name when `rtk discover` shows an absolute-path miss.
 TOOLS = {"git", "gh", "ls", "tree", "cat", "find", "grep", "rg", "wc", "diff", "curl", "wget", "psql", "bun",
@@ -30,19 +30,36 @@ def reason(command, data):
         if sub == "push" and any(a in ("-f", "--force") or a.startswith("--force-") or a.startswith("+") for a in args):
             return "never force-push."
     needs_branch = [c for c in calls if c[0] == "commit" or c[0] == "push" and (not targets(c[1]) or "HEAD" in targets(c[1]))]
-    current = None
-    if needs_branch:
-        current = branch(project_root(data, git_at(command)))
-        if not current:
-            raise RuntimeError("no current branch")
+    root = project_root(data, git_at(command)) if needs_branch else None
+    current = branch(root) if root else None
     for sub, args, _ in calls:
-        if sub == "push":
-            names = [current if t == "HEAD" else t for t in targets(args)] or [current]
-            if "main" in names:
-                return "never push to main. Push the ticket branch and open a pull request."
+        current = switched(sub, args, root) or current  # the branch when this call runs, not when the line started
+        if sub not in ("commit", "push"):
+            continue
+        names = ([current if t == "HEAD" else t for t in targets(args)] or [current]) if sub == "push" else [current]
+        if None in names or "" in names:
+            raise RuntimeError("no current branch")
+        if sub == "push" and "main" in names:
+            return "never push to main. Push the ticket branch and open a pull request."
         if sub == "commit" and current in PROTECTED:
             return f"never commit on {current}. Create the ticket branch first."
     return None
+
+
+def switched(sub, args, root):
+    """The branch a `git checkout` or `git switch` in the line moves to, else None (a file checkout).
+
+    shortcut: `checkout <branch> <file>` without `--` reads as a switch; it only adds blocks.
+    """
+    if sub not in ("checkout", "switch") or "--" in args:
+        return None
+    for i, a in enumerate(args):
+        if a in ("-b", "-B", "-c", "-C", "--orphan"):
+            return args[i + 1] if i + 1 < len(args) else None
+    names = [a for a in args if a == "-" or not a.startswith("-")]
+    if names and names[0] == "-":
+        return git(root, "rev-parse", "--abbrev-ref", "@{-1}") if root else None
+    return names[0] if names else None
 
 
 def main(data):
