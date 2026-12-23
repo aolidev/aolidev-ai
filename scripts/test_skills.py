@@ -1,4 +1,5 @@
 """Each skill meets the upload rules of claude.ai, each file it links to exists, and both workflows keep the three tools on."""
+import json
 import re
 from pathlib import Path
 
@@ -35,4 +36,11 @@ def test_workflows_keep_the_tools_on(name):
     section = text.split("## Always on\n")[1].split("\n## ")[0]
     for tool in ("**caveman**, level `ultracave`", "**ponytail**, version 5 or newer, level `ultra`", "**rtk**"):
         assert tool in section
-    assert text.count("Always on") >= 2  # the heading, and the brief of each subagent
+    assert "**Gate.**" in section and "**Agents.**" in section
+    assert "then go on" not in section  # a missing tool stops the work
+
+
+def test_project_settings_turn_the_tools_on():
+    settings = json.loads((SKILLS.parent / "settings.json").read_text())
+    assert settings["env"] == {"CAVEMAN_DEFAULT_MODE": "ultracave", "PONYTAIL_DEFAULT_MODE": "ultra"}
+    assert settings["enabledPlugins"] == {"caveman@caveman": True, "ponytail@ponytail": True}

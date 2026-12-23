@@ -31,6 +31,11 @@ Proven in live runs in a test repository:
 - `/code-review` ran and found one real bug. It was fixed with a test that failed first.
 - The first run stopped a unit that needed only the standard library. The docs rule now covers outside libraries only.
 
-Not proven: rtk inside a subagent, the push and the pull request, `author`, and the upload to claude.ai.
+Enforcement of the three tools, proven in a run without the level variables of the environment:
+
+- The project settings alone set caveman to `ultracave` and ponytail to `ultra`.
+- A general-purpose, an Explore and a Plan agent had both modes active. rtk counted 6 commands: 2 in each agent.
+
+Not proven: the stop when a tool is missing, the push and the pull request, `author`, and the upload to claude.ai.
 
 Not done: the settings still ask before a push, and CI still runs an AI review.

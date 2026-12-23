@@ -1,5 +1,27 @@
 {
   "model": "fable",
+  "env": {
+    "CAVEMAN_DEFAULT_MODE": "ultracave",
+    "PONYTAIL_DEFAULT_MODE": "ultra"
+  },
+  "extraKnownMarketplaces": {
+    "caveman": {
+      "source": {
+        "source": "github",
+        "repo": "JuliusBrussee/caveman"
+      }
+    },
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "caveman@caveman": true,
+    "ponytail@ponytail": true
+  },
   "plansDirectory": "docs/plans",
   "permissions": {
     "ask": [

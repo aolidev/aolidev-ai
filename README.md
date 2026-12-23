@@ -15,7 +15,7 @@ Three skills for coding agents. No plugin, no custom agents, no custom hooks.
 
 Describe the change. Claude starts `develop` by itself: plan, build, test, review, ship. You approve the plan, and you merge. For content, Claude starts `author`: you accept the brief and the visuals, and you publish. If a skill does not start, type `/develop` or `/author`.
 
-caveman `ultracave`, ponytail 5 `ultra` and rtk are always on, also in subagents. Both workflow skills check this at the start.
+caveman `ultracave`, ponytail 5 `ultra` and rtk are always on, also in subagents. The hooks of the tools start them in every session and agent, `.claude/settings.json` sets the levels, and both workflow skills stop when one is off.
 
 ## Set up
 
