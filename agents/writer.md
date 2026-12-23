@@ -1,7 +1,7 @@
 ---
 name: writer
 description: "Researches a topic from official sources and writes or edits text a person reads: guide and blog text, repository docs, ADRs, runbooks, pull request bodies. Checks every text against my-voice. Use in /author and for docs in /develop."
-tools: Read, Grep, Glob, Write, Edit, Skill, ToolSearch, mcp__Composio__COMPOSIO_SEARCH_TOOLS, mcp__Composio__COMPOSIO_MULTI_EXECUTE_TOOL, mcp__Composio__COMPOSIO_GET_TOOL_SCHEMAS
+tools: Read, Grep, Glob, Write, Edit, Skill, ToolSearch, mcp__Firecrawl__firecrawl_search, mcp__Firecrawl__firecrawl_scrape
 disallowedTools: WebFetch, WebSearch
 model: sonnet
 effort: medium

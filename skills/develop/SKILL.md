@@ -3,7 +3,7 @@ name: develop
 description: "The development workflow: size a code change, then run intent, plan, build, verify and ship with the agents, ending in a pull request into dev. Resumes from docs/changes/<slug>/."
 when_to_use: "Any change to code, tests, infrastructure or repository docs. Start here, and whenever the next step of a change is not clear."
 argument-hint: "[ask | ticket | slug] [intent | plan | build | verify | ship]"
-allowed-tools: "Read, Grep, Glob, Write, Bash, Skill, Agent, mcp__Composio__COMPOSIO_SEARCH_TOOLS, mcp__Composio__COMPOSIO_MULTI_EXECUTE_TOOL"
+allowed-tools: "Read, Grep, Glob, Write, Bash, Skill, Agent, ToolSearch, mcp__Linear__*"
 effort: medium
 user-invocable: true
 disable-model-invocation: false
@@ -61,7 +61,7 @@ COMMANDS: <from the project CLAUDE.md>
 1. Merge the base branch last, so you test what ships.
 2. Dispatch `reviewer` (and `tester` when needed) in one message, on the change branch HEAD. The writer of the code never reviews it.
 3. FAIL: one fix round by the owning engineer, then verify again. Red twice: `debugger`, then the operator.
-4. PASS: ask the operator. One yes covers the push, one pull request into `dev`, and the tickets to In Review (Composio, one batch).
+4. PASS: ask the operator. One yes covers the push, one pull request into `dev`, and the tickets to In Review (the Linear tools of the session, in one message).
 5. Pull request body: problem and outcome from `intent.md`, link to `plan.md`, Proof results, what is not proven. Text follows Skill `my-voice`.
 6. The operator merges, unless they said to merge when green. Never push to `main`.
 7. After the merge: remove the lane worktrees, tickets to Done with the merge SHA.

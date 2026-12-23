@@ -62,20 +62,20 @@ class PushGate(unittest.TestCase):
         sh(self.d, "git", "commit", "-qm", "feat: more code")
         self.assertEqual(decision(gate(self.d, "git push origin feat")), "deny")
 
-    def test_composio_pr_create_gated(self):
-        payload = {"tool_name": "mcp__Composio__COMPOSIO_MULTI_EXECUTE_TOOL",
-                   "tool_input": {"tools": [{"tool_slug": "GITHUB_CREATE_A_PULL_REQUEST"}]}}
+    def test_tool_and_api_pr_create_gated(self):
+        self.assertEqual(decision(gate(self.d, "gh api repos/o/r/pulls -f head=feat -f base=dev")), "deny")
+        self.assertIsNone(gate(self.d, "gh api repos/o/r/pulls"))
+        payload = {"tool_name": "mcp__github__create_pull_request", "tool_input": {"head": "feat"}}
         _, out, _ = run_hook("push_gate.py", payload, env={"CLAUDE_PROJECT_DIR": self.d})
         self.assertEqual(decision(out), "deny")
 
     def test_checks_the_repo_the_push_acts_on(self):
-        # The shell cwd is another repo with no verdict: `git -C` and a Composio call still check the project.
+        # The shell cwd is another repo with no verdict: `git -C` and a GitHub tool call still check the project.
         write(self.d, "docs/changes/x/verdicts/v.md", f"# Verdict\nSHA: {self.head}\nGATE: PASS\n")
-        composio = {"tools": [{"tool_slug": "GITHUB_CREATE_A_PULL_REQUEST"}]}
         with tempfile.TemporaryDirectory() as other:
             git_repo(other)
-            for tool_input in ({"command": f"git -C {self.d} push origin feat"}, composio):
-                _, out, _ = run_hook("push_gate.py", {"tool_name": "x", "cwd": other, "tool_input": tool_input}, env={"CLAUDE_PROJECT_DIR": self.d})
+            for name, tool_input in (("Bash", {"command": f"git -C {self.d} push origin feat"}), ("mcp__github__create_pull_request", {})):
+                _, out, _ = run_hook("push_gate.py", {"tool_name": name, "cwd": other, "tool_input": tool_input}, env={"CLAUDE_PROJECT_DIR": self.d})
                 self.assertIsNone(out, tool_input)
 
     def test_fails_closed_without_head(self):

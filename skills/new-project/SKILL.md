@@ -67,6 +67,6 @@ Keys: `source` globs of product code. `tests` globs of test files (the test guar
 }
 ```
 
-6. Ask the operator for the Linear board (list teams and projects through Composio). Write it into `## Tracker`.
+6. Ask the operator for the Linear board (list teams and projects with the Linear tools of the session). Write it into `## Tracker`.
 7. Add `.worktrees/` to `.gitignore`. Lane worktrees live there.
 8. List the files written. Do not commit unless asked.

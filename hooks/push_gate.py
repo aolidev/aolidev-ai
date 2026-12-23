@@ -1,20 +1,18 @@
-"""PreToolUse Bash: `git push` and `gh pr create` need a passing verdict for HEAD. Fails closed.
+"""PreToolUse Bash and GitHub tools: `git push` and a pull request create need a passing verdict for HEAD. Fails closed.
 
 A verdict is docs/changes/<slug>/verdicts/*.md with the lines `SHA: <HEAD sha>` and `GATE: PASS`.
 """
 import os
 import re
 
-from common import commands, decide, git, git_at, git_calls, project_root, read, run, verdict_sha, verdicts
-
-PR_SLUGS = ("GITHUB_CREATE_A_PULL_REQUEST",)
+from common import decide, gh_calls, git, git_at, git_calls, project_root, read, run, verdict_sha, verdicts
 
 
-def gated(tool_input):
-    """A branch push, `gh pr create`, or a Composio pull request create. Quoted text is data."""
-    if any((t.get("tool_slug") or "").upper() in PR_SLUGS for t in tool_input.get("tools") or []):
+def gated(data):
+    """A branch push, a pull request create with `gh`, or one with a GitHub tool. Quoted text is data."""
+    if re.fullmatch(r"mcp__.*__create_pull_request\w*", data.get("tool_name") or ""):
         return True
-    command = tool_input.get("command") or ""
+    command = (data.get("tool_input") or {}).get("command") or ""
     # Deleting a branch or pushing only tags ships no new code. Any other refspec, or none without --tags, is a branch.
     # shortcut: the value of `-o x` reads as the remote, which only adds blocks; a `-d` after such a flag is read as delete.
     def ships_code(args):
@@ -23,8 +21,7 @@ def gated(tool_input):
         refspecs = [a for a in args if not a.startswith("-")][1:]
         return any(not r.split(":")[-1].lstrip("+").startswith("refs/tags/") for r in refspecs) if refspecs else "--tags" not in args
     branch_push = any(ships_code(args) for sub, args, _ in git_calls(command) if sub == "push")
-    pr = any(words[0].endswith("gh") and [w for i, w in enumerate(words[1:]) if not (w.startswith("-") or i and words[i] in ("-R", "--repo"))][:2] == ["pr", "create"]
-             for _, words in commands(command))
+    pr = any(what in ("pr create", "pr new") or re.fullmatch(r"api POST \S*/pulls/?", what) for what in gh_calls(command))
     return branch_push or pr
 
 
@@ -44,10 +41,10 @@ def passed(root, head):
 
 
 def main(data):
-    if not gated(data.get("tool_input") or {}):
+    if not gated(data):
         return
     tool_input = data.get("tool_input") or {}
-    # A Composio call has no shell: it acts on the project, not on the shell cwd.
+    # A tool call has no shell: it acts on the project, not on the shell cwd.
     at = git_at(tool_input["command"]) if tool_input.get("command") else os.environ.get("CLAUDE_PROJECT_DIR")
     root = project_root(data, at)
     head = git(root, "rev-parse", "HEAD")

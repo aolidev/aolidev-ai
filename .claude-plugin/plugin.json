@@ -1,6 +1,6 @@
 {
   "name": "aolidev-ai",
-  "version": "5.2.0",
+  "version": "5.3.0",
   "description": "Two workflows for Claude Code: /develop for code and /author for published content, with agents, rules and hooks that enforce them.",
   "author": { "name": "Oliver Assad" },
   "repository": "https://github.com/aolidev/aolidev-ai",

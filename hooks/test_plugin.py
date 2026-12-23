@@ -65,6 +65,12 @@ class Wiring(unittest.TestCase):
             line = re.search(r"^skills: \[(.*)\]$", agent.read_text(), re.M).group(1)
             self.assertFalse({"caveman:caveman", "ponytail:ponytail"} & set(line.split(", ")), agent.name)
 
+    def test_no_composio(self):
+        # The Composio connector is gone: a file that names it sends an agent to a missing tool.
+        files = [*ROOT.glob("skills/*/SKILL.md"), *ROOT.glob("agents/*.md"), HOOKS / "hooks.json", ROOT / "CLAUDE.md", ROOT / "README.md"]
+        for f in files:
+            self.assertNotIn("composio", f.read_text().lower(), str(f))
+
     def test_two_commands(self):
         commands = sorted(p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")
                           if re.search(r"^user-invocable: true$", p.read_text(), re.M))

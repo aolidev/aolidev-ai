@@ -37,7 +37,7 @@ For a project, add these lines to its `.claude/settings.json` instead of the plu
 }
 ```
 
-Composio is a claude.ai connector: connect Linear, GitHub and Firecrawl there.
+Agents use the skills and tools installed in the session. Connect Linear and Firecrawl as claude.ai connectors, or install the Firecrawl plugin for its skills. GitHub goes through the `gh` CLI.
 
 Then ask Claude once to prepare the project (skill `aolidev-ai:new-project`). It writes the project `CLAUDE.md`, `REVIEW.md` and `.claude/project.json` (the source and test globs and the check command that the hooks use).
 
@@ -73,7 +73,7 @@ A part that needs repository code (a new block type, a runtime) leaves `/author`
 | `git_guard.py` | No absolute tool paths, `--no-verify`, force-push, or commit on `main` or `dev` |
 | `test_guard.py` | A source commit has a test, or `no-test: <reason>` |
 | `push_gate.py` | A push or pull request needs a PASS verdict for HEAD |
-| `outward_ask.py` | Outward writes through Composio ask the operator |
+| `outward_ask.py` | Outward writes through `gh` or a connector (Linear, GitHub, Slack, Gmail, Notion, Google, Vercel) ask the operator |
 | `web_guard.py` | No WebSearch or WebFetch: library docs come from Firecrawl |
 
 Test the hooks and the skill scripts: `python3 -m pytest hooks/ skills/ scripts/`.

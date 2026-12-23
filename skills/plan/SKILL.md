@@ -3,7 +3,7 @@ name: plan
 description: "Write one plan.md from an accepted intent: design, contracts, tickets, waves, risks and proof; ADRs and library briefs when needed; then the Linear milestone and tickets after the operator accepts."
 when_to_use: "intent.md is accepted and plan.md is missing or not accepted."
 argument-hint: "[slug]"
-allowed-tools: "Read, Agent, Write, Bash(git *), Skill, mcp__Composio__COMPOSIO_SEARCH_TOOLS, mcp__Composio__COMPOSIO_MULTI_EXECUTE_TOOL"
+allowed-tools: "Read, Agent, Write, Bash(git *), Skill, ToolSearch, mcp__Linear__*"
 user-invocable: false
 ---
 # Plan
@@ -54,7 +54,7 @@ Only for a decision that is hard to reverse (a dependency, a data model, a proto
 
 ## Linear, after acceptance
 
-All calls through Composio, in one batch. Team and project come from `## Tracker` in the project `CLAUDE.md`; the project is named like the repository. A milestone holds the tickets of a milestone. Ticket body: one line of intent, `Plan: docs/changes/<slug>/plan.md, section <id>`, owner, kind, the Definition of Done. Replace T1..Tn with the real ids in `plan.md`. Status: Backlog at create, In Review at the pull request, Done after merge with the SHA.
+Use the Linear tools of the session (ToolSearch `linear`). Send the calls in one message. Team and project come from `## Tracker` in the project `CLAUDE.md`; the project is named like the repository. A milestone holds the tickets of a milestone. Ticket body: one line of intent, `Plan: docs/changes/<slug>/plan.md, section <id>`, owner, kind, the Definition of Done. Replace T1..Tn with the real ids in `plan.md`. Status: Backlog at create, In Review at the pull request, Done after merge with the SHA.
 
 ## Checklist
 - [ ] Every ticket has files, a failing test, a Definition of Done, owner, kind, docs, wave.

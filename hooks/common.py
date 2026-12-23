@@ -167,3 +167,32 @@ def git_calls(line):
         if rest:
             calls.append((rest[0], rest[1:], env))
     return calls
+
+
+def gh_calls(line):
+    """`<group> <verb>` for each gh call, such as `pr create`; `api <METHOD> <path>` for `gh api`."""
+    calls = []
+    for _, words in commands(line):
+        if os.path.basename(words[0]) != "gh":
+            continue
+        args, method, fields, rest = [], "", [], words[1:]
+        while rest:
+            word, rest = rest[0], rest[1:]
+            flag, eq, value = word.partition("=") if word.startswith("--") else (word[:2], word[2:], word[2:].lstrip("="))
+            if flag in ("-X", "--method", "-f", "-F", "--field", "--raw-field", "--input", "-R", "--repo", "-H", "--header", "-q", "--jq", "-t", "--template"):
+                if not eq:
+                    value, rest = (rest[0], rest[1:]) if rest else ("", [])
+                if flag in ("-X", "--method"):
+                    method = value.upper()
+                elif flag in ("-f", "-F", "--field", "--raw-field", "--input"):
+                    fields.append(value)
+            elif not word.startswith("-"):
+                args.append(word)
+        if args[:1] == ["api"]:
+            path = args[1] if args[1:] else ""
+            if path == "graphql" and not any("mutation" in f or f.startswith("query=@") for f in fields):
+                method = method if not fields else "GET"
+            calls.append(f"api {method or ('POST' if fields else 'GET')} {path}")
+        else:
+            calls.append(" ".join(args[:2]))
+    return calls

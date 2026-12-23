@@ -3,7 +3,7 @@ name: author
 description: "The authoring workflow: brief, research and text, figures, interactive components, model, checks, then a draft saved through the project's MCP tools. Covers guides, blog posts and maps. Ends in a draft the operator publishes."
 when_to_use: "Writing or changing published content: a guide, a blog post, a map, a figure or an interactive part of a guide. Not for code in the repository: that is /develop."
 argument-hint: "[kind] [topic | draft id] [brief | text | visuals | model | check | save]"
-allowed-tools: "Read, Grep, Glob, Write, Edit, Bash, Skill, Agent, ToolSearch, mcp__Composio__COMPOSIO_SEARCH_TOOLS, mcp__Composio__COMPOSIO_MULTI_EXECUTE_TOOL"
+allowed-tools: "Read, Grep, Glob, Write, Edit, Bash, Skill, Agent, ToolSearch, mcp__Firecrawl__firecrawl_search, mcp__Firecrawl__firecrawl_scrape"
 effort: medium
 user-invocable: true
 disable-model-invocation: false

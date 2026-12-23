@@ -12,12 +12,13 @@
       { "matcher": "Bash", "hooks": [
         { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/git_guard.py\"" },
         { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/test_guard.py\"" },
-        { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/push_gate.py\"" }
+        { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/push_gate.py\"" },
+        { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/outward_ask.py\"" }
       ]},
       { "matcher": "WebFetch|WebSearch", "hooks": [
         { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/web_guard.py\"" }
       ]},
-      { "matcher": "mcp__Composio__COMPOSIO_MULTI_EXECUTE_TOOL", "hooks": [
+      { "matcher": "mcp__.*([Ll]inear|[Gg]it[Hh]ub|[Ss]lack|[Gg]mail|[Nn]otion|[Gg]oogle|[Vv]ercel).*__.*", "hooks": [
         { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/push_gate.py\"" },
         { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/outward_ask.py\"" }
       ]}

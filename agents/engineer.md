@@ -1,7 +1,7 @@
 ---
 name: engineer
 description: "Builds one ticket in any area (UI, API, data, MCP, infrastructure, scripts) with its tests, takes library code from the brief or official docs, runs the project check, commits once. Use in the build stage of /develop."
-tools: Read, Grep, Glob, Edit, Write, Bash, Skill, ToolSearch, mcp__Composio__COMPOSIO_SEARCH_TOOLS, mcp__Composio__COMPOSIO_MULTI_EXECUTE_TOOL, mcp__Composio__COMPOSIO_GET_TOOL_SCHEMAS
+tools: Read, Grep, Glob, Edit, Write, Bash, Skill, ToolSearch, mcp__Firecrawl__firecrawl_search, mcp__Firecrawl__firecrawl_scrape
 disallowedTools: WebFetch, WebSearch, Agent
 model: sonnet
 effort: medium
