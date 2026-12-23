@@ -89,7 +89,7 @@ These rules set the shape of a guide and the way to make its drafts. The project
 - AS-37. Asked for ideas: 3 options on one sheet (one PNG), unfiltered, the most literal one included, the recommendation last.
 - AS-38. Fix every issue the verifier, the harness or the render finds before you show it. Never ask about a problem you can fix.
 - AS-39. Show every figure and interactive page to the operator before upload: a rendered image, or the page in a viewer.
-- AS-40. One round of feedback a figure. Propose each correction as a rule for the project writing guide. A change to a plugin skill is a `/develop` change with its own ticket.
+- AS-40. One round of feedback a figure. Propose each correction as a rule for the project writing guide. A change to a plugin skill is a `/develop` change.
 - AS-41. Upload only after the operator's yes. "Go" means: fix the reported points, then upload.
 - AS-42. Before publishing, list the media the drafts name, then the store files with the guide's own prefix (a wider prefix also lists other guides).
 - AS-43. Show each store file that no draft names. Remove it only on the operator's yes, while nobody edits.

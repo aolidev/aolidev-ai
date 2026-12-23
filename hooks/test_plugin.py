@@ -1,6 +1,9 @@
 """The plugin's wiring: every hook script, skill and agent a file names exists, and nothing is left over."""
 import json
+import os
 import re
+import subprocess
+import textwrap
 import unittest
 
 from testkit import HOOKS
@@ -70,6 +73,29 @@ class Wiring(unittest.TestCase):
         files = [*ROOT.glob("skills/*/SKILL.md"), *ROOT.glob("agents/*.md"), HOOKS / "hooks.json", ROOT / "CLAUDE.md", ROOT / "README.md"]
         for f in files:
             self.assertNotIn("composio", f.read_text().lower(), str(f))
+
+    def test_no_removed_agent_or_skill(self):
+        # architect and the intent and plan skills gave way to plan mode; reviewer became qa.
+        for f in [*ROOT.glob("skills/*/SKILL.md"), *ROOT.glob("agents/*.md"), ROOT / "CLAUDE.md", ROOT / "README.md"]:
+            self.assertIsNone(re.search(r"`(architect|reviewer)`|intent\.md|[Vv]erify stage", f.read_text()), str(f))
+
+    def test_ci_actions_are_pinned(self):
+        for f in (ROOT / ".github" / "workflows").glob("*.yml"):
+            for ref in re.findall(r"uses: (\S+)", f.read_text().split("jobs:", 1)[1]):
+                self.assertTrue(ref.startswith("./") or re.search(r"@[0-9a-f]{40}$", ref), f"{f.name}: {ref}")
+
+    def test_ai_review_gate(self):
+        # The gate step itself: no result, a FAIL, or an Important finding stops the merge.
+        text = (ROOT / ".github" / "workflows" / "ai-review.yml").read_text()
+        script = textwrap.dedent(text.split("        run: |\n", 1)[1])
+        finding = {"location": "a:1", "problem": "p", "fix": "f"}
+        nit, important = {**finding, "severity": "Nit"}, {**finding, "severity": "Important"}
+        for result, code in [("", 1), (json.dumps({"gate": "PASS", "summary": "s", "findings": [nit]}), 0),
+                             (json.dumps({"gate": "FAIL", "summary": "s", "findings": []}), 1),
+                             (json.dumps({"gate": "PASS", "summary": "s", "findings": [important]}), 1)]:
+            env = {"PATH": os.environ["PATH"], "RESULT": result, "GITHUB_STEP_SUMMARY": "/dev/null"}
+            done = subprocess.run(["bash", "-e", "-c", script], env=env, capture_output=True, text=True)
+            self.assertEqual(done.returncode, code, result + done.stderr)
 
     def test_two_commands(self):
         commands = sorted(p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")

@@ -30,7 +30,7 @@ def main(data):
     source = [f for f in staged if matches(f, config["source"])]
     if source and not any(matches(f, config["tests"]) for f in staged):
         decide(f"test_guard: source staged with no test ({', '.join(source[:3])}). Stage the test that covers it, "
-               "or put `no-test: <reason>` in the commit message; the reviewer sees the reason.")
+               "or put `no-test: <reason>` in the commit message; qa sees the reason.")
 
 
 if __name__ == "__main__":

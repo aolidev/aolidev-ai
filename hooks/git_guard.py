@@ -39,9 +39,9 @@ def reason(command, data):
         if sub == "push":
             names = [current if t == "HEAD" else t for t in targets(args)] or [current]
             if "main" in names:
-                return "never push to main. Push the ticket branch and open a pull request."
+                return "never push to main. Push the change branch and open a pull request."
         if sub == "commit" and current in PROTECTED:
-            return f"never commit on {current}. Create the ticket branch first."
+            return f"never commit on {current}. Create the change branch first."
     return None
 
 

@@ -1,20 +1,20 @@
 ---
 name: verify
-description: "Review and test passes for a branch and the verdict format the push gate reads: bugs, plan fit, security on trust boundaries, app Proof lines and slow suites."
-when_to_use: "A change branch is built and has no PASS verdict for its HEAD. Loaded by reviewer and tester."
+description: "Acceptance and review passes for a branch and the verdict format the push gate reads: bugs, plan fit, security on trust boundaries, Proof lines in the running app."
+when_to_use: "A change branch is built and has no PASS verdict for its HEAD. Loaded by qa."
 user-invocable: false
 ---
 # Verify
 
 ## Verdict file
 
-`docs/changes/<slug>/verdicts/<ticket>.md`. The top two lines are for the push gate:
+`docs/changes/<slug>/verdicts/<slug>.md`. The top two lines are for the push gate:
 
 ```
 SHA: <full HEAD sha>
 GATE: PASS | FAIL
 
-CHECK: reviewer | tester | project-check
+CHECK: qa
 SHA: <full HEAD sha>
 GATE: PASS | FAIL
 FINDINGS:
@@ -35,7 +35,7 @@ Read the diff, then every caller and callee of each changed function. Look for: 
 
 ## Plan pass (always)
 
-- The diff does what the ticket says and nothing else. Every Definition of Done line and every Proof line has evidence.
+- The diff does what the plan says and nothing else. Every Done line and every Proof line has evidence.
 - Each changed behaviour has a test that fails without the change. A fix has the reproducing test, and does not edit an existing test to get green. No test is skipped or weakened.
 - Each new library call has a source: a brief or a URL in a comment.
 - Every line is needed: no wrapper, option or dependency nobody asked for.
@@ -45,9 +45,8 @@ Read the diff, then every caller and callee of each changed function. Look for: 
 
 When the diff touches auth, input, secrets, personal data or infrastructure. Trace data from the outside in: auth and ownership on each route and tool; schema validation at the boundary; no injection into SQL, shell, path, header or prompt; no secret or personal data in code, logs, errors or bundles; no stack trace or other user's data in a response; no public bucket, open port, wide role or unpinned action; a new package is needed and pinned. Give the attack in one line: who, what input, what result.
 
-## App and suites (tester)
+## App pass (always)
 
-1. Start the app with the project command. Run the health check. Not healthy: FAIL with the log line.
+1. No app: run the Proof lines and go on. Else start the app with the project command and run the health check. Not healthy: FAIL with the log line.
 2. Run each `## Proof` line of the plan, then the two nearest flows. UI: a screenshot at the width of the print, compared with it; the empty, error and loading states.
-3. Run the slow suites of the touched areas, one at a time. Note each count.
-4. Stop only what you started. Use the emulator or a throwaway database.
+3. Stop only what you started. Use the emulator or a throwaway database.

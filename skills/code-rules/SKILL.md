@@ -1,7 +1,7 @@
 ---
 name: code-rules
 description: "Rules for every code edit, test and commit: smallest complete change, a failing test first, the right test level, git and worktree rules, the engineer report."
-when_to_use: "Writing or changing code or tests. Loaded by engineer."
+when_to_use: "Writing or changing code or tests. Loaded by engineer and tester."
 user-invocable: false
 ---
 # Code rules
@@ -28,7 +28,7 @@ Take the first option that fully works: no code; code the repository already has
 
 - Work in the worktree and branch you were given. Never commit on `main` or `dev`. Never push.
 - Call tools by bare name (`git`, not `/usr/bin/git`). Never `--no-verify`, never `LEFTHOOK=0`, never force-push.
-- Add files by name. One commit per ticket: `type(scope): subject (<ticket>)`, with the project's commit rules.
+- Add files by name. One commit per task: `type(scope): subject`, plus `(<ticket>)` when a ticket exists, with the project's commit rules.
 
 ## Report
 

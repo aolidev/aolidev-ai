@@ -52,7 +52,7 @@ def main(data):
         raise RuntimeError("no HEAD commit")
     if not passed(root, head):
         decide(f"push_gate: no verdict for HEAD {head[:7]}: need docs/changes/<slug>/verdicts/*.md with "
-               f"`SHA: {head[:7]}` and `GATE: PASS`. Run the verify stage of /develop.")
+               f"`SHA: {head[:7]}` and `GATE: PASS`. Run the qa stage of /develop.")
 
 
 if __name__ == "__main__":

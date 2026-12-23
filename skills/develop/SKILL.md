@@ -1,73 +1,89 @@
 ---
 name: develop
-description: "The development workflow: size a code change, then run intent, plan, build, verify and ship with the agents, ending in a pull request into dev. Resumes from docs/changes/<slug>/."
+description: "The development workflow: plan in plan mode, engineers build, tester tests, qa accepts, AI review in CI, then merge to main. Keeps the full record in docs/changes/<slug>/. Resumes from there."
 when_to_use: "Any change to code, tests, infrastructure or repository docs. Start here, and whenever the next step of a change is not clear."
-argument-hint: "[ask | ticket | slug] [intent | plan | build | verify | ship]"
-allowed-tools: "Read, Grep, Glob, Write, Bash, Skill, Agent, ToolSearch, mcp__Linear__*"
+argument-hint: "[ask | slug] [plan | build | test | qa | ship]"
+allowed-tools: "Read, Grep, Glob, Write, Edit, Bash, Skill, Agent, ToolSearch, EnterPlanMode, ExitPlanMode"
 effort: medium
 user-invocable: true
 disable-model-invocation: false
 ---
 # Develop
 
-The main session runs this skill. It decides, dispatches, checks reports and asks the operator. Agents do the work.
-
-## 1. Find the change
-
-- A slug or ticket: open `docs/changes/<slug>/`. The next stage is the first one whose output is missing. A stage argument runs that stage.
-- A new ask: size it. A question needs no change: answer it. A failure with no clear cause: `debugger` first.
-- Small: one area, no new shared contract. A short intent, a plan with one or two tickets, no waves.
-- Milestone: anything else.
-
-```
-docs/changes/<slug>/
-  intent.md  plan.md  briefs/<library>.md  verdicts/<ticket>.md
-docs/adr/NNNN-<title>.md   (only for a decision that is hard to reverse)
-```
-
-## 2. Stages
+The main session plans, dispatches, checks reports and asks the operator. Agents do the work.
 
 | Stage | Who | Output | Gate |
 | --- | --- | --- | --- |
-| intent | main session with the operator (Skill `intent`) | `intent.md` | Operator accepts |
-| plan | `architect` (Skill `plan`) | `plan.md`, briefs, Linear tickets | Operator accepts |
-| build | one `engineer` per ticket, in a worktree | one commit per ticket | Project check green |
-| verify | `reviewer`; `tester` for a milestone or a visible change (Skill `verify`) | `verdicts/<ticket>.md` | `push_gate`: PASS for HEAD |
-| ship | main session | pull request into `dev` | Operator merges |
+| plan | main session, in plan mode (`/plan`) | `plan.md` | Operator approves |
+| build | one `engineer` per task, in parallel | one commit per task | Project check green |
+| test | `tester` | missing tests, suite results | Every suite green |
+| qa | `qa` | `verdicts/<slug>.md` | `push_gate`: PASS for HEAD |
+| ship | main session, then CI | pull request into `main` | Tests and AI review green, operator says merge |
 
-Stop and ask at each gate. While you wait, start work that does not need the answer.
+A slug: open `docs/changes/<slug>/plan.md` and read `## Log`. Start the next stage. A question needs no change: answer it. A failure with no clear cause: `debugger` first.
 
-## 3. Build
+## 1. Plan
 
-1. Worktrees: create them yourself, from the change branch: `git worktree add .worktrees/<ticket> -b <ticket-branch> <change-branch>`. Never `isolation: worktree`: it starts from the default branch and breaks `rtk git`.
-2. Dispatch every ticket of a wave in one message, one `engineer` each. A plan that names an old specialist (`engineer-ui`) means `engineer`. Never pass `model` or `effort`.
+1. Enter plan mode (`EnterPlanMode`, or the operator types `/plan`). The model comes from `model` in the settings.
+2. Read the code. Ask only what the repository does not answer. A new library or API: read its docs (Skill `firecrawl-docs`).
+3. Present the plan with the template below. The operator approves it or corrects it.
+4. After approval, first save the plan word for word to `docs/changes/<slug>/plan.md` and commit it on the change branch.
 
 ```
-TICKET: <id> - <title>
-DEFINITION OF DONE:
-- [ ] <line>
-WORKTREE: .worktrees/<ticket>  BRANCH: <ticket-branch>
-PLAN: docs/changes/<slug>/plan.md, section <id>
-BRIEFS: <paths> | none
-COMMANDS: <from the project CLAUDE.md>
+# <title>
+
+## Problem and outcome
+<What fails today. What is true when this is done.>
+
+## Design
+<The choice, and the options left out with the reason. A decision that is hard to reverse says so.>
+
+## Tasks
+### T1. <title>
+Files: <paths>
+Failing test first: <the test and why it fails today>
+Done when:
+- [ ] <line a command can check>
+
+## Proof
+<Commands and expected output, or steps in the running app.>
+
+## Log
+- <date> plan approved
 ```
 
-3. Check each report against its Done list. A missing box goes back to the same engineer once.
-4. Merge each lane into the change branch in wave order (`git merge --ff-only` or `--no-ff`). Run the project check after each merge. A generated file in conflict: run its generator, never hand-merge.
-5. The next wave starts from the merged change branch.
+Two tasks never touch the same file, unless one starts after the other. A small change has one task.
 
-## 4. Verify and ship
+## 2. Build
 
-1. Merge the base branch last, so you test what ships.
-2. Dispatch `reviewer` (and `tester` when needed) in one message, on the change branch HEAD. The writer of the code never reviews it.
-3. FAIL: one fix round by the owning engineer, then verify again. Red twice: `debugger`, then the operator.
-4. PASS: ask the operator. One yes covers the push, one pull request into `dev`, and the tickets to In Review (the Linear tools of the session, in one message).
-5. Pull request body: problem and outcome from `intent.md`, link to `plan.md`, Proof results, what is not proven. Text follows Skill `my-voice`.
-6. The operator merges, unless they said to merge when green. Never push to `main`.
-7. After the merge: remove the lane worktrees, tickets to Done with the merge SHA.
+1. One task: work on the change branch. Two or more: one worktree each, from the change branch: `git worktree add .worktrees/<task> -b <slug>-<task> <change-branch>`. Never `isolation: worktree`: it starts from the default branch.
+2. Dispatch all tasks that can run together in one message, one `engineer` each. Give the task section, the worktree, the branch and the project commands. Never pass `model` or `effort`.
+3. Merge each finished task into the change branch and run the project check. A generated file in conflict: run its generator.
 
-## 5. Rules
+## 3. Test, then qa
 
-- Ask before every outward write: push, pull request, merge, Linear, GitHub comment.
+1. Merge the base branch first, so you test what ships.
+2. Dispatch `tester` on the change branch.
+3. Tester done: dispatch `qa` on the new HEAD. It did not write the code or the tests.
+4. A product defect from either goes to an `engineer`, then `tester` and `qa` run again. Red after two rounds: `debugger`, then the operator.
+
+## 4. Ship
+
+1. `qa` passed: commit the verdict and the log. Ask the operator. One yes covers the push and the pull request into the base branch (`main`, unless the project `CLAUDE.md` names another).
+2. Pull request body: problem, outcome, link to `plan.md`, Proof results, what is not proven. Text follows Skill `my-voice`.
+3. CI runs the project check, then the AI review. Red: an `engineer` fixes it, then stage 3 again. Never re-run a red job to get green without a cause.
+4. CI green: ask the operator to merge. Then remove the worktrees.
+
+## 5. Record
+
+`docs/changes/<slug>/` is the history of the change: `plan.md`, `briefs/`, `verdicts/`. It is committed with the code.
+
+- Add one line to `## Log` when a stage ends: date, stage, result, commit SHA. A failed round is a line too. Never delete a line.
+- The work drifts from the plan: correct `plan.md` in the same commit, and log why.
+- Linear is optional. Use it only when the operator asks, or the project `CLAUDE.md` has a `## Tracker` section. Then create one ticket per task with the session's Linear tools, after the operator's yes, and put the ids in `plan.md`. The repository stays the record.
+
+## 6. Rules
+
+- Ask before every outward write: push, pull request, merge, comment, Linear.
 - Never wave a red through. Never skip a hook.
 - At the end, move each trap seen twice into `## Traps` of the project `CLAUDE.md`.

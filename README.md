@@ -5,11 +5,12 @@ A Claude Code plugin with two workflows: `/develop` for code and `/author` for p
 | Path | What |
 | --- | --- |
 | `CLAUDE.md` | The team core: 12 rules. A hook injects it at session start and into every subagent. |
-| `agents/` | 8 agents: `architect`, `engineer`, `reviewer`, `tester`, `debugger`, `writer`, `visual`, `design-import`. |
-| `skills/` | 2 commands (`/develop`, `/author`) and 10 skills that the agents load. |
+| `agents/` | 7 agents: `engineer`, `tester`, `qa`, `debugger`, `writer`, `visual`, `design-import`. |
+| `skills/` | 2 commands (`/develop`, `/author`) and 8 skills that the agents load. |
 | `hooks/` | `hooks.json` and one Python script per rule, each with a test. |
 | `evals/` | Plugin evals. Run with `claude plugin eval`. |
-| `docs/changes/` | The intent and plan of each change to this plugin. |
+| `docs/changes/` | The record of each change to this plugin: plan, log and verdicts. |
+| `.github/workflows/` | CI for this repository, and the AI review that projects reuse. |
 
 ## Install
 
@@ -27,6 +28,7 @@ For a project, add these lines to its `.claude/settings.json` instead of the plu
 
 ```json
 {
+  "model": "fable",
   "extraKnownMarketplaces": {
     "aolidev-ai": { "source": { "source": "github", "repo": "aolidev/aolidev-ai" } },
     "caveman": { "source": { "source": "github", "repo": "JuliusBrussee/caveman" } },
@@ -37,21 +39,27 @@ For a project, add these lines to its `.claude/settings.json` instead of the plu
 }
 ```
 
-Agents use the skills and tools installed in the session. Connect Linear and Firecrawl as claude.ai connectors, or install the Firecrawl plugin for its skills. GitHub goes through the `gh` CLI.
+Agents use the skills and tools installed in the session. Connect Firecrawl (and Linear, if you use it) as claude.ai connectors, or install the Firecrawl plugin for its skills. GitHub goes through the `gh` CLI.
 
 Then ask Claude once to prepare the project (skill `aolidev-ai:new-project`). It writes the project `CLAUDE.md`, `REVIEW.md` and `.claude/project.json` (the source and test globs and the check command that the hooks use).
 
 ## The two workflows
 
-`/develop [ask | ticket | slug] [stage]` runs a code change. It reads `docs/changes/<slug>/` and runs the next stage.
+`/develop [ask | slug] [stage]` runs a code change. It reads `docs/changes/<slug>/` and runs the next stage.
 
 | Stage | Who | Output | Gate |
 | --- | --- | --- | --- |
-| intent | main session with the operator | `intent.md` | Operator accepts |
-| plan | `architect` | `plan.md` (design and tickets), briefs, Linear tickets | Operator accepts |
-| build | one `engineer` per ticket, in a worktree | one commit per ticket | Project check green |
-| verify | `reviewer`; `tester` for a milestone or a visible change | `verdicts/<ticket>.md` | Push gate: PASS for HEAD |
-| ship | main session | pull request into `dev` | Operator merges |
+| plan | main session, in plan mode (`/plan`) | `plan.md` | Operator approves |
+| build | one `engineer` per task, in parallel | one commit per task | Project check green |
+| test | `tester` | missing tests, suite results | Every suite green |
+| qa | `qa` | `verdicts/<slug>.md` | Push gate: PASS for HEAD |
+| ship | main session, then CI | pull request into `main` | Tests and AI review green, operator says merge |
+
+The plan, a log line per stage and the verdicts stay in `docs/changes/<slug>/`, committed with the code. Linear is optional.
+
+`"model": "fable"` in `.claude/settings.json` sets the model of the main session, which plans. Each agent file sets its own model.
+
+CI needs one repository secret: `ANTHROPIC_API_KEY`, or `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`. With no secret the AI review fails. Another project calls the same review with `uses: aolidev/aolidev-ai/.github/workflows/ai-review.yml@main` (skill `aolidev-ai:new-project` writes the file).
 
 `/author [kind] [topic | draft id] [stage]` runs a piece of content: a guide, a blog post, a map, a figure or an interactive part. It keeps its state in `docs/content/<slug>/`.
 
