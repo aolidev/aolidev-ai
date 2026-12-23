@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs the team kit for Claude Code: rtk, caveman, ponytail and aolidev-ai.
+# Installs rtk, caveman and ponytail for Claude Code, and the rules of this repository.
 # Each tool comes from its own kit, with the install steps its docs give.
 # The same script runs as a cloud setup script and on a local machine. Safe to re-run.
 #   curl -fsSL https://raw.githubusercontent.com/aolidev/aolidev-ai/main/scripts/install.sh | bash
@@ -17,15 +17,23 @@ rtk init -g --agent claude --auto-patch </dev/null || failed+=("rtk init")
 
 # Plugins: the Claude Code install of each README (marketplace add, then install).
 # A re-run also updates the marketplaces and plugins, so a machine gets the latest kit.
-for m in JuliusBrussee/caveman DietrichGebert/ponytail aolidev/aolidev-ai; do
+for m in JuliusBrussee/caveman DietrichGebert/ponytail; do
   claude plugin marketplace add "$m" || failed+=("$m")
 done
-for m in caveman ponytail aolidev-ai; do
+for m in caveman ponytail; do
   claude plugin marketplace update "$m" || failed+=("update $m")
 done
-for p in caveman@caveman ponytail@ponytail aolidev-ai@aolidev-ai; do
+for p in caveman@caveman ponytail@ponytail; do
   { claude plugin install "$p" && claude plugin update "$p"; } || failed+=("$p")
 done
+
+# The rules apply to every project through the user rules folder.
+mkdir -p "$HOME/.claude/rules"
+curl -fsSL https://raw.githubusercontent.com/aolidev/aolidev-ai/main/AGENTS.md -o "$HOME/.claude/rules/aolidev-ai.md" || failed+=(rules)
+
+# The old plugin is replaced by these rules and the claude.ai account skills. Absent on a new machine.
+claude plugin uninstall aolidev-ai@aolidev-ai >/dev/null 2>&1 || true
+claude plugin marketplace remove aolidev-ai >/dev/null 2>&1 || true
 
 # Mode levels: the defaultMode field of each plugin's config file. Keeps the other keys.
 mode() {
@@ -41,4 +49,4 @@ if [ ${#failed[@]} -gt 0 ]; then
   echo "install: failed: ${failed[*]}" >&2
   exit 1
 fi
-echo "install: rtk, caveman, ponytail and aolidev-ai ready"
+echo "install: rtk, caveman, ponytail and the rules ready"

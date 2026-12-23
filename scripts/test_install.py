@@ -31,19 +31,18 @@ class Install(unittest.TestCase):
     def test_runs_each_kit_install_and_sets_modes_keeping_other_keys(self):
         p, home, log = run()
         self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertNotIn("curl", " ".join(log))  # rtk already at the pinned version
+        self.assertNotIn("rtk-ai/rtk", " ".join(log))  # rtk already at the pinned version
         for line in ["rtk init -g --agent claude --auto-patch",
                      "claude plugin marketplace add JuliusBrussee/caveman",
                      "claude plugin marketplace add DietrichGebert/ponytail",
-                     "claude plugin marketplace add aolidev/aolidev-ai",
+                     f"curl -fsSL https://raw.githubusercontent.com/aolidev/aolidev-ai/main/AGENTS.md -o {home}/.claude/rules/aolidev-ai.md",
+                     "claude plugin uninstall aolidev-ai@aolidev-ai",
+                     "claude plugin marketplace remove aolidev-ai",
                      "claude plugin install caveman@caveman",
                      "claude plugin install ponytail@ponytail",
-                     "claude plugin install aolidev-ai@aolidev-ai",
                      "claude plugin marketplace update caveman",
-                     "claude plugin marketplace update aolidev-ai",
                      "claude plugin update caveman@caveman",
-                     "claude plugin update ponytail@ponytail",
-                     "claude plugin update aolidev-ai@aolidev-ai"]:
+                     "claude plugin update ponytail@ponytail"]:
             self.assertIn(line, log)
         cfg = home / ".config/caveman/config.json"
         self.assertEqual(json.loads(cfg.read_text()), {"defaultMode": "ultracave"})
@@ -52,6 +51,10 @@ class Install(unittest.TestCase):
         cfg.write_text('{"reinforce": false, "defaultMode": "off"}')
         subprocess.run(["bash", str(SCRIPT)], env={"HOME": str(home), "PATH": str(home / "bin"), "LOG": str(home / "log")}, check=True, capture_output=True)
         self.assertEqual(json.loads(cfg.read_text()), {"reinforce": False, "defaultMode": "ultracave"})
+
+    def test_a_machine_without_the_old_plugin_still_passes(self):
+        p, _, _ = run(fail="aolidev-ai@aolidev-ai")
+        self.assertEqual(p.returncode, 0, p.stderr)
 
     def test_installs_rtk_when_version_differs(self):
         p, _, log = run(rtk_version="rtk 1.3.0")
@@ -62,7 +65,7 @@ class Install(unittest.TestCase):
         p, _, log = run(fail="ponytail@ponytail")
         self.assertEqual(p.returncode, 1)
         self.assertIn("failed: ponytail@ponytail", p.stderr)
-        self.assertIn("claude plugin install aolidev-ai@aolidev-ai", log)
+        self.assertIn("claude plugin uninstall aolidev-ai@aolidev-ai", log)
 
 
 if __name__ == "__main__":
