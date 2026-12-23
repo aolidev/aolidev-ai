@@ -10,9 +10,23 @@ The repository served Claude only, and held the history of the old plugin. A new
 - Target Google Antigravity, because Gemini CLI is retired. It reads the same `SKILL.md` files.
 - Four agents carry the model table of `develop`.
 - `docs/changes/` goes away. Git keeps it.
+- Branch, commit and pull request names carry a Conventional Commits type.
 
 ## Proof
 
 - The tests pass, and they compare the shared files of both folders.
 - `agy plugin validate --strict gemini` passes.
 - A live run of `develop` in Claude uses the agents and loads the settings through the link.
+
+## Result
+
+Proven:
+
+- `engineer` and `mechanic` ran in parallel, each in its own worktree from the change branch, with all three tools on.
+- `specialist` ran on Opus and `debugger` on Fable.
+- The block on `git commit --no-verify` works through the linked settings file.
+- Antigravity CLI 1.6.3: the plugin passes the strict check, and it installs together with caveman, ponytail and rtk.
+
+The first version linked the whole `.claude` folder. The live test failed, because Claude Code then refuses worktrees.
+
+Not proven: a real `develop` run in Antigravity (it needs a Google sign-in), Google's cloud containers, and the `author` workflow.

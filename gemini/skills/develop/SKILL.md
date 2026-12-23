@@ -39,11 +39,29 @@ Text that a person reads later (docs, plans, commits, pull requests, comments) i
 
 The project's `AGENTS.md` gives the commands and wins on conflict.
 
+## Names
+
+Release tools read these names, so branches, commits and pull request titles all use the same type:
+
+| Type | Use |
+| --- | --- |
+| `feat` | New behaviour |
+| `fix` | A bug |
+| `docs` | Text only |
+| `refactor`, `perf`, `test` | Same behaviour: new structure, faster, tests only |
+| `build`, `ci`, `chore` | Dependencies, pipeline, the rest |
+
+- Change branch: `<type>/<slug>`, for example `feat/csv-export`. The slug is 2 to 4 lower case words with hyphens.
+- Unit branch: `<type>/<slug>-<unit>`, for example `feat/csv-export-parser`.
+- A worktree that you create yourself: folder `<type>-<slug>-<unit>`. The tool names its own worktrees, there the branch carries the name.
+- Commit and pull request title: `<type>: <what changes>`. Add `!` after the type for a breaking change: `feat!: drop the old endpoint`.
+- The session requires another branch name: keep that branch. The commits and the pull request title still carry the type.
+
 ## Steps
 
 **A change of a few lines with one obvious solution:** make it with its test, do steps 3 and 4, and add its line to `docs/history.md`. **Stop: ask once to push and open the pull request.** No plan and no subagents.
 
-1. **Plan.** Work as in `/plan`: change no file before the approval. Read `docs/history.md` first, then the code. Write the problem, the design, how to prove that it works, and the units of work. Each unit has its files, its test and its agent. **Stop: the user approves the plan.** The approval covers the push and the pull request. Create the change branch and commit the plan as `docs/plans/<YYYY-MM-DD>-<slug>.md`.
+1. **Plan.** Work as in `/plan`: change no file before the approval. Read `docs/history.md` first, then the code. Write the problem, the design, how to prove that it works, and the units of work. Each unit has its files, its test and its agent. **Stop: the user approves the plan.** The approval covers the push and the pull request. Create the change branch `<type>/<slug>` and commit the plan as `docs/plans/<YYYY-MM-DD>-<slug>.md`.
 2. **Build.** One unit: build it yourself. More units: use subagents, as in "Fan out".
 3. **Test.** Run the full project check. Then run the app and look at the changed behaviour (`/browser` for a web page). Fix the cause of a red test.
 4. **Review.** Start a new `specialist` that did not build the change. It reviews `git diff <default branch>...HEAD` with the skill `ponytail-review` and changes no file. Start a second one for a security review when the change touches auth, input, secrets, personal data or infrastructure. Ask of each new test: does it fail when the code is wrong? Fix the real findings, then repeat step 3.
@@ -67,10 +85,10 @@ A unit that fails twice goes to the next row down. An agent file is not installe
 A new worktree may start from another branch than the change branch. So give each subagent this first command:
 
 ```bash
-git checkout -b <slug>-<unit> <change-branch>
+git checkout -b <type>/<slug>-<unit> <change-branch>
 ```
 
-Also give it: its unit from the plan, the path of the plan, the files to read, the test that proves the unit, and the sections "Always on" and "Rules" of this skill. It tests its unit, commits on its branch, never pushes, and reports what it did and what it could not prove.
+Also give it: its unit from the plan, the path of the plan, the files to read, the test that proves the unit, and the sections "Always on", "Rules" and "Names" of this skill. It tests its unit, commits on its branch, never pushes, and reports what it did and what it could not prove.
 
 The main session reads the outside docs first and puts the facts in the brief, so that a subagent does not look them up again.
 

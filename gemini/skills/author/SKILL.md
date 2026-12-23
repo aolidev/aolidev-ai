@@ -26,7 +26,7 @@ They stay on at all times: in every step, every command, every skill that this o
 1. Every fact, number and command has a primary source, read with Firecrawl. Never invent one and never write one from memory. Firecrawl does not work: stop and say so.
 2. The Finops MCP server owns the model format, the figure rules and the design. Its rules win over the files in `references/`.
 3. Save drafts only. Never publish. Never overwrite a draft or a media file that this run did not make.
-4. Work on a branch. The files live in `docs/content/<slug>/`. A slug that exists: continue at the first missing file.
+4. Work on the branch `docs/<slug>`. Commits and the pull request title start with `docs: `. The files live in `docs/content/<slug>/`. A slug that exists: continue at the first missing file.
 5. A part that needs repository code is a separate change with the skill `develop`.
 
 ## Steps

@@ -37,6 +37,8 @@ def test_agents_load_and_set_a_model(home):
         head = fields(home / "agents" / f"{name}.md")
         assert head["name"] == name
         assert head["model"] in models
+        if name != "debugger":  # it commits nothing
+            assert "`<type>: <what changes>`" in (home / "agents" / f"{name}.md").read_text()
         assert re.search(rf"\| `{name}` \| `{head['model']}`", develop), f"{name}: other model in develop"
 
 
