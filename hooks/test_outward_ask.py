@@ -26,7 +26,7 @@ class OutwardAsk(unittest.TestCase):
 
     def test_gh_writes_ask(self):
         for command in ["gh pr merge 1 --squash", "gh -R o/r pr comment 1 -b hi", "git status && gh issue create -t x", "gh release create v1",
-                        "gh pr new --fill", "gh api -X PUT repos/o/r/pulls/1/merge", "gh api -XDELETE repos/o/r/git/refs/x", "gh api --method=patch repos/o/r",
+                        "gh pr new --fill", "gh repo create o/r --public -h https://x.io", "gh api -X PUT repos/o/r/pulls/1/merge", "gh api -XDELETE repos/o/r/git/refs/x", "gh api --method=patch repos/o/r",
                         "gh api repos/o/r/issues/1/comments -f body=hi", "gh api graphql -f query='mutation { x }'", "gh api graphql -F query=@q.graphql",
                         "gh project item-delete 1 --id x", "gh release delete-asset v1 a", "gh repo deploy-key add k.pub", "gh label clone o/r",
                         "gh api graphql --input body.json", 'gh api graphql -f query="$Q"', 'gh api graphql -f query="$(cat m.graphql)"',
@@ -37,7 +37,7 @@ class OutwardAsk(unittest.TestCase):
 
     def test_gh_reads_and_text_pass(self):
         for command in ["gh pr list", "gh pr view 1", "gh run watch 1", "gh api repos/o/r/pulls --jq .[].title", "gh api -X GET search/code -f q=x",
-                        "gh api graphql -f query='query { x }'", "echo 'gh pr merge 1'", "gh pr merge --help", "gh pr merge -h", "gh project item-list 1",
+                        "gh api graphql -f query='query { x }'", "echo 'gh pr merge 1'", "gh pr merge --help", "gh project item-list 1",
                         "gh repo deploy-key list", "gh repo clone o/r", "gh search prs x", 'X="$(gh pr view 1 --json title)"', "gh auth status", "git status", ""]:
             self.assertIsNone(ask("Bash", command), command)
 

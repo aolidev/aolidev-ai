@@ -88,6 +88,16 @@ class PushGate(unittest.TestCase):
                 _, out, _ = run_hook("push_gate.py", {"tool_name": name, "cwd": other, "tool_input": tool_input}, env={"CLAUDE_PROJECT_DIR": self.d})
                 self.assertIsNone(out, tool_input)
 
+    def test_other_git_call_does_not_move_the_check(self):
+        sh(self.d, "git", "commit", "-q", "--allow-empty", "-m", "own")
+        with tempfile.TemporaryDirectory() as other:
+            git_repo(other)
+            head = sh(other, "git", "rev-parse", "HEAD")
+            write(other, "docs/changes/x/verdicts/v.md", f"SHA: {head}\nGATE: PASS\n")
+            for command in [f'git push origin "$(git -C {other} branch --show-current)"', f"git -C {other} log && git push origin feat"]:
+                _, out, _ = run_hook("push_gate.py", {"tool_name": "Bash", "cwd": self.d, "tool_input": {"command": command}})
+                self.assertEqual(decision(out), "deny", command)
+
     def test_fails_closed_without_head(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(decision(gate(d, "git push")), "deny")

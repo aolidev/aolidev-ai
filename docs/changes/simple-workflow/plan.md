@@ -29,3 +29,5 @@ Sources, read 2026-12-23: https://code.claude.com/docs/en/permission-modes, http
 - 2026-12-23 the operator asked for the simpler workflow: T2 and T3 added
 - 2026-12-23 T2 and T3 built, 8039d4c
 - 2026-12-23 qa round 1 of 8039d4c: FAIL, the push gate refused the log commit
+- 2026-12-23 qa round 1 findings fixed, d355d9c
+- 2026-12-23 qa round 2 of d355d9c: FAIL, `-h` hid a repository write, and `-C` of another git call moved the check

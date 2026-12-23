@@ -152,7 +152,9 @@ def substitutions(line):
 
 
 def all_commands(line):
-    """`commands`, plus git and gh calls behind `env`, `timeout` or `xargs` and inside `$(...)`."""
+    """`commands`, plus git and gh calls behind `env`, `timeout` or `xargs` and inside `$(...)`.
+    shortcut: `timeout 60 rg git push` and a single-quoted `$(git push)` also read as calls, which only adds blocks.
+    """
     for env, words in commands(line):
         if os.path.basename(words[0]) in ("env", "timeout", "xargs"):
             at = next((i for i, w in enumerate(words) if os.path.basename(w) in ("git", "gh")), 0)
@@ -167,15 +169,17 @@ def all_commands(line):
 
 
 def git_at(line):
-    """The `-C` dir of the first git call that has one, else None.
-    shortcut: one dir per command line; a line with git calls in two repos checks the first.
+    """The `-C` dir of the first `git push` or `git commit`, else None. A `-C` of another git call, such as a log, does not count.
+    shortcut: one dir per command line; a line that pushes or commits in two repos checks the first.
     """
     for _, words in all_commands(line):
-        rest = words[1:] if os.path.basename(words[0]) == "git" else []
+        rest, at = words[1:] if os.path.basename(words[0]) == "git" else [], None
         while rest and rest[0].startswith("-"):
             if rest[0] == "-C" and rest[1:]:
-                return rest[1]
-            rest = rest[2:] if rest[0] == "-c" else rest[1:]
+                at = rest[1]
+            rest = rest[2:] if rest[0] in ("-C", "-c") else rest[1:]
+        if rest[:1] in (["push"], ["commit"]):
+            return at
     return None
 
 
@@ -203,7 +207,7 @@ def gh_calls(line):
     """`<group> <verb> <next>` for each gh call, such as `pr merge 3`; `api <METHOD> <path>` for `gh api`."""
     calls = []
     for _, words in all_commands(line):
-        if os.path.basename(words[0]) != "gh" or {"--help", "-h"} & set(words):
+        if os.path.basename(words[0]) != "gh" or "--help" in words:
             continue
         args, method, fields, rest = [], "", [], words[1:]
         while rest:
