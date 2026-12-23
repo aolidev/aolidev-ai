@@ -44,7 +44,7 @@ def test_agents_load_and_set_a_model(home):
 
 @both
 def test_linked_files_exist(home):
-    for doc in home.rglob("*.md"):
+    for doc in [*home.rglob("*.md"), ROOT / "README.md", *(ROOT / "docs").rglob("*.md")]:
         for link in re.findall(r"\]\(([^)#:]+)\)", doc.read_text()):
             assert (doc.parent / link).is_file(), f"{doc}: {link}"
 
@@ -68,6 +68,19 @@ def test_shared_files_are_identical():
             if p.is_file() and "__pycache__" not in p.parts and p.parent.name not in ("author", "develop")
         }
     assert shared(ROOT / "anthropic") == shared(ROOT / "gemini")
+
+
+def test_shared_text_is_identical():
+    def body(path):
+        return path.read_text().split("\n---\n", 1)[1]
+
+    def sections(home):
+        text = (home / "skills/develop/SKILL.md").read_text().replace("`AGENTS.md` or `CLAUDE.md`", "`AGENTS.md`")
+        return [text.split(f"## {name}\n")[1].split("\n## ")[0] for name in ("Rules", "Names")]
+    claude, gemini = ROOT / "anthropic", ROOT / "gemini"
+    for name in AGENTS:
+        assert body(claude / f"agents/{name}.md") == body(gemini / f"agents/{name}.md")
+    assert sections(claude) == sections(gemini)
 
 
 def test_settings():

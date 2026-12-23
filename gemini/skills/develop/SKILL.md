@@ -16,7 +16,7 @@ These hold for the main session and for every subagent.
 
 They stay on at all times: in every step, every command, every skill that this one starts (`ponytail-review`, `/browser`) and every agent, built-in agents included. Never turn one off, lower a level, or bypass rtk to save time. Use `rtk bypass <cmd>` only when an output is unusable.
 
-**Gate.** Check all three before step 1, and again after a context summary: the skills `ultracave` and `ponytail` are in the list of skills, and `rtk --version` answers. Read both skills and follow them, ponytail at level `ultra`. A tool is not installed: **Stop**, name it and give its install line from https://github.com/aolidev/aolidev-ai#set-up. Do not work without all three.
+**Gate.** Check all three before step 1, and again after a context summary: the skills `ultracave` and `ponytail` are in the list of skills, and `rtk --version` answers. Read both skills and follow them, ponytail at level `ultra`. A tool is not installed: **Stop**, name it and give its install line from https://github.com/aolidev/aolidev-ai. Do not work without all three.
 
 **Agents.** Put this section in the brief of every subagent. The first line of its report is `Modes: caveman <level>, ponytail <level>, rtk <version>`, from the skills it read and from `rtk --version`. The line is missing or a level is wrong: do not accept the work, start the agent again with the tools on.
 
@@ -78,7 +78,7 @@ The work drifts from the plan: correct the plan in the same branch. A new design
 
 ## Fan out
 
-Start all units that share no files in one message, one agent each. Units that share files run one after the other. Take the agent from this table. Its file sets the model. Start each with the workspace option `branch`, so that it gets its own worktree:
+Start all units that share no files in one message, one agent each. Units that share files run one after the other. Take the agent from this table. Its file sets the model. Start each with the workspace option `branch`, so that it gets its own worktree. Start `debugger` with `inherit`:
 
 | Work | Agent | Model |
 | --- | --- | --- |
@@ -89,7 +89,7 @@ Start all units that share no files in one message, one agent each. Units that s
 
 A unit that fails twice goes to the next row down. An agent file is not installed: use `self`, also with the workspace option `branch`.
 
-A new worktree may start from another branch than the change branch. So give each subagent this first command:
+A new worktree may start from another branch than the change branch. So give `mechanic`, `engineer` and `specialist` this first command. `debugger` does not get it: it changes no file and works in the current checkout.
 
 ```bash
 git checkout -b <type>/<slug>-<unit> <change-branch>

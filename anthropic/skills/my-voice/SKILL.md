@@ -5,7 +5,7 @@ description: "Oliver's writing voice for any text a person reads - docs, guides,
 
 # My voice
 
-Every text a person reads follows ASD-STE100 Simplified Technical English. No exception. Section 2 applies only to a text that teaches, not to a ticket, commit or comment.
+Every text a person reads follows ASD-STE100 Simplified Technical English. One exception: a pull request description is 1 to 3 lines in `ultracave`. Section 2 applies only to a text that teaches, not to a ticket, commit or comment.
 
 ## 1. Language (ASD-STE100)
 

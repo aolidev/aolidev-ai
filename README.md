@@ -1,12 +1,12 @@
 # aolidev-ai
 
-Skills and agents for two coding tools. `anthropic/` is for Claude Code. `gemini/` is for Google Antigravity, the tool that replaced Gemini CLI on June 18, 2026. Both folders give the same workflow.
+Skills and agents for two coding tools. `anthropic/` is for Claude Code. `gemini/` is for Google Antigravity, the tool that replaced Gemini CLI for personal accounts on June 18, 2026. Both folders give the same workflow.
 
 | Path | What |
 | --- | --- |
 | `anthropic/skills/`, `gemini/skills/` | `develop` (a code change, from request to pull request), `author` (published content, from brief to draft), `my-voice` (writing style) |
 | `anthropic/agents/`, `gemini/agents/` | `mechanic`, `engineer`, `specialist`, `debugger`. Each file sets the model. |
-| `anthropic/settings.json`, `gemini/settings.json` | Permission rules. The Claude file also turns on the plugins and sets their levels. |
+| `anthropic/settings.json`, `gemini/settings.json` | Permission rules. The Claude file also sets the model `fable`, turns on the plugins and sets their levels. |
 | `gemini/rules/`, `gemini/plugin.json` | The always-on rule and the plugin file for Antigravity |
 | `docs/history.md`, `docs/plans/` | Decisions and plans. Agents read `history.md` first. |
 
@@ -59,7 +59,7 @@ A container starts empty, so its setup script installs everything. Do this once 
    ```
 
 3. Add the variables `CAVEMAN_DEFAULT_MODE=ultracave` and `PONYTAIL_DEFAULT_MODE=ultra`.
-4. Allow network access to `github.com` and `raw.githubusercontent.com`, or use full access.
+4. Allow network access to `github.com`, `raw.githubusercontent.com` and `release-assets.githubusercontent.com`, or use full access.
 5. Start a new session and type `/develop`. The skill checks the three tools first.
 
 For chats on claude.ai, upload each folder of `anthropic/skills/` as a zip at https://claude.ai/customize/skills/yours. Upload it again after a change.
@@ -121,17 +121,19 @@ This part follows Google's documentation and is not tested.
 | Security review | `/security-review` | a `specialist` agent |
 | Start of caveman and ponytail | hooks, in each session and agent | the always-on rule, which the model follows |
 | rtk | hook | hook on the computer, not documented in the cloud |
-| Block on force-push and `--no-verify` | at any place in the command | only directly after `git push` or `git commit`. Every other push asks. |
+| Block on `--force` and `--no-verify` | after `git push` or `git commit`, at any later place | only directly after `git push` or `git commit` |
+
+The permission rules stop mistakes, not every form of a command. `git push origin main -f`, `git push origin +main`, `git -C . push --force` and `git commit -n` pass the block. The ruleset on `main` in GitHub is the real protection.
 
 ## Set up a project
 
-1. Claude: copy `anthropic/settings.json` to `.claude/settings.json`.
+1. Claude: merge `anthropic/settings.json` into `.claude/settings.json`. Leave out `model` to keep the model of the project.
 2. Write an `AGENTS.md` with the install, check and run commands. Claude also needs a `CLAUDE.md` with the line `@AGENTS.md`.
 3. In GitHub, protect `main` and make the test check required.
 
 ## Change a skill
 
-Change it in both folders. `my-voice` and the reference files must stay identical, and a test checks this:
+Change it in both folders. `my-voice`, the reference files, the agent texts, and the sections "Rules" and "Names" of `develop` must stay identical. A test checks this:
 
 ```bash
 python3 -m pytest .claude/skills scripts -q
@@ -141,9 +143,9 @@ Then run the install line again on each computer. A cloud container gets the new
 
 ## Move a project off the old plugin
 
-Do this before this version reaches `main`, because the plugin is gone after that.
+Prepare steps 1 to 3 on a branch or in a note, then do them on the same day as the merge of this version into `main`. Before the merge, the install line finds no skills. After it, the plugin is gone.
 
-1. Replace the `install.sh` line in each cloud setup script with the lines above.
+1. Replace the `install.sh` line in each cloud setup script with the setup script above.
 2. In the project's `.claude/settings.json`, remove `aolidev-ai` from `enabledPlugins` and `extraKnownMarketplaces`.
 3. In the project's rules, remove the prefix `aolidev-ai:` from skill names, and each reference to an agent or hook of the plugin.
 4. On a computer: `claude plugin uninstall aolidev-ai@aolidev-ai`, then `claude plugin marketplace remove aolidev-ai`.

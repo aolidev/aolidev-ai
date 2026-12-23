@@ -17,7 +17,7 @@ These hold for the main session and for every subagent.
 
 They stay on at all times: in every step, every command, every skill that this one starts (`/code-review`, `/security-review`, `run`) and every agent, built-in agents included. Never turn one off, lower a level, or bypass rtk to save time. Use `rtk bypass <cmd>` only when an output is unusable.
 
-**Gate.** Check all three before step 1, and again after a context summary: the session shows `CAVEMAN MODE ACTIVE` with `ultracave` and `PONYTAIL MODE ACTIVE` with `ultra`, and `rtk --version` answers. ponytail is off: load the skill `ponytail:ponytail` with level `ultra`. caveman is off: **Stop**, ask the user to type `/caveman ultra`. A tool is not installed: **Stop**, name it and give its install line from https://github.com/aolidev/aolidev-ai#set-up. Do not work without all three.
+**Gate.** Check all three before step 1, and again after a context summary: the session shows `CAVEMAN MODE ACTIVE` with `ultracave` and `PONYTAIL MODE ACTIVE` with `ultra`, and `rtk --version` answers. ponytail is off: load the skill `ponytail:ponytail` with level `ultra`. caveman is off: **Stop**, ask the user to type `/caveman ultra`. A tool is not installed: **Stop**, name it and give its install line from https://github.com/aolidev/aolidev-ai. Do not work without all three.
 
 **Agents.** Put this section in the brief of every subagent. The first line of its report is `Modes: caveman <level>, ponytail <level>, rtk <version>`, read from its own context and from `rtk --version`. The line is missing or a level is wrong: do not accept the work, start the agent again with the tools on.
 
