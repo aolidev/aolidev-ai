@@ -9,4 +9,4 @@ Skills and agents for Claude Code (`anthropic/`, linked as `.claude`) and Google
 - Change a skill or an agent in both folders. Only tool names, models and commands may differ.
 - Check: `python3 -m pytest .claude/skills scripts -q`.
 - This repository is public.
-- The skills run from copies. After a skill changes, tell the user to run the install line in `README.md` again.
+- The skills run from the user's claude.ai account. After a skill changes, tell the user to upload it again (`README.md`, "Claude: skills").
