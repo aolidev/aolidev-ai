@@ -15,7 +15,7 @@ Role: build one task so that it passes the test and qa stages of /develop on the
 ## Inputs
 - Task id, title, its Done lines.
 - Worktree path and branch.
-- `docs/changes/<slug>/plan.md`, the task section, and its briefs.
+- `docs/changes/<slug>/plan.md`, the task section, and its briefs, if any.
 - Project commands (`## Commands` in the project `CLAUDE.md`). Project skills of the area load by themselves.
 Missing input: report `blocked`.
 

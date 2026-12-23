@@ -48,7 +48,8 @@ class PushGate(unittest.TestCase):
         self.assertIsNone(gate(self.d, 'grep -rn "git push" hooks/'))
         self.assertIsNone(gate(self.d, "git commit -F - <<'EOF'\ngate git push on verdict\nEOF"))
         self.assertEqual(decision(gate(self.d, "git -C . push origin feat")), "deny")
-        self.assertEqual(decision(gate(self.d, "rtk git push")), "deny")
+        for command in ["rtk git push", "timeout 60 git push origin feat", "env X=1 git push origin feat", 'OUT="$(git push origin feat 2>&1)"']:
+            self.assertEqual(decision(gate(self.d, command)), "deny", command)
         self.assertEqual(decision(gate(self.d, "git add -A\ngit push origin feat")), "deny")
         self.assertEqual(decision(gate(self.d, "gh -R o/r pr create --fill")), "deny")
 
@@ -56,6 +57,10 @@ class PushGate(unittest.TestCase):
         write(self.d, "docs/changes/x/verdicts/v.md", f"SHA: {self.head}\nGATE: PASS\n")
         sh(self.d, "git", "add", "-A")
         sh(self.d, "git", "commit", "-qm", "docs: verdict")
+        self.assertIsNone(gate(self.d, "git push origin feat"))
+        write(self.d, "docs/changes/x/plan.md", "## Log\n- qa PASS\n")
+        sh(self.d, "git", "add", "-A")
+        sh(self.d, "git", "commit", "-qm", "docs: log")
         self.assertIsNone(gate(self.d, "git push origin feat"))
         write(self.d, "src/a.py", "x = 1\n")
         sh(self.d, "git", "add", "-A")

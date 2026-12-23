@@ -27,3 +27,5 @@ Sources, read 2026-12-23: https://code.claude.com/docs/en/permission-modes, http
 - 2026-12-23 review of a2b9f40: FAIL, three `gh` forms passed unasked (`docs/changes/drop-composio/verdicts/`)
 - 2026-12-23 T1 fixed, 6e1d9ea
 - 2026-12-23 the operator asked for the simpler workflow: T2 and T3 added
+- 2026-12-23 T2 and T3 built, 8039d4c
+- 2026-12-23 qa round 1 of 8039d4c: FAIL, the push gate refused the log commit

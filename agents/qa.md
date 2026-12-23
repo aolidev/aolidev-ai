@@ -29,7 +29,7 @@ Missing input: report `blocked`.
 1. Read the plan and the diff. Read the code around it.
 2. Run the project check, then each Proof line.
 3. Run the review passes.
-4. Write `docs/changes/<slug>/verdicts/<slug>.md`. Commit only that file if asked.
+4. Write `docs/changes/<slug>/verdicts/<slug>-r<N>.md`, a new file each round. Commit only that file if asked.
 
 ## Done
 - [ ] `SHA:` equals `git rev-parse HEAD`.

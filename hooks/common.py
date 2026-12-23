@@ -140,11 +140,37 @@ def commands(line):
     return out
 
 
+def substitutions(line):
+    """The text inside each `$(...)`, quoted or not."""
+    text = HEREDOC.sub("<<HEREDOC", line)
+    for start in (m.end() for m in re.finditer(r"\$\((?!\()", text)):
+        depth, end = 1, start
+        while end < len(text) and depth:
+            depth += {"(": 1, ")": -1}.get(text[end], 0)
+            end += 1
+        yield text[start:end - (not depth)]
+
+
+def all_commands(line):
+    """`commands`, plus git and gh calls behind `env`, `timeout` or `xargs` and inside `$(...)`."""
+    for env, words in commands(line):
+        if os.path.basename(words[0]) in ("env", "timeout", "xargs"):
+            at = next((i for i, w in enumerate(words) if os.path.basename(w) in ("git", "gh")), 0)
+            env, words = env + [w for w in words[1:at] if re.match(r"^\w+=", w)], words[at:]
+        yield env, words
+    for inner in substitutions(line):
+        try:
+            yield from commands(inner)
+        except ValueError:  # a `)` inside quotes cut the text short: the first words are enough
+            if inner.split():
+                yield [], inner.split()
+
+
 def git_at(line):
     """The `-C` dir of the first git call that has one, else None.
     shortcut: one dir per command line; a line with git calls in two repos checks the first.
     """
-    for _, words in commands(line):
+    for _, words in all_commands(line):
         rest = words[1:] if os.path.basename(words[0]) == "git" else []
         while rest and rest[0].startswith("-"):
             if rest[0] == "-C" and rest[1:]:
@@ -156,7 +182,7 @@ def git_at(line):
 def git_calls(line):
     """(subcommand, args, env) for each git call, after global options such as -C dir and -c k=v."""
     calls = []
-    for env, words in commands(line):
+    for env, words in all_commands(line):
         if os.path.basename(words[0]) != "git":
             continue
         rest = words[1:]
@@ -173,37 +199,11 @@ GH_VALUE_FLAGS = {"-X", "--method", "-f", "-F", "--field", "--raw-field", "--inp
                   "-t", "--template", "--hostname", "--cache", "-p", "--preview"}
 
 
-def substitutions(line):
-    """The text inside each `$(...)`, quoted or not."""
-    text = HEREDOC.sub("<<HEREDOC", line)
-    for start in (m.end() for m in re.finditer(r"\$\((?!\()", text)):
-        depth, end = 1, start
-        while end < len(text) and depth:
-            depth += {"(": 1, ")": -1}.get(text[end], 0)
-            end += 1
-        yield text[start:end - (not depth)]
-
-
-def gh_words(line):
-    """The words of each gh call, also behind `env`, `timeout` or `xargs` and inside `$(...)`."""
-    for _, words in commands(line):
-        if os.path.basename(words[0]) in ("env", "timeout", "xargs") and "gh" in words:
-            words = words[words.index("gh"):]
-        if os.path.basename(words[0]) == "gh":
-            yield words
-    for inner in substitutions(line):
-        try:
-            found = commands(inner)
-        except ValueError:  # a `)` inside quotes cut the text short: the first words are enough
-            found = [([], inner.split())]
-        yield from (words for _, words in found if words and os.path.basename(words[0]) == "gh")
-
-
 def gh_calls(line):
     """`<group> <verb> <next>` for each gh call, such as `pr merge 3`; `api <METHOD> <path>` for `gh api`."""
     calls = []
-    for words in gh_words(line):
-        if "--help" in words:
+    for _, words in all_commands(line):
+        if os.path.basename(words[0]) != "gh" or {"--help", "-h"} & set(words):
             continue
         args, method, fields, rest = [], "", [], words[1:]
         while rest:

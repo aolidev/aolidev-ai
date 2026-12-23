@@ -8,7 +8,7 @@ user-invocable: false
 
 ## Verdict file
 
-`docs/changes/<slug>/verdicts/<slug>.md`. The top two lines are for the push gate:
+`docs/changes/<slug>/verdicts/<slug>-r<N>.md`, one file per round. The top two lines are for the push gate:
 
 ```
 SHA: <full HEAD sha>
@@ -26,7 +26,7 @@ NOT PROVEN: <what you could not run>
 
 - `SHA` from `git rev-parse HEAD` in the tree you checked.
 - `GATE: FAIL` when any finding is Important or any command is red. `PASS` only for checks you ran. Five nits at most. No findings: `FINDINGS: none`.
-- A commit that adds only verdict files keeps the verdict. Any other commit makes it stale.
+- A commit that changes only verdict files and `plan.md` keeps the verdict. Any other commit makes it stale.
 - Never write PASS for a check you did not run. Never edit a verdict to pass.
 
 ## Bugs pass (always)

@@ -26,9 +26,9 @@ def gated(data):
 
 
 def only_verdicts_since(root, sha):
-    """Committing the verdict moves HEAD: a verdict still holds when the code tree equals the verified one."""
+    """Committing the verdict or the plan's log moves HEAD: a verdict still holds when nothing else changed."""
     files = git(root, "diff", "--name-only", "--no-renames", sha, "HEAD").splitlines()
-    return bool(files) and all(re.match(r"docs/changes/[^/]+/verdicts/", f) for f in files)
+    return bool(files) and all(re.match(r"docs/changes/[^/]+/(verdicts/|plan\.md$)", f) for f in files)
 
 
 def passed(root, head):

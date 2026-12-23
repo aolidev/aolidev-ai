@@ -52,14 +52,14 @@ Then ask Claude once to prepare the project (skill `aolidev-ai:new-project`). It
 | plan | main session, in plan mode (`/plan`) | `plan.md` | Operator approves |
 | build | one `engineer` per task, in parallel | one commit per task | Project check green |
 | test | `tester` | missing tests, suite results | Every suite green |
-| qa | `qa` | `verdicts/<slug>.md` | Push gate: PASS for HEAD |
+| qa | `qa` | `verdicts/<slug>-r<N>.md` | Push gate: PASS for HEAD |
 | ship | main session, then CI | pull request into `main` | Tests and AI review green, operator says merge |
 
 The plan, a log line per stage and the verdicts stay in `docs/changes/<slug>/`, committed with the code. Linear is optional.
 
 `"model": "fable"` in `.claude/settings.json` sets the model of the main session, which plans. Each agent file sets its own model.
 
-CI needs one repository secret: `ANTHROPIC_API_KEY`, or `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`. With no secret the AI review fails. Another project calls the same review with `uses: aolidev/aolidev-ai/.github/workflows/ai-review.yml@main` (skill `aolidev-ai:new-project` writes the file).
+CI needs one repository secret: `ANTHROPIC_API_KEY`, or `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`. With no secret the AI review fails. Make both jobs required status checks in the `Protect main` ruleset, or a red run does not block the merge. Another project calls the same review with `uses: aolidev/aolidev-ai/.github/workflows/ai-review.yml@main` (skill `aolidev-ai:new-project` writes the file).
 
 `/author [kind] [topic | draft id] [stage]` runs a piece of content: a guide, a blog post, a map, a figure or an interactive part. It keeps its state in `docs/content/<slug>/`.
 

@@ -37,7 +37,7 @@ class OutwardAsk(unittest.TestCase):
 
     def test_gh_reads_and_text_pass(self):
         for command in ["gh pr list", "gh pr view 1", "gh run watch 1", "gh api repos/o/r/pulls --jq .[].title", "gh api -X GET search/code -f q=x",
-                        "gh api graphql -f query='query { x }'", "echo 'gh pr merge 1'", "gh pr merge --help", "gh project item-list 1",
+                        "gh api graphql -f query='query { x }'", "echo 'gh pr merge 1'", "gh pr merge --help", "gh pr merge -h", "gh project item-list 1",
                         "gh repo deploy-key list", "gh repo clone o/r", "gh search prs x", 'X="$(gh pr view 1 --json title)"', "gh auth status", "git status", ""]:
             self.assertIsNone(ask("Bash", command), command)
 
