@@ -1,6 +1,10 @@
 ---
 name: my-voice
-description: "Oliver's writing voice for any text a person reads - docs, guides, tickets, emails, slides. Strict ASD-STE100, teacher's register, why-what-how, shortest simple words, no AI-writing markers. Use before writing or editing such text."
+description: "Oliver's writing voice for text that a person reads: ASD-STE100 Simplified Technical English, teacher's register, why-what-how, short common words, no AI-writing markers. Use before you write, rewrite, edit, shorten or proofread a doc, README, ADR, guide, blog post, ticket, email, message, slide, release note, commit message or comment, also as part of another task, and when the user says a text is too long, too complex or sounds like AI. Not for code, chat replies or a translation that must stay literal."
+metadata:
+  author: aolidev
+  version: "1.0.0"
+  repository: https://github.com/aolidev/aolidev-ai
 ---
 
 # My voice

@@ -136,8 +136,20 @@ The permission rules stop mistakes, not every form of a command. `git push origi
 Change it in both folders. `my-voice`, the reference files, the agent texts, and the sections "Rules", "Names" and "Start from dev" of `develop` must stay identical. A test checks this:
 
 ```bash
+pip install pytest pyyaml
 python3 -m pytest .claude/skills scripts -q
 ```
+
+The header of a skill has only the six fields that claude.ai accepts. One other field, such as `when_to_use` or `model`, stops the upload:
+
+| Field | Rule here |
+| --- | --- |
+| `name` | The same as the folder. It is also the command. |
+| `description` | What it does, when to use it, when not. The tool picks the skill on this text alone. 1,024 characters at most. |
+| `compatibility` | What the skill needs to run. 500 characters at most. |
+| `allowed-tools` | Tools that run without a permission prompt. Reads only, never a write or a push. Claude only. |
+| `metadata` | `author`, `version` and `repository`, all text. Raise `version` in both folders with each change. |
+| `license` | Not set, because this repository has no license yet. |
 
 Then run the install line again on each computer. A cloud container gets the new version when it is built again.
 
