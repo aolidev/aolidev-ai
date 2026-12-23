@@ -6,7 +6,7 @@ The repository served Claude only, and held the history of the old plugin. A new
 
 ## Design
 
-- `anthropic/` and `gemini/` each hold skills, agents and settings. `.claude` and `.agents` link to them.
+- `anthropic/` and `gemini/` each hold skills, agents and settings. `.claude/` and `.agents/` hold links to them. They are real folders, because Claude Code refuses a worktree when `.claude` itself is a link.
 - Target Google Antigravity, because Gemini CLI is retired. It reads the same `SKILL.md` files.
 - Four agents carry the model table of `develop`.
 - `docs/changes/` goes away. Git keeps it.

@@ -72,6 +72,6 @@ def test_settings():
     settings = json.loads((ROOT / ".claude/settings.json").read_text())
     assert settings["env"] == {"CAVEMAN_DEFAULT_MODE": "ultracave", "PONYTAIL_DEFAULT_MODE": "ultra"}
     assert settings["enabledPlugins"] == {"caveman@caveman": True, "ponytail@ponytail": True}
-    gemini = json.loads((ROOT / ".agents/settings.json").read_text())["permissions"]
+    gemini = json.loads((ROOT / "gemini/settings.json").read_text())["permissions"]
     for command in ("git push --force", "git commit --no-verify"):
         assert {f"command({command})", f"command(rtk {command})"} <= set(gemini["deny"])

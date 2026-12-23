@@ -10,7 +10,7 @@ Skills and agents for two coding tools. `anthropic/` is for Claude Code. `gemini
 | `gemini/rules/`, `gemini/plugin.json` | The always-on rule and the plugin file for Antigravity |
 | `docs/history.md`, `docs/plans/` | Decisions and plans. Agents read `history.md` first. |
 
-`.claude` and `.agents` are links to the two folders, so both tools load the skills in this repository without an install.
+`.claude/` and `.agents/` hold links to the two folders, so both tools load the skills in this repository without an install.
 
 Three tools are always on: caveman `ultracave` (short replies), ponytail `ultra` (small code) and rtk (short command output). `develop` and `author` stop when one is missing.
 
