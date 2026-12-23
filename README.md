@@ -123,17 +123,17 @@ This part follows Google's documentation and is not tested.
 | rtk | hook | hook on the computer, not documented in the cloud |
 | Block on `--force` and `--no-verify` | after `git push` or `git commit`, at any later place | only directly after `git push` or `git commit` |
 
-The permission rules stop mistakes, not every form of a command. `git push origin main -f`, `git push origin +main`, `git -C . push --force` and `git commit -n` pass the block. The ruleset on `main` in GitHub is the real protection.
+The permission rules stop mistakes, not every form of a command. `git push origin main -f`, `git push origin +main`, `git -C . push --force` and `git commit -n` pass the block. The ruleset on `dev` and `main` in GitHub is the real protection.
 
 ## Set up a project
 
 1. Claude: merge `anthropic/settings.json` into `.claude/settings.json`. Leave out `model` to keep the model of the project.
 2. Write an `AGENTS.md` with the install, check and run commands. Claude also needs a `CLAUDE.md` with the line `@AGENTS.md`.
-3. In GitHub, protect `main` and make the test check required.
+3. In GitHub, create `dev`, make it the default branch, and protect `dev` and `main`: pull request only, with the test check required. Conversations then start on `dev`, and cannot push to it.
 
 ## Change a skill
 
-Change it in both folders. `my-voice`, the reference files, the agent texts, and the sections "Rules" and "Names" of `develop` must stay identical. A test checks this:
+Change it in both folders. `my-voice`, the reference files, the agent texts, and the sections "Rules", "Names" and "Start from dev" of `develop` must stay identical. A test checks this:
 
 ```bash
 python3 -m pytest .claude/skills scripts -q

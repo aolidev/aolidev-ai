@@ -76,7 +76,7 @@ def test_shared_text_is_identical():
 
     def sections(home):
         text = (home / "skills/develop/SKILL.md").read_text().replace("`AGENTS.md` or `CLAUDE.md`", "`AGENTS.md`")
-        return [text.split(f"## {name}\n")[1].split("\n## ")[0] for name in ("Rules", "Names")]
+        return [text.split(f"## {name}\n")[1].split("\n## ")[0] for name in ("Rules", "Names", "Start from dev")]
     claude, gemini = ROOT / "anthropic", ROOT / "gemini"
     for name in AGENTS:
         assert body(claude / f"agents/{name}.md") == body(gemini / f"agents/{name}.md")

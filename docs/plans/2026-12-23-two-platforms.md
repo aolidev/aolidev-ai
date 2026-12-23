@@ -10,6 +10,7 @@ The repository served Claude only, and held the history of the old plugin. A new
 - Target Google Antigravity, because Gemini CLI is retired for personal accounts. It reads the same `SKILL.md` files.
 - Four agents carry the model table of `develop`.
 - `docs/changes/` goes away. Git keeps it.
+- A change branch starts from a fresh `dev`. `author` works through the Finops MCP server and needs no branch.
 - Branch, commit and pull request names carry a Conventional Commits type.
 
 ## Proof

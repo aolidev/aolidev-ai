@@ -4,7 +4,7 @@ description: "Takes published content from brief to saved draft: a guide, demo, 
 ---
 # Author
 
-Run every step in order. Stop only where a step says **Stop**, or when you are blocked.
+Run every step in order. A change to an existing document that needs no new visual goes straight to "Change a document". Stop only where a step says **Stop**, or when you are blocked.
 
 ## Always on
 
@@ -25,18 +25,24 @@ They stay on at all times: in every step, every command, every skill that this o
 
 1. Every fact, number and command has a primary source, read with Firecrawl. Never invent one and never write one from memory. Firecrawl does not work: stop and say so.
 2. The Finops MCP server owns the model format, the figure rules and the design. Its rules win over the files in `references/`.
-3. Save drafts only. Never publish. Never overwrite a draft or a media file that this run did not make.
-4. Work on the branch `docs/<slug>`. Commits and the pull request title start with `docs: `. The pull request description is 1 to 3 lines in `ultracave`: why, what, how. The files live in `docs/content/<slug>/`. A slug that exists: continue at the first missing file.
-5. A part that needs repository code is a separate change with the skill `develop`.
+3. Save drafts only. Never publish. Never overwrite a draft or a media file that this run did not make, unless the user names it.
+4. Content needs no code change: no branch, no commit, no pull request. All edits go through the Finops MCP server. Working files live in a temporary folder outside the repository. The site holds the only record.
+5. A new interactive control is code, and so is each part that needs repository code. Build it with the skill `develop`: own branch from `dev`, test, pull request. Then use it here.
 
 ## Steps
 
 1. **Brief.** Read `finops-how://authoring`, `finops-how://grammar/<type>` and `finops-how://guides`. For a guide, also read [references/article.md](references/article.md) and ask its questions in one message, each with a recommended answer. Write `brief.md`: kind, audience, outline, figures, interactive parts, sources. **Stop: the user accepts the brief.**
-2. **Text.** Research, then write `<slug>.md`. It holds every sentence, number, name and code line, and a list of sources. Mark each visual with one line: `Figure: <file>.svg - <the one message>` or `Interactive: <file>.html - <what the reader does>`.
-3. **Visuals.** Start one `engineer` per visual, all in one message, with the workspace option `inherit`. Tell it not to commit. Give each its line, the section text around it, the section "Always on", and the file to read first: [references/figures.md](references/figures.md) or [references/interactive.md](references/interactive.md). Each writes only its own file. Check each result yourself in a browser, light and dark, and fix every issue you can. **Stop: show the visuals and the text, the user accepts.** The approval covers the upload, the draft, the push and the pull request of this content.
+2. **Text.** Research, then write `<slug>.md`. It holds every sentence, number, name and code line, and a list of sources. Mark each visual with one line: `Figure: <file>.svg - <the one message>` or `Interactive: <file>.html - <what the reader does>`. Use an existing interactive control when one fits.
+3. **Visuals.** Start one `engineer` per figure, all in one message, with the workspace option `inherit`. Tell it not to commit. Give each its line, the section text around it, the section "Always on", and the file to read first: [references/figures.md](references/figures.md). A new interactive control goes through `develop` (rule 5), with [references/interactive.md](references/interactive.md) in its brief. Each writes only its own file. Check each result yourself in a browser, light and dark, and fix every issue you can. **Stop: show the visuals and the text, the user accepts.** The approval covers the upload and the draft.
 4. **Model.** Upload the visuals with `recfo_upload_media` and fix each rule number it returns in `rules`. Build `model.yaml` from the text. Run `recfo_verify_model` on the whole file until it has no errors.
 5. **Check.** Compare each number, name and command in the model with its source. Read the whole piece once more with `my-voice`.
-6. **Save.** `recfo_create_draft`, then `recfo_put_document_model`. An existing document: `recfo_find_draft`, then `recfo_export_document_yaml` for the current `seq` and `liveVersionId`. Write the draft id in `brief.md`. Add one line to `docs/history.md`. Commit the folder, push and open one pull request. The site holds the master copy, git holds the record.
+6. **Save.** `recfo_create_draft`, then `recfo_put_document_model`. Give the user the draft id.
+
+## Change a document
+
+1. `recfo_find_draft`, then `recfo_export_document_yaml` for the current text, `seq` and `liveVersionId`.
+2. Make the edit. Rules 1 to 3 and `my-voice` hold. Run `recfo_verify_model` on the whole text.
+3. **Stop: show the change, the user accepts.** Then save: `recfo_patch_item` or `recfo_put_item` for one item, `recfo_put_document_model` for more.
 
 Tell the user what is left to do: accept the interactive code when the draft is held, and publish. Both happen in admin.
 

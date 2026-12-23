@@ -32,7 +32,7 @@ Text that a person reads later (docs, plans, commits, comments) is not caveman. 
 6. Never change shared data or shared infrastructure. Give the user the command.
 7. A change in behaviour has a test. Write it before or after the code. For a bug, see the test fail on the old code first.
 8. Never skip, delete or weaken a test to get green.
-9. Work on a branch, never on `main`. Never force-push. Never skip a hook.
+9. Work on a change branch, never on `dev` or `main`. Never force-push. Never skip a hook.
 10. Run the tests, the app and the review before the push.
 11. Ask before anything outward: push, pull request, merge, publish, delete, or a write to a connected service. An approved plan covers its own push and pull request, and nothing else. A permission prompt still needs its own answer.
 12. Record each plan and decision in `docs/`. When you are blocked, stop and say what is missing.
@@ -55,7 +55,6 @@ Release tools read these names, so branches, commits and pull request titles all
 - Unit branch: `<type>/<slug>-<unit>`, for example `feat/csv-export-parser`.
 - A worktree that you create yourself: folder `<type>-<slug>-<unit>`. The tool names its own worktrees, there the branch carries the name.
 - Commit and pull request title: `<type>: <what changes>`. Add `!` after the type for a breaking change: `feat!: drop the old endpoint`.
-- The session requires another branch name: keep that branch. The commits and the pull request title still carry the type.
 - Pull request description: 1 to 3 lines in `ultracave`, no headings, no lists of files. The plan holds the detail.
 
   ```text
@@ -64,15 +63,28 @@ Release tools read these names, so branches, commits and pull request titles all
   How: cursor in `export.py`. Test: 50k rows, 2 s.
   ```
 
+## Start from dev
+
+A conversation starts on `dev`. It reads there and never edits, commits or pushes there. Only a change creates a branch, always from a fresh `dev`, before the first edit:
+
+```bash
+git fetch origin dev && git switch --no-track -c <type>/<slug> origin/dev
+```
+
+- The pull request goes into `dev`. The user moves `dev` to `main`.
+- The repository has no `dev`: use its default branch in place of `dev`.
+- The checkout has uncommitted work: **Stop**, ask what to do with it.
+- The session requires another branch name: keep that branch. When it has no commits of its own, run `git fetch origin dev && git merge --ff-only origin/dev`. The commits and the pull request title still carry the type.
+
 ## Steps
 
-**A change of a few lines with one obvious solution:** make it with its test, do steps 3 and 4, and add its line to `docs/history.md`. **Stop: ask once to push and open the pull request.** No plan and no subagents.
+**A change of a few lines with one obvious solution:** create the branch, make the change with its test, do steps 3 and 4, and add its line to `docs/history.md`. **Stop: ask once to push and open the pull request.** No plan and no subagents.
 
-1. **Plan.** Enter plan mode. Read `docs/history.md` first, then the code. Write the problem, the design, how to prove that it works, and the units of work. Each unit has its files, its test and its agent. **Stop: the user approves the plan.** The approval covers the push and the pull request. Create the change branch `<type>/<slug>` and commit the plan as `docs/plans/<YYYY-MM-DD>-<slug>.md`.
+1. **Plan.** Enter plan mode. Read `docs/history.md` first, then the code. Write the problem, the design, how to prove that it works, and the units of work. Each unit has its files, its test and its agent. **Stop: the user approves the plan.** The approval covers the push and the pull request. Create the change branch as in "Start from dev" and commit the plan as `docs/plans/<YYYY-MM-DD>-<slug>.md`.
 2. **Build.** One unit: build it yourself. More units: use subagents, as in "Fan out".
 3. **Test.** Run the full project check. Then run the app and look at the changed behaviour (skill `run`). Fix the cause of a red test.
 4. **Review.** Run `/code-review`. Add `/security-review` when the change touches auth, input, secrets, personal data or infrastructure. Ask of each new test: does it fail when the code is wrong? Fix the real findings, then repeat step 3.
-5. **Ship.** Add a `## Result` section to the plan: what changed, what was proven, what was not. Update `docs/history.md`. Push and open one pull request with a description of 1 to 3 lines. Fix red checks and review comments. The user merges.
+5. **Ship.** Add a `## Result` section to the plan: what changed, what was proven, what was not. Update `docs/history.md`. Push and open one pull request into `dev` with a description of 1 to 3 lines. Fix red checks and review comments. The user merges.
 
 The work drifts from the plan: correct the plan in the same branch. A new design, a new dependency or a wider scope needs a new approval.
 
@@ -87,7 +99,7 @@ Start all units that share no files in one message, one agent each. Units that s
 | Auth, data migration, concurrency, unclear design | `specialist` | `opus` |
 | A cause not found after two tries | `debugger` | `fable` |
 
-A unit that fails twice goes to the next row down. An agent file is not installed: use `general-purpose`, and set `model` and `isolation: "worktree"` yourself.
+A unit that fails twice goes to the next row down. An agent file is not installed: use `general-purpose`, and set `model` and `isolation: "worktree"` yourself. In place of `debugger`, it works in the current checkout.
 
 A new worktree starts from the default branch, not from the change branch. So give `mechanic`, `engineer` and `specialist` this first command. `debugger` does not get it: it changes no file and works in the current checkout.
 
