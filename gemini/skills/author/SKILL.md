@@ -1,6 +1,10 @@
 ---
 name: author
-description: "Takes published content from brief to saved draft: a guide, demo, blog post, map, figure or interactive part. Use when the user wants to write or change content for publication. Not for code in the repository (skill develop)."
+description: "Takes published content from brief to saved draft: a guide, demo, blog post, slide presentation, map, figure or interactive figure. Use to write, change or illustrate such content. Never publishes. Not for code or repository docs (skill develop)."
+compatibility: Requires the Finops MCP server, Firecrawl, a browser, Python 3, rtk, caveman and ponytail 5.
+metadata:
+  author: aolidev
+  version: "1.0.0"
 ---
 # Author
 

@@ -1,6 +1,10 @@
 ---
 name: develop
-description: "Takes a code change from request to pull request: plan, build with parallel subagents, test, review, ship. Use for any request to add, change, fix or refactor code, tests, infrastructure or repository docs, also when the user does not name this skill. Not for questions."
+description: "Takes a code change from request to pull request: plan, build with parallel subagents, test, review, ship. Use for any request to add, change, fix, refactor or remove code, tests, infrastructure or repository docs, also a bug report or a red test. Not for questions or site content (skill author)."
+compatibility: Requires git, GitHub, rtk, caveman, ponytail 5 and Firecrawl.
+metadata:
+  author: aolidev
+  version: "1.0.0"
 ---
 # Develop
 

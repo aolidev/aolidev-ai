@@ -136,8 +136,11 @@ The permission rules stop mistakes, not every form of a command. `git push origi
 Change it in both folders. `my-voice`, the reference files, the agent texts, and the sections "Rules", "Names" and "Start from dev" of `develop` must stay identical. A test checks this:
 
 ```bash
+pip install pytest pyyaml
 python3 -m pytest .claude/skills scripts -q
 ```
+
+The header of a skill may hold only `name`, `description`, `license`, `compatibility`, `allowed-tools` and `metadata`. claude.ai refuses the upload on any other field. Raise `version` with each change, and never put a write or a push in `allowed-tools`.
 
 Then run the install line again on each computer. A cloud container gets the new version when it is built again.
 

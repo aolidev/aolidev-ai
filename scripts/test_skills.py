@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ["author", "develop", "my-voice"]
@@ -15,7 +16,7 @@ both = pytest.mark.parametrize("home", [ROOT / "anthropic", ROOT / "gemini"], id
 def fields(path):
     head = re.match(r"---\n(.*?)\n---\n", path.read_text(), re.S)
     assert head, f"{path}: no frontmatter"
-    return dict(line.split(": ", 1) for line in head.group(1).splitlines())
+    return yaml.safe_load(head.group(1))
 
 
 @both
@@ -23,9 +24,20 @@ def test_skills_load(home):
     assert sorted(p.name for p in (home / "skills").iterdir()) == SKILLS
     for name in SKILLS:
         head = fields(home / "skills" / name / "SKILL.md")
-        assert set(head) <= ALLOWED
+        assert set(head) <= ALLOWED  # claude.ai refuses the upload on any other key
         assert head["name"] == name
-        assert 0 < len(head["description"].strip('"')) <= 1024
+        assert 0 < len(head["description"]) <= 1024 and not set("<>") & set(head["description"])
+        assert set(head["metadata"]) == {"author", "version"}
+        assert all(isinstance(value, str) for value in head["metadata"].values())
+        if name != "my-voice":  # it needs no tool
+            assert 0 < len(head["compatibility"]) <= 500
+
+
+def test_skills_pre_approve_reads_only():
+    reads = r"mcp__Finops_MCP__recfo_(find|export|verify)_\w+"
+    for name in SKILLS:
+        tools = fields(ROOT / "anthropic/skills" / name / "SKILL.md").get("allowed-tools", "")
+        assert not re.sub(reads, "", tools).strip(), f"{name}: {tools}"
 
 
 @both
