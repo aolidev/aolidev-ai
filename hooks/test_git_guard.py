@@ -60,7 +60,7 @@ class GitGuard(unittest.TestCase):
     def test_other_git_call_does_not_move_the_check(self):
         with tempfile.TemporaryDirectory() as main:
             git_repo(main, "main")
-            self.assertEqual(decision(guard(main, f'git commit -m "$(git -C {self.d} log -1 --format=%s)"')), "deny")
+            self.assertEqual(guard(main, f'git commit -m "$(git -C {self.d} log -1 --format=%s)"'), "deny")
 
     def test_commit_on_dev_blocked(self):
         with tempfile.TemporaryDirectory() as d:
