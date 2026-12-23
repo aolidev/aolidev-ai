@@ -27,14 +27,14 @@ def test_skills_load(home):
         assert set(head) <= ALLOWED  # claude.ai refuses the upload on any other key
         assert head["name"] == name
         assert 0 < len(head["description"]) <= 1024 and not set("<>") & set(head["description"])
-        assert set(head["metadata"]) == {"author", "version", "repository"}
+        assert set(head["metadata"]) == {"author", "version"}
         assert all(isinstance(value, str) for value in head["metadata"].values())
         if name != "my-voice":  # it needs no tool
             assert 0 < len(head["compatibility"]) <= 500
 
 
 def test_skills_pre_approve_reads_only():
-    reads = r"Read|Grep|Glob|Bash\(rtk --version\)|mcp__(claude_ai_)?Finops_MCP__recfo_(find|export|verify|query|list|read)_\w+"
+    reads = r"mcp__Finops_MCP__recfo_(find|export|verify)_\w+"
     for name in SKILLS:
         tools = fields(ROOT / "anthropic/skills" / name / "SKILL.md").get("allowed-tools", "")
         assert not re.sub(reads, "", tools).strip(), f"{name}: {tools}"

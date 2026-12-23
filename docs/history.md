@@ -26,7 +26,7 @@
 
 ## Changes
 
-- 2026-12-23 Full headers for the three skills: sharper triggers, needs, version, tools without a prompt.
+- 2026-12-23 Skill headers name the triggers, the needs and the version.
 - 2026-12-23 Folders for Claude and Gemini, four agents, setup guide. [Plan](plans/2026-12-23-two-platforms.md)
 - 2026-12-23 Three skills replace the plugin. [Plan](plans/2026-12-23-three-skills.md)
 - Before 2026-12-23: see the git history of `docs/changes/`.

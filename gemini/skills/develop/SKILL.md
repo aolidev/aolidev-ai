@@ -1,11 +1,10 @@
 ---
 name: develop
-description: "Takes a change to a repository from request to pull request: plan, build with parallel subagents, test, review, ship. Use when the user asks to add, build, implement, change, fix, debug, refactor, rename, migrate, upgrade or remove code, tests, configuration, CI, infrastructure or repository docs, or reports a bug, a red test or an error to repair, also when they do not name this skill or call the change small. Not for a question, an explanation or a review that changes no file, and not for content of the finops.how site (skill author)."
-compatibility: "Designed for Google Antigravity. Requires git, a GitHub repository, rtk, and the plugins caveman and ponytail 5 or newer. Uses Firecrawl to read outside docs, and the agents mechanic, engineer, specialist and debugger when they are installed."
+description: "Takes a code change from request to pull request: plan, build with parallel subagents, test, review, ship. Use for any request to add, change, fix, refactor or remove code, tests, infrastructure or repository docs, also a bug report or a red test. Not for questions or site content (skill author)."
+compatibility: Requires git, GitHub, rtk, caveman, ponytail 5 and Firecrawl.
 metadata:
   author: aolidev
   version: "1.0.0"
-  repository: https://github.com/aolidev/aolidev-ai
 ---
 # Develop
 

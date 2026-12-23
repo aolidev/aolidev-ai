@@ -1,11 +1,10 @@
 ---
 name: author
-description: "Takes published content from brief to saved draft: research, text, SVG figures, interactive parts, model, check. Use when the user asks to write, draft, extend, correct, illustrate or restructure a guide, demo, blog post, article, slide presentation or map, to draw a figure, or to make an interactive figure, component or simulator, also when they do not name this skill or the site finops.how. Saves drafts through the Finops MCP server and never publishes. Not for code or repository docs (skill develop), and not for an email, ticket or message (skill my-voice)."
-compatibility: "Designed for Google Antigravity. Requires the Finops MCP server with a key of scope draft, or code for interactive parts, Firecrawl for sources, a browser to check visuals, Python 3 for scripts/verify_svg.py, rtk, the plugins caveman and ponytail 5 or newer, and the skills my-voice and develop."
+description: "Takes published content from brief to saved draft: a guide, demo, blog post, slide presentation, map, figure or interactive figure. Use to write, change or illustrate such content. Never publishes. Not for code or repository docs (skill develop)."
+compatibility: Requires the Finops MCP server, Firecrawl, a browser, Python 3, rtk, caveman and ponytail 5.
 metadata:
   author: aolidev
   version: "1.0.0"
-  repository: https://github.com/aolidev/aolidev-ai
 ---
 # Author
 

@@ -140,16 +140,7 @@ pip install pytest pyyaml
 python3 -m pytest .claude/skills scripts -q
 ```
 
-The header of a skill has only the six fields that claude.ai accepts. One other field, such as `when_to_use` or `model`, stops the upload:
-
-| Field | Rule here |
-| --- | --- |
-| `name` | The same as the folder. It is also the command. |
-| `description` | What it does, when to use it, when not. The tool picks the skill on this text alone. 1,024 characters at most. |
-| `compatibility` | What the skill needs to run. 500 characters at most. |
-| `allowed-tools` | Tools that run without a permission prompt. Reads only, never a write or a push. Claude only. |
-| `metadata` | `author`, `version` and `repository`, all text. Raise `version` in both folders with each change. |
-| `license` | Not set, because this repository has no license yet. |
+The header of a skill may hold only `name`, `description`, `license`, `compatibility`, `allowed-tools` and `metadata`. claude.ai refuses the upload on any other field. Raise `version` with each change, and never put a write or a push in `allowed-tools`.
 
 Then run the install line again on each computer. A cloud container gets the new version when it is built again.
 
