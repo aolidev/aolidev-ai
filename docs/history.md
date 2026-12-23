@@ -7,6 +7,7 @@
 - Branches, commits and pull request titles carry a Conventional Commits type (`feat`, `fix`, `docs` and so on), because release tools read them. A pull request description is 1 to 3 lines: why, what, how. The plan holds the detail. (2026-12-23)
 - A conversation starts on `dev` and never pushes there. A change gets a fresh branch from `dev`, and its pull request goes into `dev`. This repository has no `dev`, so `main` takes its place. (2026-12-23)
 - `author` changes no repository file. It edits through the Finops MCP server, and the site holds the only record. A new interactive control is code and goes through `develop`. (2026-12-23)
+- No CI in this repository, and no AI review. Run the check in `AGENTS.md` before a push. (2026-12-23)
 - Four agents, `mechanic`, `engineer`, `specialist` and `debugger`, so that the file sets the model and not the prompt. (2026-12-23)
 - Three skills: `develop`, `author`, `my-voice`. The rules are inside `develop`. (2026-12-23)
 - caveman `ultracave`, ponytail 5 `ultra` and rtk are always on, in the main session and in subagents. They install with their own commands, newest release. No script here. The project settings turn on both plugins and set the levels, and the skills stop when a tool is off. Cost: no work in a session where an install failed. (2026-12-23)
@@ -20,7 +21,7 @@
 
 - Run `develop` in Antigravity with a signed-in account. Only the plugin check and the install are proven.
 - Move each project off the old plugin on the day this reaches `main` (README).
-- Settings and CI do not match the approvals yet: a push still asks for permission, and CI still runs an AI review.
+- Settings do not match the approvals yet: a push still asks for permission.
 
 ## Changes
 
