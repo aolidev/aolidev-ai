@@ -22,7 +22,7 @@ Text that a person reads later (docs, plans, commits, pull requests, comments) i
 
 1. Make the smallest change that fully works. Use what exists first.
 2. Ask before you add a dependency.
-3. Take library code from the official docs, read with Firecrawl. Never from memory. Firecrawl does not work: stop and say so.
+3. Before you write code against an outside library, API or GitHub repository, read its official docs with Firecrawl (its skill or its MCP tools). The standard library of the language, and a call the repository already uses, need no lookup. Firecrawl does not work: stop and say so.
 4. Never edit a generated file. Run its generator.
 5. Check auth and input at every boundary. Never print, log or commit a secret.
 6. Never change shared data or shared infrastructure. Give the user the command.
@@ -59,7 +59,9 @@ git checkout -b <slug>-<unit> <change-branch>
 
 Also give it: its unit from the plan, the path of the plan, the files to read, the test that proves the unit, and the sections "Always on" and "Rules" of this skill. It tests its unit, commits on its branch, never pushes, and reports what it did and what it could not prove.
 
-Then merge each unit branch into the change branch and delete it.
+The main session reads the outside docs first and puts the facts in the brief, so that a subagent does not look them up again.
+
+Then merge each unit branch into the change branch, and remove its worktree and its branches.
 
 Set `model` on every subagent, and `effort` where the table names one:
 
