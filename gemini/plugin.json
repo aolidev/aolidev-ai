@@ -1,0 +1,8 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "aolidev-ai",
+  "displayName": "aolidev-ai",
+  "version": "1.0.0",
+  "description": "Skills, agents and rules for code changes and published content.",
+  "repository": "https://github.com/aolidev/aolidev-ai"
+}

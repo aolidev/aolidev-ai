@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "ask": [
+      "command(git push)",
+      "command(rtk git push)",
+      "command(gh pr create)",
+      "command(rtk gh pr create)",
+      "command(gh pr merge)",
+      "command(rtk gh pr merge)"
+    ],
+    "deny": [
+      "command(git push --force)",
+      "command(rtk git push --force)",
+      "command(git push --force-with-lease)",
+      "command(rtk git push --force-with-lease)",
+      "command(git push -f)",
+      "command(rtk git push -f)",
+      "command(git commit --no-verify)",
+      "command(rtk git commit --no-verify)"
+    ]
+  }
+}

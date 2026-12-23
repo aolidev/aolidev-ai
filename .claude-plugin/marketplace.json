@@ -1,6 +1,0 @@
-{
-  "name": "aolidev-ai",
-  "owner": { "name": "Oliver Assad" },
-  "metadata": { "description": "Agentic SDLC for Claude Code." },
-  "plugins": [{ "name": "aolidev-ai", "source": "./", "description": "Agentic SDLC for Claude Code." }]
-}

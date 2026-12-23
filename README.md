@@ -1,94 +1,151 @@
 # aolidev-ai
 
-A Claude Code plugin with two workflows: `/develop` for code and `/author` for published content. Agents do the work. Skills hold the rules. Hooks make the rules hold.
+Skills and agents for two coding tools. `anthropic/` is for Claude Code. `gemini/` is for Google Antigravity, the tool that replaced Gemini CLI for personal accounts on June 18, 2026. Both folders give the same workflow.
 
 | Path | What |
 | --- | --- |
-| `CLAUDE.md` | The team core: 12 rules. A hook injects it at session start and into every subagent. |
-| `agents/` | 8 agents: `architect`, `engineer`, `reviewer`, `tester`, `debugger`, `writer`, `visual`, `design-import`. |
-| `skills/` | 2 commands (`/develop`, `/author`) and 10 skills that the agents load. |
-| `hooks/` | `hooks.json` and one Python script per rule, each with a test. |
-| `evals/` | Plugin evals. Run with `claude plugin eval`. |
-| `docs/changes/` | The intent and plan of each change to this plugin. |
+| `anthropic/skills/`, `gemini/skills/` | `develop` (a code change, from request to pull request), `author` (published content, from brief to draft), `my-voice` (writing style) |
+| `anthropic/agents/`, `gemini/agents/` | `mechanic`, `engineer`, `specialist`, `debugger`. Each file sets the model. |
+| `anthropic/settings.json`, `gemini/settings.json` | Permission rules. The Claude file also sets the model `fable`, turns on the plugins and sets their levels. |
+| `gemini/rules/`, `gemini/plugin.json` | The always-on rule and the plugin file for Antigravity |
+| `docs/history.md`, `docs/plans/` | Decisions and plans. Agents read `history.md` first. |
 
-## Install
+`.claude/` and `.agents/` hold links to the two folders, so both tools load the skills in this repository without an install.
 
-rtk, caveman and ponytail are separate tools. Each comes from its own kit, with its own hooks, and each plugin adds its own mode lines to every subagent. `scripts/install.sh` runs the install steps from each kit's docs and sets the mode levels (`ultracave`, `ultra`) in `~/.config/caveman/config.json` and `~/.config/ponytail/config.json`. It needs `node` and `claude` on the PATH. It is safe to run again.
+Three tools are always on: caveman `ultracave` (short replies), ponytail `ultra` (small code) and rtk (short command output). `develop` and `author` stop when one is missing.
 
-Run the same line on a local machine and as the cloud environment's setup script:
+## Claude: computer
 
-```sh
-curl -fsSL https://raw.githubusercontent.com/aolidev/aolidev-ai/main/scripts/install.sh | bash
-```
+1. Install Claude Code and sign in.
+2. Install rtk. On a Mac:
 
-The rtk installer writes to `~/.local/bin` unless `RTK_INSTALL_DIR` names another folder. That folder must be on the PATH, or `rtk init` fails. In a cloud setup script, put `RTK_INSTALL_DIR=/usr/local/bin` before `bash` so that `rtk` is on the PATH, and end the line with `|| echo "install failed"`, because a failed setup script stops the session.
+   ```bash
+   brew install rtk && rtk init -g --agent claude && rtk --version
+   ```
 
-For a project, add these lines to its `.claude/settings.json` instead of the plugin installs:
+3. Install caveman and ponytail:
 
-```json
-{
-  "extraKnownMarketplaces": {
-    "aolidev-ai": { "source": { "source": "github", "repo": "aolidev/aolidev-ai" } },
-    "caveman": { "source": { "source": "github", "repo": "JuliusBrussee/caveman" } },
-    "ponytail": { "source": { "source": "github", "repo": "DietrichGebert/ponytail" } }
-  },
-  "enabledPlugins": { "aolidev-ai@aolidev-ai": true, "caveman@caveman": true, "ponytail@ponytail": true },
-  "env": { "CAVEMAN_DEFAULT_MODE": "ultracave", "PONYTAIL_DEFAULT_MODE": "ultra" }
-}
-```
+   ```bash
+   claude plugin marketplace add JuliusBrussee/caveman && claude plugin install caveman@caveman
+   claude plugin marketplace add DietrichGebert/ponytail && claude plugin install ponytail@ponytail
+   ```
 
-Composio is a claude.ai connector: connect Linear, GitHub and Firecrawl there.
+4. Install the skills and agents. Run it again to update them:
 
-Then ask Claude once to prepare the project (skill `aolidev-ai:new-project`). It writes the project `CLAUDE.md`, `REVIEW.md` and `.claude/project.json` (the source and test globs and the check command that the hooks use).
+   ```bash
+   rm -rf /tmp/aolidev-ai && git clone --depth 1 https://github.com/aolidev/aolidev-ai /tmp/aolidev-ai && mkdir -p ~/.claude && cp -r /tmp/aolidev-ai/anthropic/skills /tmp/aolidev-ai/anthropic/agents ~/.claude/
+   ```
 
-## The two workflows
+5. Set the levels in `~/.claude/settings.json`:
 
-`/develop [ask | ticket | slug] [stage]` runs a code change. It reads `docs/changes/<slug>/` and runs the next stage.
+   ```json
+   { "env": { "CAVEMAN_DEFAULT_MODE": "ultracave", "PONYTAIL_DEFAULT_MODE": "ultra" } }
+   ```
 
-| Stage | Who | Output | Gate |
-| --- | --- | --- | --- |
-| intent | main session with the operator | `intent.md` | Operator accepts |
-| plan | `architect` | `plan.md` (design and tickets), briefs, Linear tickets | Operator accepts |
-| build | one `engineer` per ticket, in a worktree | one commit per ticket | Project check green |
-| verify | `reviewer`; `tester` for a milestone or a visible change | `verdicts/<ticket>.md` | Push gate: PASS for HEAD |
-| ship | main session | pull request into `dev` | Operator merges |
+6. Connect Firecrawl, and the Finops MCP server for `author`, at https://claude.ai/customize/connectors.
 
-`/author [kind] [topic | draft id] [stage]` runs a piece of content: a guide, a blog post, a map, a figure or an interactive part. It keeps its state in `docs/content/<slug>/`.
+## Claude: cloud containers
 
-| Stage | Who | Output | Gate |
-| --- | --- | --- | --- |
-| brief | main session with the operator | `brief.md` | Operator accepts |
-| text | `writer` | `<slug>.md` with sources | `my-voice` check |
-| visuals | one `visual` per figure or component | SVG or self-contained HTML | Its verifier and audit |
-| model | `model-author` (a project agent) | the model, from the project grammar | Project validator clean |
-| save | `model-author` | a draft through the project MCP | Drafts only; the operator publishes |
+A container starts empty, so its setup script installs everything. Do this once for each environment.
 
-A part that needs repository code (a new block type, a runtime) leaves `/author` and becomes a `/develop` change.
+1. Open the environment settings on claude.ai/code.
+2. Paste this as the setup script. A line that fails prints its name and does not stop the session.
 
-## Hooks
+   ```bash
+   curl -fsSL https://github.com/rtk-ai/rtk/releases/latest/download/rtk-x86_64-unknown-linux-musl.tar.gz | tar xz -C /usr/local/bin rtk && rtk init -g --agent claude --auto-patch || echo "rtk failed"
+   claude plugin marketplace add JuliusBrussee/caveman && claude plugin install caveman@caveman || echo "caveman failed"
+   claude plugin marketplace add DietrichGebert/ponytail && claude plugin install ponytail@ponytail || echo "ponytail failed"
+   rm -rf /tmp/aolidev-ai && git clone --depth 1 https://github.com/aolidev/aolidev-ai /tmp/aolidev-ai && mkdir -p ~/.claude && cp -r /tmp/aolidev-ai/anthropic/skills /tmp/aolidev-ai/anthropic/agents ~/.claude/ || echo "aolidev-ai failed"
+   ```
 
-| Hook | Enforces |
-| --- | --- |
-| `inject.py` | Team core at session start (also after compact, resume, clear, fork) and in every subagent |
-| `git_guard.py` | No absolute tool paths, `--no-verify`, force-push, or commit on `main` or `dev` |
-| `test_guard.py` | A source commit has a test, or `no-test: <reason>` |
-| `push_gate.py` | A push or pull request needs a PASS verdict for HEAD |
-| `outward_ask.py` | Outward writes through Composio ask the operator |
-| `web_guard.py` | No WebSearch or WebFetch: library docs come from Firecrawl |
+3. Add the variables `CAVEMAN_DEFAULT_MODE=ultracave` and `PONYTAIL_DEFAULT_MODE=ultra`.
+4. Allow network access to `github.com`, `raw.githubusercontent.com` and `release-assets.githubusercontent.com`, or use full access.
+5. Start a new session and type `/develop`. The skill checks the three tools first.
 
-Test the hooks and the skill scripts: `python3 -m pytest hooks/ skills/ scripts/`.
+For chats on claude.ai, upload each folder of `anthropic/skills/` as a zip at https://claude.ai/customize/skills/yours. Upload it again after a change.
 
-Run the evals. They need `bwrap` and `socat` for the sandbox, and caveman and ponytail installed.
+## Gemini: computer
 
-1. Copy the plugins into each case: `evals/deps.sh`. Run it again after each change to the plugin.
-2. Run the suite with a temp folder outside `/tmp`, because the eval sandbox blocks writes to `/tmp`:
+1. Install Antigravity CLI, then run `agy` once and sign in:
+
+   ```bash
+   curl -fsSL https://antigravity.google/cli/install.sh | bash
+   ```
+
+2. Install rtk (`brew install rtk` on a Mac), then connect it:
+
+   ```bash
+   rtk init -g --agent antigravity
+   ```
+
+3. Install caveman and ponytail:
+
+   ```bash
+   npx -y github:JuliusBrussee/caveman -- --only antigravity-cli
+   agy plugin install https://github.com/DietrichGebert/ponytail
+   ```
+
+4. Install this repository as a plugin:
+
+   ```bash
+   rm -rf /tmp/aolidev-ai && git clone --depth 1 https://github.com/aolidev/aolidev-ai /tmp/aolidev-ai && agy plugin install /tmp/aolidev-ai/gemini
+   ```
+
+5. Copy the `permissions` block of `gemini/settings.json` into `~/.gemini/antigravity-cli/settings.json`.
+6. Connect Firecrawl and the Finops MCP server with `agy mcp add`.
+7. Check with `agy plugin list`: it shows aolidev-ai, caveman, ponytail and rtk.
+
+## Gemini: cloud containers
+
+Google's cloud containers (Remote Agents) do not load the plugins of your computer. They load `AGENTS.md` and `.agents/skills/` from the project, and skills that you upload.
+
+1. In the Antigravity App, open **Plugins** > **Skills** and add the folders `develop`, `author` and `my-voice` from `gemini/skills/`. Add `ultracave` and `ponytail` from `~/.gemini/config/plugins/`.
+2. Copy the text of `gemini/rules/tools.md`, without its first block, into the `AGENTS.md` of the project.
+3. In **Project Settings** > **Environment** > **Setup script**, install rtk:
+
+   ```bash
+   mkdir -p ~/.local/bin && curl -fsSL https://github.com/rtk-ai/rtk/releases/latest/download/rtk-x86_64-unknown-linux-musl.tar.gz | tar xz -C ~/.local/bin rtk
+   ```
+
+This part follows Google's documentation and is not tested.
+
+## What is the same, and what is not
+
+| | Claude Code | Antigravity |
+| --- | --- | --- |
+| Skills, and `/develop`, `/author` | same | same |
+| Plan and approval | plan mode | `/plan` |
+| Parallel agents, own worktree | `isolation: worktree` | workspace option `branch` |
+| Models: small, normal, hard, last try | `sonnet` low, `sonnet`, `opus`, `fable` | `flash_lite`, `flash`, `pro`, `pro` |
+| Code review | `/code-review` | a `specialist` agent with `ponytail-review` |
+| Security review | `/security-review` | a `specialist` agent |
+| Start of caveman and ponytail | hooks, in each session and agent | the always-on rule, which the model follows |
+| rtk | hook | hook on the computer, not documented in the cloud |
+| Block on `--force` and `--no-verify` | after `git push` or `git commit`, at any later place | only directly after `git push` or `git commit` |
+
+The permission rules stop mistakes, not every form of a command. `git push origin main -f`, `git push origin +main`, `git -C . push --force` and `git commit -n` pass the block. The ruleset on `dev` and `main` in GitHub is the real protection.
+
+## Set up a project
+
+1. Claude: merge `anthropic/settings.json` into `.claude/settings.json`. Leave out `model` to keep the model of the project.
+2. Write an `AGENTS.md` with the install, check and run commands. Claude also needs a `CLAUDE.md` with the line `@AGENTS.md`.
+3. In GitHub, create `dev`, make it the default branch, and protect `dev` and `main`: pull request only, with the test check required. Conversations then start on `dev`, and cannot push to it.
+
+## Change a skill
+
+Change it in both folders. `my-voice`, the reference files, the agent texts, and the sections "Rules", "Names" and "Start from dev" of `develop` must stay identical. A test checks this:
 
 ```bash
-mkdir -p ~/.evaltmp && TMPDIR=~/.evaltmp claude plugin eval . --scaffold --allow-tools Bash Write Edit Read Skill Agent -j 4 --judge-model sonnet --no-publish
+python3 -m pytest .claude/skills scripts -q
 ```
 
-`--scaffold` runs each case's `scaffold.sh`, which sets up the workspace and `.claude/`.
+Then run the install line again on each computer. A cloud container gets the new version when it is built again.
 
-## Change this plugin
+## Move a project off the old plugin
 
-Work on a branch through `/develop`. Bump `version` in `.claude-plugin/plugin.json`. Open a pull request and squash-merge it. The `Protect main` ruleset blocks direct pushes, force-pushes and other merge methods. Then publish a GitHub release `v<version>`.
+Prepare steps 1 to 3 on a branch or in a note, then do them on the same day as the merge of this version into `main`. Before the merge, the install line finds no skills. After it, the plugin is gone.
+
+1. Replace the `install.sh` line in each cloud setup script with the setup script above.
+2. In the project's `.claude/settings.json`, remove `aolidev-ai` from `enabledPlugins` and `extraKnownMarketplaces`.
+3. In the project's rules, remove the prefix `aolidev-ai:` from skill names, and each reference to an agent or hook of the plugin.
+4. On a computer: `claude plugin uninstall aolidev-ai@aolidev-ai`, then `claude plugin marketplace remove aolidev-ai`.
