@@ -1,6 +1,6 @@
 ---
 name: my-voice
-description: "Oliver's writing voice for any text a person reads - docs, guides, tickets, pull requests, emails, slides. Strict ASD-STE100, teacher's register, why-what-how, shortest simple words, no AI-writing markers. Use before writing or editing such text."
+description: "Oliver's writing voice for any text a person reads - docs, guides, tickets, emails, slides. Strict ASD-STE100, teacher's register, why-what-how, shortest simple words, no AI-writing markers. Use before writing or editing such text."
 ---
 
 # My voice

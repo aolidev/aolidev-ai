@@ -20,7 +20,7 @@ They stay on at all times: in every step, every command, every skill that this o
 
 **Agents.** Put this section in the brief of every subagent. The first line of its report is `Modes: caveman <level>, ponytail <level>, rtk <version>`, from the skills it read and from `rtk --version`. The line is missing or a level is wrong: do not accept the work, start the agent again with the tools on.
 
-Text that a person reads later (docs, plans, commits, pull requests, comments) is not caveman. It follows the skill `my-voice`.
+Text that a person reads later (docs, plans, commits, comments) is not caveman. It follows the skill `my-voice`. One exception: a pull request description is `ultracave`, see "Names".
 
 ## Rules
 
@@ -56,6 +56,13 @@ Release tools read these names, so branches, commits and pull request titles all
 - A worktree that you create yourself: folder `<type>-<slug>-<unit>`. The tool names its own worktrees, there the branch carries the name.
 - Commit and pull request title: `<type>: <what changes>`. Add `!` after the type for a breaking change: `feat!: drop the old endpoint`.
 - The session requires another branch name: keep that branch. The commits and the pull request title still carry the type.
+- Pull request description: 1 to 3 lines in `ultracave`, no headings, no lists of files. The plan holds the detail.
+
+  ```text
+  Why: export timed out above 10k rows.
+  What: stream rows, no full load.
+  How: cursor in `export.py`. Test: 50k rows, 2 s.
+  ```
 
 ## Steps
 
@@ -65,7 +72,7 @@ Release tools read these names, so branches, commits and pull request titles all
 2. **Build.** One unit: build it yourself. More units: use subagents, as in "Fan out".
 3. **Test.** Run the full project check. Then run the app and look at the changed behaviour (`/browser` for a web page). Fix the cause of a red test.
 4. **Review.** Start a new `specialist` that did not build the change. It reviews `git diff <default branch>...HEAD` with the skill `ponytail-review` and changes no file. Start a second one for a security review when the change touches auth, input, secrets, personal data or infrastructure. Ask of each new test: does it fail when the code is wrong? Fix the real findings, then repeat step 3.
-5. **Ship.** Add a `## Result` section to the plan: what changed, what was proven, what was not. Update `docs/history.md`. Push and open one pull request. Fix red checks and review comments. The user merges.
+5. **Ship.** Add a `## Result` section to the plan: what changed, what was proven, what was not. Update `docs/history.md`. Push and open one pull request with a description of 1 to 3 lines. Fix red checks and review comments. The user merges.
 
 The work drifts from the plan: correct the plan in the same branch. A new design, a new dependency or a wider scope needs a new approval.
 
