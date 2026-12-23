@@ -31,3 +31,5 @@ Sources, read 2026-12-23: https://code.claude.com/docs/en/permission-modes, http
 - 2026-12-23 qa round 1 of 8039d4c: FAIL, the push gate refused the log commit
 - 2026-12-23 qa round 1 findings fixed, d355d9c
 - 2026-12-23 qa round 2 of d355d9c: FAIL, `-h` hid a repository write, and `-C` of another git call moved the check
+- 2026-12-23 qa round 2 findings fixed, 60269f8
+- 2026-12-23 qa round 3 of 60269f8: PASS. Open: push_gate reads HEAD before the line runs, so a commit and a push in one line skip the verdict
