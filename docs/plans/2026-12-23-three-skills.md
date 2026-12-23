@@ -18,3 +18,19 @@ The plugin had 7 agents, 6 hooks and 12 skills. The workflow was long, and it re
 - `python3 -m pytest .claude/skills scripts -q` passes.
 - A live run starts `develop` from a normal request and stops for the plan.
 - A live run starts subagents in worktrees from the change branch, and caveman, ponytail and rtk are active inside them.
+
+## Result
+
+Three skills, about 3,500 words in place of 5,500.
+
+Proven in live runs in a test repository:
+
+- `develop` started by itself from a normal request and stopped for the plan.
+- Two units ran in parallel, each from the change branch, and were merged. Worktrees and unit branches were removed.
+- caveman `ultracave` and ponytail `ultra` were active inside both subagents, from their own hooks.
+- `/code-review` ran and found one real bug. It was fixed with a test that failed first.
+- The first run stopped a unit that needed only the standard library. The docs rule now covers outside libraries only.
+
+Not proven: rtk inside a subagent, the push and the pull request, `author`, and the upload to claude.ai.
+
+Not done: the settings still ask before a push, and CI still runs an AI review.
