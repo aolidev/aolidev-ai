@@ -27,6 +27,15 @@ In a cloud setup script, put `RTK_INSTALL_DIR=/usr/local/bin` before `bash`, and
 
 Upload each folder of `.claude/skills/` once at https://claude.ai/customize/skills/yours. The skills then load in cloud and local sessions. Upload a skill again after it changes.
 
+## Move a project off the old plugin
+
+Do this before the plugin leaves `main`, because a new machine cannot install it after that.
+
+1. Upload the skills to the claude.ai account.
+2. In the project's `.claude/settings.json`, remove `aolidev-ai` from `enabledPlugins` and `extraKnownMarketplaces`.
+3. In its rules, remove the prefix `aolidev-ai:` from skill names, and remove each reference to an agent or hook of the plugin.
+4. Do the steps in "Set up a project".
+
 ## Set up a project
 
 1. Copy `.claude/settings.json`.

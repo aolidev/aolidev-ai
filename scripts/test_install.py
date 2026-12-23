@@ -56,6 +56,12 @@ class Install(unittest.TestCase):
         p, _, _ = run(fail="aolidev-ai@aolidev-ai")
         self.assertEqual(p.returncode, 0, p.stderr)
 
+    def test_keeps_the_old_plugin_when_the_rules_download_fails(self):
+        p, _, log = run(fail="AGENTS.md")
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("failed: rules", p.stderr)
+        self.assertNotIn("claude plugin uninstall aolidev-ai@aolidev-ai", log)
+
     def test_installs_rtk_when_version_differs(self):
         p, _, log = run(rtk_version="rtk 1.3.0")
         self.assertEqual(p.returncode, 0, p.stderr)

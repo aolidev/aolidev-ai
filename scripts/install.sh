@@ -29,11 +29,13 @@ done
 
 # The rules apply to every project through the user rules folder.
 mkdir -p "$HOME/.claude/rules"
-curl -fsSL https://raw.githubusercontent.com/aolidev/aolidev-ai/main/AGENTS.md -o "$HOME/.claude/rules/aolidev-ai.md" || failed+=(rules)
-
-# The old plugin is replaced by these rules and the claude.ai account skills. Absent on a new machine.
-claude plugin uninstall aolidev-ai@aolidev-ai >/dev/null 2>&1 || true
-claude plugin marketplace remove aolidev-ai >/dev/null 2>&1 || true
+if curl -fsSL https://raw.githubusercontent.com/aolidev/aolidev-ai/main/AGENTS.md -o "$HOME/.claude/rules/aolidev-ai.md"; then
+  # The rules and the claude.ai account skills replace the old plugin. It is absent on a new machine.
+  claude plugin uninstall aolidev-ai@aolidev-ai >/dev/null 2>&1 || true
+  claude plugin marketplace remove aolidev-ai >/dev/null 2>&1 || true
+else
+  failed+=(rules)
+fi
 
 # Mode levels: the defaultMode field of each plugin's config file. Keeps the other keys.
 mode() {
