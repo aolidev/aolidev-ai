@@ -68,13 +68,13 @@ Release tools read these names, so branches, commits and pull request titles all
 A conversation starts on `dev`. It reads there and never edits, commits or pushes there. Only a change creates a branch, always from a fresh `dev`, before the first edit:
 
 ```bash
-git fetch origin dev && git switch --no-track -c <type>/<slug> origin/dev
+git fetch origin +dev:refs/remotes/origin/dev && git switch --no-track -c <type>/<slug> origin/dev
 ```
 
 - The pull request goes into `dev`. The user moves `dev` to `main`.
 - The repository has no `dev`: use its default branch in place of `dev`.
 - The checkout has uncommitted work: **Stop**, ask what to do with it.
-- The session requires another branch name: keep that branch. When it has no commits of its own, run `git fetch origin dev && git merge --ff-only origin/dev`. The commits and the pull request title still carry the type.
+- The session requires another branch name: keep that branch. When it has no commits of its own, run `git fetch origin +dev:refs/remotes/origin/dev && git merge --ff-only origin/dev`. The commits and the pull request title still carry the type.
 
 ## Steps
 

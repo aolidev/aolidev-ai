@@ -36,7 +36,7 @@ They stay on at all times: in every step, every command, every skill that this o
 3. **Visuals.** Start one subagent per figure, all in one message, model `sonnet`. Give each its line, the section text around it, the section "Always on", and the file to read first: [references/figures.md](references/figures.md). A new interactive control goes through `develop` (rule 5), with [references/interactive.md](references/interactive.md) in its brief. Each writes only its own file. Check each result yourself in a browser, light and dark, and fix every issue you can. **Stop: show the visuals and the text, the user accepts.** The approval covers the upload and the draft.
 4. **Model.** Upload the visuals with `recfo_upload_media` and fix each rule number it returns in `rules`. Build `model.yaml` from the text. Run `recfo_verify_model` on the whole file until it has no errors.
 5. **Check.** Compare each number, name and command in the model with its source. Read the whole piece once more with `my-voice`.
-6. **Save.** `recfo_create_draft`, then `recfo_put_document_model`. Give the user the draft id.
+6. **Save.** `recfo_create_draft`, then `recfo_put_document_model`. An existing document: save as in "Change a document". Give the user the draft id.
 
 ## Change a document
 
