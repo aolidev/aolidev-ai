@@ -1,16 +1,39 @@
 ---
 name: author
-description: "Takes published content from brief to saved draft: a guide, blog post, map, figure or interactive part. Use when the user wants to write or change content for publication. Not for code in the repository (skill develop)."
+description: "Takes published content from brief to saved draft: a guide, demo, blog post, map, figure or interactive part. Use when the user wants to write or change content for publication. Not for code in the repository (skill develop)."
 ---
 # Author
 
-Run the steps in order. The project gives the content kinds, the model format and the tools that save drafts: read its rules first. Files live in `docs/content/<slug>/`. A slug that exists: continue at the first missing file.
+Run every step in order. Stop only where a step says **Stop**, or when you are blocked.
 
-1. **Brief.** Write `brief.md`: kind, audience, outline, figures, interactive parts, sources. A guide also follows the skill `article-structure`. **Stop: the user accepts.**
-2. **Text.** Write `<slug>.md` with the skill `my-voice`. Every fact, number and command has an official source. Never invent one. Mark each part with a line: `Figure: <file>.svg - <message>` or `Interactive: <file>.html - <what the reader does>`.
-3. **Visuals.** One subagent per part, all at once, model `sonnet`, with the section text around it. Figures follow the skill `svg-figures` and pass its verifier. Interactive parts follow `interactive-figures`. One message per part. **Stop: show the parts, the user accepts.**
-4. **Model.** Build the project's content model from the text, and run the project's validator until it is clean.
-5. **Check.** Read the whole piece again with `my-voice` and compare each number with its source.
-6. **Save** as a draft and write its id in `brief.md`. The user publishes.
+## Always on
 
-Never publish. Never overwrite a draft from outside this run. A part that needs repository code is a separate change with the skill `develop`.
+These hold for the main session and for every subagent.
+
+- **caveman**, level `ultracave`: every chat message and every subagent report. Never the content itself.
+- **ponytail**, version 5 or newer, level `ultra`: the SVG, HTML, CSS and JavaScript of a visual.
+- **rtk**: every shell command. Call tools by bare name.
+- **my-voice**: all content, also labels in figures, tips and alt text.
+
+Check once at the start: the session shows both modes as active, and `rtk --version` answers. caveman is off: ask the user to type `/caveman ultra`. ponytail is off: load the skill `ponytail:ponytail` with level `ultra`. A tool is not installed: tell the user, then go on.
+
+## Rules
+
+1. Every fact, number and command has a primary source, read with Firecrawl. Never invent one and never write one from memory. Firecrawl does not work: stop and say so.
+2. The Finops MCP server owns the model format, the figure rules and the design. Its rules win over the files in `references/`.
+3. Save drafts only. Never publish. Never overwrite a draft or a media file that this run did not make.
+4. Work on a branch. The files live in `docs/content/<slug>/`. A slug that exists: continue at the first missing file.
+5. A part that needs repository code is a separate change with the skill `develop`.
+
+## Steps
+
+1. **Brief.** Read `finops-how://authoring`, `finops-how://grammar/<type>` and `finops-how://guides`. For a guide, also read [references/article.md](references/article.md) and ask its questions in one message, each with a recommended answer. Write `brief.md`: kind, audience, outline, figures, interactive parts, sources. **Stop: the user accepts the brief.**
+2. **Text.** Research, then write `<slug>.md`. It holds every sentence, number, name and code line, and a list of sources. Mark each visual with one line: `Figure: <file>.svg - <the one message>` or `Interactive: <file>.html - <what the reader does>`.
+3. **Visuals.** Start one subagent per visual, all in one message, model `sonnet`. Give each its line, the section text around it, the section "Always on", and the file to read first: [references/figures.md](references/figures.md) or [references/interactive.md](references/interactive.md). Each writes only its own file. Check each result yourself in a browser, light and dark, and fix every issue you can. **Stop: show the visuals and the text, the user accepts.** The approval covers the upload, the draft, the push and the pull request of this content.
+4. **Model.** Upload the visuals with `recfo_upload_media` and fix each rule number it returns in `rules`. Build `model.yaml` from the text. Run `recfo_verify_model` on the whole file until it has no errors.
+5. **Check.** Compare each number, name and command in the model with its source. Read the whole piece once more with `my-voice`.
+6. **Save.** `recfo_create_draft`, then `recfo_put_document_model`. An existing document: `recfo_find_draft`, then `recfo_export_document_yaml` for the current `seq` and `liveVersionId`. Write the draft id in `brief.md`. Add one line to `docs/history.md`. Commit the folder, push and open one pull request. The site holds the master copy, git holds the record.
+
+Tell the user what is left to do: accept the interactive code when the draft is held, and publish. Both happen in admin.
+
+A Finops MCP tool that is missing is outside the scope of the key. Interactive parts need a key with the `code` scope. Say it at the brief, not at the end.

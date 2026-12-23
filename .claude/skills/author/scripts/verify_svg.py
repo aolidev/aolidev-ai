@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Themed SVG figure verifier (Skill svg-figures)
+Themed SVG figure verifier (skill author)
 Validates presentation SVGs against sanitiser and slide presentation constraints.
 """
 
@@ -138,7 +138,7 @@ def report(path, viewbox, count, sizes, errors, warnings):
             print(title)
             print("\n".join(f"  {mark} {m}" for m in items))
     if not errors and not warnings:
-        print("All svg-figures rules satisfied.")
+        print("All figure rules satisfied.")
     print(f"{'=' * 55}\n")
 
 
