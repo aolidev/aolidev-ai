@@ -10,7 +10,7 @@ from common import decide, gh_calls, git, git_at, git_calls, project_root, read,
 
 def gated(data):
     """A branch push, a pull request create with `gh`, or one with a GitHub tool. Quoted text is data."""
-    if re.fullmatch(r"mcp__.*__create_pull_request\w*", data.get("tool_name") or ""):
+    if re.fullmatch(r"mcp__.*__create_pull_request(_with_copilot)?", data.get("tool_name") or ""):
         return True
     command = (data.get("tool_input") or {}).get("command") or ""
     # Deleting a branch or pushing only tags ships no new code. Any other refspec, or none without --tags, is a branch.
@@ -21,7 +21,7 @@ def gated(data):
         refspecs = [a for a in args if not a.startswith("-")][1:]
         return any(not r.split(":")[-1].lstrip("+").startswith("refs/tags/") for r in refspecs) if refspecs else "--tags" not in args
     branch_push = any(ships_code(args) for sub, args, _ in git_calls(command) if sub == "push")
-    pr = any(what in ("pr create", "pr new") or re.fullmatch(r"api POST \S*/pulls/?", what) for what in gh_calls(command))
+    pr = any(re.match(r"pr (create|new)\b", what) or re.fullmatch(r"api POST \S*/pulls/?", what) for what in gh_calls(command))
     return branch_push or pr
 
 

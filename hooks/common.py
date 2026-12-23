@@ -99,7 +99,7 @@ def run(main, closed=False):
 
 HEREDOC = re.compile(r"<<-?\s*(['\"]?)([\w.-]+)\1[^\n]*\n.*?\n\s*\2(?![\w.-])", re.S)
 SEPARATORS = ";&|()\n"
-PREFIXES = {"rtk", "then", "do", "else", "elif", "time", "!", "{", "exec", "command", "nohup"}
+PREFIXES = {"rtk", "if", "while", "until", "then", "do", "else", "elif", "time", "!", "{", "exec", "command", "nohup"}
 SYSTEM_BIN = ("/usr/bin", "/bin", "/usr/local/bin", "/opt/homebrew/bin", "/usr/sbin", "/sbin")
 
 
@@ -169,17 +169,47 @@ def git_calls(line):
     return calls
 
 
-def gh_calls(line):
-    """`<group> <verb>` for each gh call, such as `pr create`; `api <METHOD> <path>` for `gh api`."""
-    calls = []
+GH_VALUE_FLAGS = {"-X", "--method", "-f", "-F", "--field", "--raw-field", "--input", "-R", "--repo", "-H", "--header", "-q", "--jq",
+                  "-t", "--template", "--hostname", "--cache", "-p", "--preview"}
+
+
+def substitutions(line):
+    """The text inside each `$(...)`, quoted or not."""
+    text = HEREDOC.sub("<<HEREDOC", line)
+    for start in (m.end() for m in re.finditer(r"\$\((?!\()", text)):
+        depth, end = 1, start
+        while end < len(text) and depth:
+            depth += {"(": 1, ")": -1}.get(text[end], 0)
+            end += 1
+        yield text[start:end - (not depth)]
+
+
+def gh_words(line):
+    """The words of each gh call, also behind `env`, `timeout` or `xargs` and inside `$(...)`."""
     for _, words in commands(line):
-        if os.path.basename(words[0]) != "gh":
+        if os.path.basename(words[0]) in ("env", "timeout", "xargs") and "gh" in words:
+            words = words[words.index("gh"):]
+        if os.path.basename(words[0]) == "gh":
+            yield words
+    for inner in substitutions(line):
+        try:
+            found = commands(inner)
+        except ValueError:  # a `)` inside quotes cut the text short: the first words are enough
+            found = [([], inner.split())]
+        yield from (words for _, words in found if words and os.path.basename(words[0]) == "gh")
+
+
+def gh_calls(line):
+    """`<group> <verb> <next>` for each gh call, such as `pr merge 3`; `api <METHOD> <path>` for `gh api`."""
+    calls = []
+    for words in gh_words(line):
+        if "--help" in words:
             continue
         args, method, fields, rest = [], "", [], words[1:]
         while rest:
             word, rest = rest[0], rest[1:]
             flag, eq, value = word.partition("=") if word.startswith("--") else (word[:2], word[2:], word[2:].lstrip("="))
-            if flag in ("-X", "--method", "-f", "-F", "--field", "--raw-field", "--input", "-R", "--repo", "-H", "--header", "-q", "--jq", "-t", "--template"):
+            if flag in GH_VALUE_FLAGS:
                 if not eq:
                     value, rest = (rest[0], rest[1:]) if rest else ("", [])
                 if flag in ("-X", "--method"):
@@ -190,9 +220,12 @@ def gh_calls(line):
                 args.append(word)
         if args[:1] == ["api"]:
             path = args[1] if args[1:] else ""
-            if path == "graphql" and not any("mutation" in f or f.startswith("query=@") for f in fields):
-                method = method if not fields else "GET"
+            if path == "graphql":  # a read only when the visible text is a query
+                method = "GET" if any(re.match(r"query=\s*(query\b|\{)", f) for f in fields) else "POST"
+                if any(re.search(r"\bcreatePullRequest\b", f) for f in fields):
+                    calls.append("pr create")
+                    continue
             calls.append(f"api {method or ('POST' if fields else 'GET')} {path}")
         else:
-            calls.append(" ".join(args[:2]))
+            calls.append(" ".join(args[:3]))
     return calls

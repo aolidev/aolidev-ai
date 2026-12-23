@@ -11,9 +11,9 @@ READ = {"LIST", "GET", "SEARCH", "FETCH", "FIND", "RETRIEVE", "READ", "QUERY", "
 WRITE = {"CREATE", "UPDATE", "MERGE", "DELETE", "REMOVE", "ADD", "SEND", "POST", "PUSH", "REPLY", "FORWARD",
          "ARCHIVE", "TRASH", "PUBLISH", "DEPLOY", "UPLOAD", "SET", "MOVE", "ASSIGN", "INVITE", "CLOSE", "REOPEN",
          "MARK", "RETRY", "RUN", "EDIT", "WRITE"}
-GH_WRITE = {"create", "new", "merge", "comment", "review", "close", "reopen", "edit", "delete", "ready", "upload", "run", "rerun",
-            "cancel", "enable", "disable", "set", "sync", "fork", "rename", "archive", "unarchive", "lock", "unlock",
-            "pin", "unpin", "transfer", "develop", "revert", "update-branch", "add", "remove"}
+GH_READ = {"list", "ls", "view", "status", "diff", "checks", "watch", "download", "checkout", "co", "verify", "verify-asset", "get", "check"}
+GH_LOCAL = {"", "auth", "config", "alias", "search", "status", "browse", "completion", "extension", "help", "version", "attestation"}
+GH_NESTED = {"deploy-key", "autolink", "gitignore", "license"}  # `gh repo deploy-key add`: the verb is the third word
 
 
 def outward_tool(name):
@@ -26,8 +26,14 @@ def outward_tool(name):
 
 
 def outward_gh(call):
-    group, verb = (call.split(" ") + [""])[:2]
-    return verb != "GET" if group == "api" else verb in GH_WRITE
+    """Any gh call that is not clearly a read. `-list` covers `gh project item-list`."""
+    group, verb, third = (call.split(" ") + ["", ""])[:3]
+    if group == "api":
+        return verb != "GET"
+    if verb in GH_NESTED:
+        verb = third
+    read = not verb or verb in GH_READ or verb.endswith("-list") or (verb == "clone" and group in ("repo", "gist"))
+    return group not in GH_LOCAL and not read
 
 
 def main(data):

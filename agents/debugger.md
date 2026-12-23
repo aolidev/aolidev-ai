@@ -1,7 +1,7 @@
 ---
 name: debugger
 description: "Finds the root cause of a failure with no clear cause by ranked hypotheses and cheap checks. Read-only. Use when a check is red twice or a cause is unknown."
-tools: Read, Grep, Glob, Bash, Skill, ToolSearch, mcp__Firecrawl__firecrawl_search, mcp__Firecrawl__firecrawl_scrape
+tools: Read, Grep, Glob, Bash, Skill, ToolSearch, mcp__Firecrawl__firecrawl_search, mcp__Firecrawl__firecrawl_scrape, mcp__claude_ai_Firecrawl__firecrawl_search, mcp__claude_ai_Firecrawl__firecrawl_scrape
 disallowedTools: Edit, Write, WebFetch, WebSearch
 model: fable
 effort: medium

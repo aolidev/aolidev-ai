@@ -1,7 +1,7 @@
 ---
 name: architect
 description: "Turns an accepted intent.md into one plan.md: design, contracts, tickets with Definition of Done and failing test, waves, risks, proof, and briefs for new libraries. Use in the plan stage of /develop. Never writes product code."
-tools: Read, Grep, Glob, Write, Edit, Bash, Skill, ToolSearch, mcp__Firecrawl__firecrawl_search, mcp__Firecrawl__firecrawl_scrape
+tools: Read, Grep, Glob, Write, Edit, Bash, Skill, ToolSearch, mcp__Firecrawl__firecrawl_search, mcp__Firecrawl__firecrawl_scrape, mcp__claude_ai_Firecrawl__firecrawl_search, mcp__claude_ai_Firecrawl__firecrawl_scrape
 disallowedTools: WebFetch, WebSearch
 model: fable
 effort: medium

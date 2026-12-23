@@ -64,7 +64,12 @@ class PushGate(unittest.TestCase):
 
     def test_tool_and_api_pr_create_gated(self):
         self.assertEqual(decision(gate(self.d, "gh api repos/o/r/pulls -f head=feat -f base=dev")), "deny")
+        for command in ['URL="$(gh pr create --fill)"', "timeout 60 gh pr create --fill", "if gh pr create --fill; then :; fi",
+                        "gh api --hostname github.com repos/o/r/pulls -f title=x", "gh api graphql -f query='mutation { createPullRequest(input: {}) { x } }'"]:
+            self.assertEqual(decision(gate(self.d, command)), "deny", command)
         self.assertIsNone(gate(self.d, "gh api repos/o/r/pulls"))
+        _, out, _ = run_hook("push_gate.py", {"tool_name": "mcp__github__create_pull_request_review"}, env={"CLAUDE_PROJECT_DIR": self.d})
+        self.assertIsNone(out)
         payload = {"tool_name": "mcp__github__create_pull_request", "tool_input": {"head": "feat"}}
         _, out, _ = run_hook("push_gate.py", payload, env={"CLAUDE_PROJECT_DIR": self.d})
         self.assertEqual(decision(out), "deny")
