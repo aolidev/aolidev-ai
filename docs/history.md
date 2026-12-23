@@ -12,7 +12,7 @@
 - Four agents, `mechanic`, `engineer`, `specialist` and `debugger`, so that the file sets the model and not the prompt. (2026-12-23)
 - Three skills: `develop`, `author`, `my-voice`. The rules are inside `develop`. (2026-12-23)
 - caveman `ultracave`, ponytail 5 `ultra` and rtk are always on, in the main session and in subagents. They install with their own commands, newest release. No script here. The project settings turn on both plugins and set the levels, and the skills stop when a tool is off. Cost: no work in a session where an install failed. (2026-12-23)
-- The claude.ai account holds the three skills, so chats, containers and signed-in terminals load one copy. Cost: an upload by hand after each change. The four agents are an optional copy, because `develop` can set the model itself. (2026-12-23)
+- The claude.ai account holds the three skills, so chats, containers and signed-in terminals load one copy. Only a session of this repository also loads its own. Cost: an upload by hand after each change. The four agents are an optional copy, because `develop` can set the model itself. (2026-12-23)
 - The approved plan covers the push and the pull request. The user merges. (2026-12-23)
 - Tests may come after the code. Only a bug fix needs a test that failed first. Risk: a test can repeat the code, so the review asks if it fails when the code is wrong. (2026-12-23)
 - History is in each repository: this file and `docs/plans/`. No tickets: one person works here. (2026-12-23)

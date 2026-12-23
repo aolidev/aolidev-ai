@@ -18,15 +18,23 @@ Three tools are always on: caveman `ultracave` (short replies), ponytail `ultra`
 
 Your claude.ai account holds the skills. It loads them in chats, in cloud containers, and in the terminal when you sign in with that account. Do this once, and again after a skill changes:
 
-1. Make one zip file for each skill:
+1. In a clone of this repository, make one zip file for each skill:
 
    ```bash
-   cd anthropic/skills && for s in develop author my-voice; do zip -FSr /tmp/$s.zip $s; done
+   cd anthropic/skills && for s in develop author my-voice; do zip -FSr /tmp/$s.zip $s -x '*/__pycache__/*'; done
    ```
 
 2. Upload the three files at https://claude.ai/customize/skills/yours.
 
-Do not also copy them to `~/.claude/skills`. Each skill then shows twice.
+3. Remove the copies that an older version of this guide made on your computer. A local copy wins over the account skill, so it hides each new version:
+
+   ```bash
+   rm -rf ~/.claude/skills/develop ~/.claude/skills/author ~/.claude/skills/my-voice
+   ```
+
+4. Replace the setup script of each cloud environment with the one below.
+
+In a session of this repository, each skill shows twice: from the account and from `.claude/`. The copy from the repository wins.
 
 ## Claude: computer
 
@@ -60,10 +68,10 @@ Do not also copy them to `~/.claude/skills`. Each skill then shows twice.
 
 ## Claude: cloud containers
 
-A container starts empty, so its setup script installs everything. Do this once for each environment.
+A container starts empty, so its setup script installs the three tools. Do this once for each environment.
 
 1. Open the environment settings on claude.ai/code.
-2. Paste this as the setup script. Add the install commands of your project at the end. The script starts in the folder that holds the repository, so begin them with `cd <repository>`.
+2. Paste this as the setup script. Add the install commands of your project at the end. The script starts in the folder that holds the repository, so begin them with `cd <repository>`. A last command that fails marks the setup as failed. An earlier one that fails gives no warning, but `develop` stops when a tool is missing.
 
    ```bash
    curl -fsSL https://github.com/rtk-ai/rtk/releases/latest/download/rtk-x86_64-unknown-linux-musl.tar.gz | tar xz -C /usr/local/bin rtk && rtk init -g --agent claude --auto-patch
