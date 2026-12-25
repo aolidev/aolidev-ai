@@ -14,6 +14,28 @@ Skills and agents for two coding tools. `anthropic/` is for Claude Code. `gemini
 
 Three tools are always on: caveman `ultracave` (short replies), ponytail `ultra` (small code) and rtk (short command output). `develop` and `author` stop when one is missing.
 
+## Claude: skills
+
+Your claude.ai account holds the skills. It loads them in chats, in cloud containers, and in the terminal when you sign in with that account. Do this once, and again after a skill changes:
+
+1. In a clone of this repository, make one zip file for each skill:
+
+   ```bash
+   cd anthropic/skills && for s in develop author my-voice; do zip -FSr /tmp/$s.zip $s -x '*/__pycache__/*'; done
+   ```
+
+2. Upload the three files at https://claude.ai/customize/skills/yours.
+
+3. Remove the copies that an older version of this guide made on your computer. A local copy wins over the account skill, so it hides each new version:
+
+   ```bash
+   rm -rf ~/.claude/skills/develop ~/.claude/skills/author ~/.claude/skills/my-voice
+   ```
+
+4. Replace the setup script of each cloud environment with the one below.
+
+In a session of this repository, each skill shows twice: from the account and from `.claude/`. The copy from the repository wins.
+
 ## Claude: computer
 
 1. Install Claude Code and sign in.
@@ -30,10 +52,10 @@ Three tools are always on: caveman `ultracave` (short replies), ponytail `ultra`
    claude plugin marketplace add DietrichGebert/ponytail && claude plugin install ponytail@ponytail
    ```
 
-4. Install the skills and agents. Run it again to update them:
+4. Optional: install the four agents. Without them, `develop` uses the built-in agent and sets the model itself.
 
    ```bash
-   rm -rf /tmp/aolidev-ai && git clone --depth 1 https://github.com/aolidev/aolidev-ai /tmp/aolidev-ai && mkdir -p ~/.claude && cp -r /tmp/aolidev-ai/anthropic/skills /tmp/aolidev-ai/anthropic/agents ~/.claude/
+   rm -rf /tmp/aolidev-ai && git clone --depth 1 https://github.com/aolidev/aolidev-ai /tmp/aolidev-ai && mkdir -p ~/.claude && cp -r /tmp/aolidev-ai/anthropic/agents ~/.claude/
    ```
 
 5. Set the levels in `~/.claude/settings.json`:
@@ -46,23 +68,20 @@ Three tools are always on: caveman `ultracave` (short replies), ponytail `ultra`
 
 ## Claude: cloud containers
 
-A container starts empty, so its setup script installs everything. Do this once for each environment.
+A container starts empty, so its setup script installs the three tools. Do this once for each environment.
 
 1. Open the environment settings on claude.ai/code.
-2. Paste this as the setup script. A line that fails prints its name and does not stop the session.
+2. Paste this as the setup script. Add the install commands of your project at the end. The script starts in the folder that holds the repository, so begin them with `cd <repository>`. A last command that fails marks the setup as failed. An earlier one that fails gives no warning, but `develop` stops when a tool is missing.
 
    ```bash
-   curl -fsSL https://github.com/rtk-ai/rtk/releases/latest/download/rtk-x86_64-unknown-linux-musl.tar.gz | tar xz -C /usr/local/bin rtk && rtk init -g --agent claude --auto-patch || echo "rtk failed"
-   claude plugin marketplace add JuliusBrussee/caveman && claude plugin install caveman@caveman || echo "caveman failed"
-   claude plugin marketplace add DietrichGebert/ponytail && claude plugin install ponytail@ponytail || echo "ponytail failed"
-   rm -rf /tmp/aolidev-ai && git clone --depth 1 https://github.com/aolidev/aolidev-ai /tmp/aolidev-ai && mkdir -p ~/.claude && cp -r /tmp/aolidev-ai/anthropic/skills /tmp/aolidev-ai/anthropic/agents ~/.claude/ || echo "aolidev-ai failed"
+   curl -fsSL https://github.com/rtk-ai/rtk/releases/latest/download/rtk-x86_64-unknown-linux-musl.tar.gz | tar xz -C /usr/local/bin rtk && rtk init -g --agent claude --auto-patch
+   claude plugin marketplace add JuliusBrussee/caveman && claude plugin install caveman@caveman
+   claude plugin marketplace add DietrichGebert/ponytail && claude plugin install ponytail@ponytail
    ```
 
 3. Add the variables `CAVEMAN_DEFAULT_MODE=ultracave` and `PONYTAIL_DEFAULT_MODE=ultra`.
 4. Allow network access to `github.com`, `raw.githubusercontent.com` and `release-assets.githubusercontent.com`, or use full access.
 5. Start a new session and type `/develop`. The skill checks the three tools first.
-
-For chats on claude.ai, upload each folder of `anthropic/skills/` as a zip at https://claude.ai/customize/skills/yours. Upload it again after a change.
 
 ## Gemini: computer
 
@@ -142,11 +161,11 @@ python3 -m pytest .claude/skills scripts -q
 
 The header of a skill may hold only `name`, `description`, `license`, `compatibility`, `allowed-tools` and `metadata`. claude.ai refuses the upload on any other field. Raise `version` with each change, and never put a write or a push in `allowed-tools`.
 
-Then run the install line again on each computer. A cloud container gets the new version when it is built again.
+Then upload the skill again (see "Claude: skills"). After a change to an agent, run its install line again on each computer.
 
 ## Move a project off the old plugin
 
-Prepare steps 1 to 3 on a branch or in a note, then do them on the same day as the merge of this version into `main`. Before the merge, the install line finds no skills. After it, the plugin is gone.
+Upload the skills first. Then do these steps on the same day.
 
 1. Replace the `install.sh` line in each cloud setup script with the setup script above.
 2. In the project's `.claude/settings.json`, remove `aolidev-ai` from `enabledPlugins` and `extraKnownMarketplaces`.
