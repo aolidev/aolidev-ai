@@ -6,7 +6,7 @@ Skills and agents for two coding tools. `anthropic/` is for Claude Code. `gemini
 | --- | --- |
 | `anthropic/skills/`, `gemini/skills/` | `develop` (a code change, from request to pull request), `author` (published content, from brief to draft), `my-voice` (writing style) |
 | `anthropic/agents/`, `gemini/agents/` | `mechanic`, `engineer`, `specialist`, `debugger`. Each file sets the model. |
-| `anthropic/settings.json`, `gemini/settings.json` | Permission rules. The Claude file also sets the model `fable`, turns on the plugins and sets their levels. |
+| `anthropic/settings.json`, `gemini/settings.json` | Permission rules. The Claude file also sets the model `fable` and the levels of caveman and ponytail. |
 | `gemini/rules/`, `gemini/plugin.json` | The always-on rule and the plugin file for Antigravity |
 | `docs/history.md`, `docs/plans/` | Decisions and plans. Agents read `history.md` first. |
 
@@ -36,6 +36,19 @@ Your claude.ai account holds the skills. It loads them in chats, in cloud contai
 
 In a session of this repository, each skill shows twice: from the account and from `.claude/`. The copy from the repository wins.
 
+## Claude: caveman and ponytail
+
+Your claude.ai account also holds these two plugins. It loads them in cloud containers, in the desktop app and in the terminal, with their hooks. Do this once:
+
+1. Open https://claude.ai/customize/plugins and add two marketplaces from GitHub: `JuliusBrussee/caveman` and `DietrichGebert/ponytail`.
+2. Install the plugin of each marketplace. The Anthropic directory has other plugins with the name caveman. Do not use those.
+3. Start Claude Code again and run `claude plugin list`. It shows `caveman@synced` and `ponytail@synced`.
+4. Remove the copies that an older version of this guide installed. A local copy hides the account plugin:
+
+   ```bash
+   claude plugin uninstall caveman@caveman; claude plugin uninstall ponytail@ponytail
+   ```
+
 ## Claude: computer
 
 1. Install Claude Code and sign in.
@@ -45,38 +58,29 @@ In a session of this repository, each skill shows twice: from the account and fr
    brew install rtk && rtk init -g --agent claude && rtk --version
    ```
 
-3. Install caveman and ponytail:
-
-   ```bash
-   claude plugin marketplace add JuliusBrussee/caveman && claude plugin install caveman@caveman
-   claude plugin marketplace add DietrichGebert/ponytail && claude plugin install ponytail@ponytail
-   ```
-
-4. Optional: install the four agents. Without them, `develop` uses the built-in agent and sets the model itself.
+3. Optional: install the four agents. Without them, `develop` uses the built-in agent and sets the model itself.
 
    ```bash
    rm -rf /tmp/aolidev-ai && git clone --depth 1 https://github.com/aolidev/aolidev-ai /tmp/aolidev-ai && mkdir -p ~/.claude && cp -r /tmp/aolidev-ai/anthropic/agents ~/.claude/
    ```
 
-5. Set the levels in `~/.claude/settings.json`:
+4. Set the levels in `~/.claude/settings.json`:
 
    ```json
    { "env": { "CAVEMAN_DEFAULT_MODE": "ultracave", "PONYTAIL_DEFAULT_MODE": "ultra" } }
    ```
 
-6. Connect Firecrawl, and the Finops MCP server for `author`, at https://claude.ai/customize/connectors.
+5. Connect Firecrawl, and the Finops MCP server for `author`, at https://claude.ai/customize/connectors.
 
 ## Claude: cloud containers
 
-A container starts empty, so its setup script installs the three tools. Do this once for each environment.
+A container gets caveman and ponytail from your account. Its setup script installs only rtk. Do this once for each environment.
 
 1. Open the environment settings on claude.ai/code.
 2. Paste this as the setup script. Add the install commands of your project at the end. The script starts in the folder that holds the repository, so begin them with `cd <repository>`. A last command that fails marks the setup as failed. An earlier one that fails gives no warning, but `develop` stops when a tool is missing.
 
    ```bash
    curl -fsSL https://github.com/rtk-ai/rtk/releases/latest/download/rtk-x86_64-unknown-linux-musl.tar.gz | tar xz -C /usr/local/bin rtk && rtk init -g --agent claude --auto-patch
-   claude plugin marketplace add JuliusBrussee/caveman && claude plugin install caveman@caveman
-   claude plugin marketplace add DietrichGebert/ponytail && claude plugin install ponytail@ponytail
    ```
 
 3. Add the variables `CAVEMAN_DEFAULT_MODE=ultracave` and `PONYTAIL_DEFAULT_MODE=ultra`.
