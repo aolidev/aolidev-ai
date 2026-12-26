@@ -11,7 +11,7 @@
 - No CI in this repository, and no AI review. Run the check in `AGENTS.md` before a push. (2026-12-23)
 - Four agents, `mechanic`, `engineer`, `specialist` and `debugger`, so that the file sets the model and not the prompt. (2026-12-23)
 - Three skills: `develop`, `author`, `my-voice`. The rules are inside `develop`. (2026-12-23)
-- caveman `ultracave`, ponytail 5 `ultra` and rtk are always on, in the main session and in subagents. They install with their own commands, newest release. No script here. The project settings turn on both plugins and set the levels, and the skills stop when a tool is off. Cost: no work in a session where an install failed. (2026-12-23)
+- caveman `ultracave`, ponytail 5 `ultra` and rtk are always on, in the main session and in subagents. In Claude, the claude.ai account loads caveman and ponytail, and rtk installs with its own command. In Antigravity, all three install with their own commands. No script here. The project settings set the levels, and the skills stop when a tool is off. Cost: no work in a session where an install failed. (2026-12-23, changed 2026-12-26)
 - The claude.ai account holds the three skills, so chats, containers and signed-in terminals load one copy. Only a session of this repository also loads its own. Cost: an upload by hand after each change. The four agents are an optional copy, because `develop` can set the model itself. (2026-12-23)
 - The approved plan covers the push and the pull request. The user merges. (2026-12-23)
 - Tests may come after the code. Only a bug fix needs a test that failed first. Risk: a test can repeat the code, so the review asks if it fails when the code is wrong. (2026-12-23)
@@ -26,6 +26,7 @@
 
 ## Changes
 
+- 2026-12-26 Claude takes caveman and ponytail from the claude.ai account. The setup script installs only rtk.
 - 2026-12-23 The setup guide takes the skills from the claude.ai account and no longer copies them.
 - 2026-12-23 Skill headers name the triggers, the needs and the version.
 - 2026-12-23 Folders for Claude and Gemini, four agents, setup guide. [Plan](plans/2026-12-23-two-platforms.md)
